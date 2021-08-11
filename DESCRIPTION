@@ -8,7 +8,7 @@ Authors@R:
            email = "johannes.mammen@med.uni-heidelberg.de",
            comment = c(ORCID = "0000-0002-0749-4360"))
 Description: Provides Preprocessing, Modelling and Cross-Validation Methods for Flow Cytometry Data in a Grid Search Hyperparameter Tuning Setup.
-License: MIT + file LICENSE
+License: CC BY 4.0
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)

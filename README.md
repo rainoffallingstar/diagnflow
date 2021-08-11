@@ -12,17 +12,16 @@ Hyperparameter Tuning setup.
 
 ## Installation
 
-You can install the released version of diagnFlow from `github` with:
+You can install the (eventually) released version of diagnFlow from
+`github` with:
 
 ``` r
 devtools::install_packages("j-mammen/diagnFlow")
 ```
 
-## Example
-
-This is a basic example which shows you how to solve a common problem:
-
-``` r
-library(diagnFlow)
-## basic example code
-```
+<!-- ## Example -->
+<!-- ToDo: Basic example which shows the approximate workflow: -->
+<!-- ```{r example} -->
+<!-- library(diagnFlow) -->
+<!-- ## basic example code -->
+<!-- ``` -->
