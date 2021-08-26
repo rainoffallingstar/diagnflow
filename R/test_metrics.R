@@ -5,6 +5,8 @@
 #' @return Vector of Test Metrics
 #'
 kolmsmir <- function(unstained, stained){
+  # We're not using stats::ks.test because we want to allow vectors of differing
+  # lengths
   x <- stats::ecdf(unstained)
   y <- stats::ecdf(stained)
   knots.y <- stats::knots(y)
