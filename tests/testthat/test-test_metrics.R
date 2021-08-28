@@ -1,7 +1,7 @@
 
 test_that("Produced Test Metrics correspond to the implementation in the stats package", {
-  x <- rnorm(100)
-  y <- rnorm(150)
+  x <- rnorm(1000)
+  y <- rnorm(1500)
   expect_equal(
     as.numeric(ecdf_test(x, y, "kolmsmir")),
     as.numeric(stats::ks.test(x, y,

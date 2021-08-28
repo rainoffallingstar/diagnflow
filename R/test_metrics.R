@@ -5,20 +5,23 @@
 #' @return Vector of Test Metrics
 #'
 kolmsmir <- function(unstained, stained){
-  z <- c(unstained, stained)
-  n.x <- length(unstained)
-  n.y <- length(stained)
-  return(
-    max(
-      abs(
-        cumsum(
-          ifelse(order(z) <= n.x,
-                 1/n.x,
-                 -1/n.y)
-        )
-      )
-    )
-  )
+  # z <- c(unstained, stained)
+  # n.x <- length(unstained)
+  # n.y <- length(stained)
+  # return(
+  #   max(
+  #     abs(
+  #       cumsum(
+  #         ifelse(order(z) <= n.x,
+  #                1/n.x,
+  #                -1/n.y)
+  #       )
+  #     )
+  #   )
+  # )
+  as.numeric(stats::ks.test(unstained, stained,
+                            alternative = "greater",
+                            exact = FALSE)$statistic)
 }
 
 #' Wasserstein Metric
@@ -30,8 +33,9 @@ kolmsmir <- function(unstained, stained){
 wasserstein <- function(unstained, stained){
   x <- stats::ecdf(unstained)
   y <- stats::ecdf(stained)
-  knots.y <- stats::knots(y)
-  return(sum(x(knots.y) - y(knots.y)))
+  knots <- c(stats::knots(x),
+             stats::knots(y))
+  return(sum(x(knots) - y(knots)))
 }
 
 #' Cramer-von-Mises-Statistic
@@ -43,8 +47,9 @@ wasserstein <- function(unstained, stained){
 cramervmises <- function(unstained, stained){
   x <- stats::ecdf(unstained)
   y <- stats::ecdf(stained)
-  knots.y <- stats::knots(y)
-  return(sum(x(knots.y) - y(knots.y))^2)
+  knots <- c(stats::knots(x),
+             stats::knots(y))
+  return(sum(x(knots) - y(knots))^2)
 }
 
 #' Wrapper for the available test functions
