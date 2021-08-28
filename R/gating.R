@@ -1,12 +1,51 @@
-#' Create fluorophore lookup matrix
-#'
-#' @param data List of uniform flowSets as specified in the vignette
+#' Create lookup matrix for fluorophores measured ine ach tube
+#' For convenience in the downstream workflow. Also serves as a quality control.
+#' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
 #'
 #' @return Character Matrix
 #' @export
 #'
-create_lookup_matrix <- function(data){
-  matrix()
+create_fluorophore_matrix <- function(data){
+  lapply(data, function(data){
+    fluorophores <- flowCore::fsApply(data, function(elem){
+      antibodies <- elem@description[
+        # ToDo: Use base R here
+        stringr::str_detect(names(elem@description), "^\\$P\\dN$")
+      ] %>%
+        unlist()
+      antibodies <- c(antibodies, rep(NA, 9 - length(antibodies)))
+    }) %>%
+      unique()
+    if(nrow(fluorophores) != 1){
+      rlang::abort(paste("Heterogenous dataset:", nrow(fluorophores),
+                         "different fluorophore combinations"))
+    }
+    return(tibble::as_tibble(fluorophores))
+  }) %>%
+    dplyr::bind_rows() %>%
+    return()
+}
+
+#' Create lookup matrix for antibodies used in each tube
+#' For convenience in the downstream workflow. Also serves as a quality control.
+#' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
+#'
+#' @return Character Matrix
+#' @export
+#'
+create_antibody_matrix <- function(data){
+  antibodies <- flowCore::fsApply(fcs_lymYN[[2]], function(elem){
+    antibodies <- elem@description[
+      stringr::str_detect(names(elem@description), "^\\$P\\dS$")
+    ] %>%
+      unlist()
+    antibodies <- c(antibodies, rep(NA, 5 - length(antibodies)))
+  }) %>%
+    unique()
+  if(nrow(antibodies) != 1){
+    rlang::abort(paste("Heterogenous dataset:", nrow(antibodies),
+                       "different antibody combinations"))
+  }
 }
 
 
