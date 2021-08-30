@@ -2,7 +2,7 @@
 % Please edit documentation in R/gating.R
 \name{create_fluorophore_matrix}
 \alias{create_fluorophore_matrix}
-\title{Create lookup matrix for fluorophores measured ine ach tube
+\title{Create lookup matrix for fluorophores measured in each tube
 For convenience in the downstream workflow. Also serves as a quality control.}
 \usage{
 create_fluorophore_matrix(data)
@@ -14,6 +14,6 @@ create_fluorophore_matrix(data)
 Character Matrix
 }
 \description{
-Create lookup matrix for fluorophores measured ine ach tube
+Create lookup matrix for fluorophores measured in each tube
 For convenience in the downstream workflow. Also serves as a quality control.
 }

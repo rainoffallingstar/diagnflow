@@ -1,4 +1,4 @@
-#' Create lookup matrix for fluorophores measured ine ach tube
+#' Create lookup matrix for fluorophores measured in each tube
 #' For convenience in the downstream workflow. Also serves as a quality control.
 #' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
 #'
@@ -8,21 +8,21 @@
 create_fluorophore_matrix <- function(data){
   lapply(data, function(data){
     fluorophores <- flowCore::fsApply(data, function(elem){
-      antibodies <- elem@description[
+      fluorophore <- elem@description[
         # ToDo: Use base R here
         stringr::str_detect(names(elem@description), "^\\$P\\dN$")
       ] %>%
         unlist()
-      antibodies <- c(antibodies, rep(NA, 9 - length(antibodies)))
+      fluorophore <- c(fluorophore, rep(NA, 9 - length(fluorophore)))
     }) %>%
       unique()
     if(nrow(fluorophores) != 1){
       rlang::abort(paste("Heterogenous dataset:", nrow(fluorophores),
                          "different fluorophore combinations"))
     }
-    return(tibble::as_tibble(fluorophores))
+    return(as.matrix(fluorophores))
   }) %>%
-    dplyr::bind_rows() %>%
+    rbind() %>%
     return()
 }
 
@@ -34,18 +34,31 @@ create_fluorophore_matrix <- function(data){
 #' @export
 #'
 create_antibody_matrix <- function(data){
-  antibodies <- flowCore::fsApply(fcs_lymYN[[2]], function(elem){
-    antibodies <- elem@description[
-      stringr::str_detect(names(elem@description), "^\\$P\\dS$")
-    ] %>%
+  antibodies <- lapply(data, function(data){
+    tubeantib <- flowCore::fsApply(data, function(elem){
+      elem@description[
+        # ToDo: Use base R here
+        stringr::str_detect(names(elem@description), "^\\$P\\dS$")
+      ] %>%
+        unlist()
+    }) %>%
+      unique() %>%
       unlist()
-    antibodies <- c(antibodies, rep(NA, 5 - length(antibodies)))
+    # nrow(tubeantib) is NULL if all values are NA
+    if(!is.null(nrow(tubeantib))){
+      if(nrow(tubeantib) != 1){
+        rlang::abort(paste("Heterogenous dataset:", nrow(tubeantib),
+                           "different antibody combinations"))
+      }
+    }
+    return(tubeantib)
+  })
+  maxantiblength <- max(sapply(antibodies, length))
+  lapply(antibodies, function(ro){
+    ro <- c(ro, rep(NA, maxantiblength - length(ro)))
   }) %>%
-    unique()
-  if(nrow(antibodies) != 1){
-    rlang::abort(paste("Heterogenous dataset:", nrow(antibodies),
-                       "different antibody combinations"))
-  }
+    dplyr::bind_rows() %>%
+    return()
 }
 
 

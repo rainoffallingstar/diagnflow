@@ -17,6 +17,7 @@ Imports:
     dplyr,
     flowCore,
     magrittr,
+    purrr,
     rlang,
     stats,
     stringr,
