@@ -14,7 +14,7 @@ lookup_chan(antibody, tube, lookup_matrix)
 \item{lookup_matrix}{Character Matrix as created by create_lookup_matrix}
 }
 \value{
-Character
+Character Vector
 }
 \description{
 Quickly look up a fluorophore for a specified antibody

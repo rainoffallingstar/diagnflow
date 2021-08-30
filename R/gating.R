@@ -25,7 +25,7 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$"){
         # Removes the row names and feels nicer to handle
         # Maybe unnecessary
         antib <- antib %>%
-          tibble::as_tibble_row()
+          tibble::as_tibble_row(.name_repair = "unique")
       }
       return(antib)
     })
@@ -60,7 +60,7 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$"){
   }, antibodies, names(antibodies), SIMPLIFY = FALSE)
   columnnames <- sapply(antibodies, names) %>%
     apply(1, dplyr::na_if, "") %>%
-    tibble::as_tibble() %>%
+    tibble::as_tibble(.name_repair = "unique") %>%
     tidyr::drop_na() %>%
     dplyr::distinct()
   if(nrow(columnnames) != 1){
@@ -106,7 +106,7 @@ create_lookup_matrix <- function(data){
   names(fluorophores) <- names(fluorophores) %>%
     stringr::str_replace("N", "S")
   dplyr::bind_rows(antibmat,
-            c("tube" = "fluorophore", fluorophores)) %>%
+                   c("tube" = "fluorophore", fluorophores)) %>%
     return()
 }
 
@@ -117,24 +117,14 @@ create_lookup_matrix <- function(data){
 #' @param tube Tube Number
 #' @param lookup_matrix Character Matrix as created by create_lookup_matrix
 #'
-#' @return Character
+#' @return Character Vector
 #' @export
 #'
 lookup_chan <- function(antibody, tube, lookup_matrix){
-  #
-
-  # if (!(chan %in% fcs$lookup_matrix[[dataset]]$tube1 |
-  #       chan %in% fcs$lookup_matrix[[dataset]]$tube2)){
-  #   stop(paste("Unknown Antibody", chan))
-  # } else if (!(tube %in% c(1,2))){
-  #   stop(paste("Parameter tube has to be 1 or 2, not", tube))
-  # } else {
-  #   return(
-  #     fcs$lookup_matrix[[dataset]][
-  #       which(fcs$lookup_matrix[[dataset]][, tube + 1] == chan), 1] %>%
-  #       as.character()
-  #   )
-  # }
+  lookup <- lookup_matrix[lookup_matrix$tube == "fluorophore", ][
+    lookup_matrix[tube, ] == antibody]
+  if(length(lookup) != 1) return(NA)
+  return(lookup)
 }
 
 #' Create a threshold from an unstained tube
