@@ -6,23 +6,32 @@
 #' @export
 #'
 create_fluorophore_matrix <- function(data){
-  lapply(data, function(data){
-    fluorophores <- flowCore::fsApply(data, function(elem){
-      fluorophore <- elem@description[
+  fluorophores <- lapply(data, function(data){
+    tubeantib <- flowCore::fsApply(data, function(elem){
+      elem@description[
         # ToDo: Use base R here
         stringr::str_detect(names(elem@description), "^\\$P\\dN$")
       ] %>%
         unlist()
-      fluorophore <- c(fluorophore, rep(NA, 9 - length(fluorophore)))
     }) %>%
-      unique()
-    if(nrow(fluorophores) != 1){
-      rlang::abort(paste("Heterogenous dataset:", nrow(fluorophores),
-                         "different fluorophore combinations"))
+      unique() %>%
+      unlist()
+    # nrow(tubeantib) is NULL if all values are NA
+    if(!is.null(nrow(tubeantib))){
+      if(nrow(tubeantib) != 1){
+        rlang::abort(paste("Heterogenous dataset:", nrow(tubeantib),
+                           "different antibody combinations"))
+      }else{
+        tubeantib <- tibble::as_tibble(tubeantib)
+      }
     }
-    return(as.matrix(fluorophores))
+    return(tubeantib)
+  })
+  maxantiblength <- max(sapply(fluorophores, length))
+  lapply(fluorophores, function(ro){
+    ro <- c(ro, rep(NA, maxantiblength - length(ro)))
   }) %>%
-    rbind() %>%
+    dplyr::bind_rows() %>%
     return()
 }
 
@@ -35,29 +44,52 @@ create_fluorophore_matrix <- function(data){
 #'
 create_antibody_matrix <- function(data){
   antibodies <- lapply(data, function(data){
+    # tubeantib is a named character or NULL
+    # NULL if all values are NA
     tubeantib <- flowCore::fsApply(data, function(elem){
-      elem@description[
-        # ToDo: Use base R here
-        stringr::str_detect(names(elem@description), "^\\$P\\dS$")
-      ] %>%
+      newnames <- stringr::str_detect(names(elem@description), "^\\$P\\dS$")
+      antib <- elem@description[newnames] %>%
         unlist()
-    }) %>%
+      if(!is.null(antib)){
+        # Removes the row names
+        antib <- antib %>%
+          tibble::as_tibble_row()
+        names(antib) <- names(elem@description)[newnames]}
+      return(antib)
+    })
+    nonull <- sum(sapply(tubeantib, is.null))
+    if(nonull != length(tubeantib) & nonull != 0){
+      rlang::warn(paste("Heterogenous dataset:",
+                        "In one presumed control tube antibodies noted for",
+                        length(tubeantib) - nonull, "of",
+                        length(tubeantib), "samples.",
+                        "All antibody names for this tube are set to NA."))
+      tubeantib <- NULL
+    }
+    tubeantib <- tubeantib %>%
       unique() %>%
       unlist()
-    # nrow(tubeantib) is NULL if all values are NA
     if(!is.null(nrow(tubeantib))){
       if(nrow(tubeantib) != 1){
         rlang::abort(paste("Heterogenous dataset:", nrow(tubeantib),
                            "different antibody combinations"))
+      }else{
+        # tubeantib <- tibble::as_tibble_row(tubeantib)
       }
     }
     return(tubeantib)
   })
   maxantiblength <- max(sapply(antibodies, length))
-  lapply(antibodies, function(ro){
-    ro <- c(ro, rep(NA, maxantiblength - length(ro)))
-  }) %>%
-    dplyr::bind_rows() %>%
+  mapply(function(ro, roname){
+    if(is.null(ro)){
+      ro <- c("tube" = roname, rep(NA, maxantiblength))
+    }else{
+      ro <- c("tube" = roname, ro,
+              rep(NA, maxantiblength - length(ro)))
+    }
+    message(roname, ": ", ro, ", ", names(ro))
+  }, antibodies, names(antibodies)) %>%
+    # dplyr::bind_rows() %>%
     return()
 }
 
