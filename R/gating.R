@@ -1,66 +1,37 @@
-#' Create lookup matrix for fluorophores measured in each tube
-#' For convenience in the downstream workflow. Also serves as a quality control.
-#' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
-#'
-#' @return Character Matrix
-#' @export
-#'
-create_fluorophore_matrix <- function(data){
-  fluorophores <- lapply(data, function(data){
-    tubeantib <- flowCore::fsApply(data, function(elem){
-      elem@description[
-        # ToDo: Use base R here
-        stringr::str_detect(names(elem@description), "^\\$P\\dN$")
-      ] %>%
-        unlist()
-    }) %>%
-      unique() %>%
-      unlist()
-    # nrow(tubeantib) is NULL if all values are NA
-    if(!is.null(nrow(tubeantib))){
-      if(nrow(tubeantib) != 1){
-        rlang::abort(paste("Heterogenous dataset:", nrow(tubeantib),
-                           "different antibody combinations"))
-      }else{
-        tubeantib <- tibble::as_tibble(tubeantib)
-      }
-    }
-    return(tubeantib)
-  })
-  maxantiblength <- max(sapply(fluorophores, length))
-  lapply(fluorophores, function(ro){
-    ro <- c(ro, rep(NA, maxantiblength - length(ro)))
-  }) %>%
-    dplyr::bind_rows() %>%
-    return()
-}
-
 #' Create lookup matrix for antibodies used in each tube
 #' For convenience in the downstream workflow. Also serves as a quality control.
 #' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
-#'
+#' @param regex Regular Expression defining FCS header fields of interest
+#' Use "^\\$P\\dS$" to focus on antibodies or e.g. "^\\$P\\dN$" for the used fluorophores.
 #' @return Character Matrix
 #' @export
 #'
-create_antibody_matrix <- function(data){
+create_antibody_matrix <- function(data, regex = "^\\$P\\dS$"){
+  # Looping through all tubes
+  # antibodies is a list of named character vectors
   antibodies <- lapply(data, function(data){
+    # Looping through all samples of that tube
     # tubeantib is a named character or NULL
     # NULL if all values are NA
     tubeantib <- flowCore::fsApply(data, function(elem){
-      newnames <- stringr::str_detect(names(elem@description), "^\\$P\\dS$")
-      antib <- elem@description[newnames] %>%
+      # Identifiying relevant header fields
+      relevfields <- stringr::str_detect(names(elem@description), regex)
+      # Grabbing those relevant fields
+      antib <- elem@description[relevfields] %>%
+        # List to named character vector
         unlist()
+      # as_tibble_row fails on NULL input
       if(!is.null(antib)){
-        # Removes the row names
+        # Removes the row names and feels nicer to handle
+        # Maybe unnecessary
         antib <- antib %>%
           tibble::as_tibble_row()
-        names(antib) <- names(elem@description)[newnames]}
+      }
       return(antib)
     })
     nonull <- sum(sapply(tubeantib, is.null))
     if(nonull != length(tubeantib) & nonull != 0){
-      rlang::warn(paste("Heterogenous dataset:",
-                        "In one presumed control tube antibodies noted for",
+      rlang::warn(paste("In one presumed control tube antibodies noted for",
                         length(tubeantib) - nonull, "of",
                         length(tubeantib), "samples.",
                         "All antibody names for this tube are set to NA."))
@@ -73,23 +44,43 @@ create_antibody_matrix <- function(data){
       if(nrow(tubeantib) != 1){
         rlang::abort(paste("Heterogenous dataset:", nrow(tubeantib),
                            "different antibody combinations"))
-      }else{
-        # tubeantib <- tibble::as_tibble_row(tubeantib)
       }
     }
     return(tubeantib)
   })
   maxantiblength <- max(sapply(antibodies, length))
-  mapply(function(ro, roname){
+  antibodies <- mapply(function(ro, roname){
     if(is.null(ro)){
       ro <- c("tube" = roname, rep(NA, maxantiblength))
     }else{
       ro <- c("tube" = roname, ro,
               rep(NA, maxantiblength - length(ro)))
     }
-    message(roname, ": ", ro, ", ", names(ro))
-  }, antibodies, names(antibodies)) %>%
-    # dplyr::bind_rows() %>%
+    return(ro)
+  }, antibodies, names(antibodies), SIMPLIFY = FALSE)
+  columnnames <- sapply(antibodies, names) %>%
+    apply(1, dplyr::na_if, "") %>%
+    tibble::as_tibble() %>%
+    tidyr::drop_na() %>%
+    dplyr::distinct()
+  if(nrow(columnnames) != 1){
+    rlang::abort(paste("Heterogenous dataset:",
+                       nrow(columnnames),
+                       "different header field name combinations"))
+  }
+  contrtubes <- sapply(antibodies, function(ro) is.na(ro) %>% sum() != 0)
+  antibodies[contrtubes] <-
+    lapply(antibodies[contrtubes], function(ro){
+      message(paste(str(ro),
+                        str(as.character(columnnames))))
+      names(ro) <- as.character(columnnames)
+      message(paste(str(ro)))
+      return(ro)})
+  # antibodies <- mapply(function(ro, roname){
+  #   ro <- c("tube" = roname, ro)
+  # }, antibodies, names(antibodies))
+  antibodies %>%
+    dplyr::bind_rows() %>%
     return()
 }
 

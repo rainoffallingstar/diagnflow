@@ -2,7 +2,6 @@
 
 export("%>%")
 export(create_antibody_matrix)
-export(create_fluorophore_matrix)
 export(ecdf_test)
 export(lookup_chan)
 export(thresh)

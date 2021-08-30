@@ -5,10 +5,12 @@
 \title{Create lookup matrix for antibodies used in each tube
 For convenience in the downstream workflow. Also serves as a quality control.}
 \usage{
-create_antibody_matrix(data)
+create_antibody_matrix(data, regex = "^\\\\$P\\\\dS$")
 }
 \arguments{
 \item{data}{List of uniform flowSets constituting different sample aliquots ("tubes")}
+
+\item{regex}{Regular Expression defining FCS header fields of interest}
 }
 \value{
 Character Matrix
