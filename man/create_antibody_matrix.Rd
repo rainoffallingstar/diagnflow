@@ -19,3 +19,6 @@ Character Matrix
 Create lookup matrix for antibodies used in each tube
 For convenience in the downstream workflow. Also serves as a quality control.
 }
+\details{
+Use "^\\$P\\dS$" to focus on antibodies or e.g. "^\\$P\\dN$" for the used fluorophores.
+}

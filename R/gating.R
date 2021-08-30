@@ -2,11 +2,11 @@
 #' For convenience in the downstream workflow. Also serves as a quality control.
 #' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
 #' @param regex Regular Expression defining FCS header fields of interest
-#' Use "^\\$P\\dS$" to focus on antibodies or e.g. "^\\$P\\dN$" for the used fluorophores.
+#' @details Use "^\\$P\\d+S$" to focus on antibodies or e.g. "^\\$P\\d+N$" for the used fluorophores.
 #' @return Character Matrix
 #' @export
 #'
-create_antibody_matrix <- function(data, regex = "^\\$P\\dS$"){
+create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$"){
   # Looping through all tubes
   # antibodies is a list of named character vectors
   antibodies <- lapply(data, function(data){
@@ -31,7 +31,7 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\dS$"){
     })
     nonull <- sum(sapply(tubeantib, is.null))
     if(nonull != length(tubeantib) & nonull != 0){
-      rlang::warn(paste("In one presumed control tube antibodies noted for",
+      rlang::warn(paste("In one presumed control tube antibodies are noted for",
                         length(tubeantib) - nonull, "of",
                         length(tubeantib), "samples.",
                         "All antibody names for this tube are set to NA."))
@@ -71,10 +71,7 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\dS$"){
   contrtubes <- sapply(antibodies, function(ro) is.na(ro) %>% sum() != 0)
   antibodies[contrtubes] <-
     lapply(antibodies[contrtubes], function(ro){
-      message(paste(str(ro),
-                        str(as.character(columnnames))))
       names(ro) <- as.character(columnnames)
-      message(paste(str(ro)))
       return(ro)})
   # antibodies <- mapply(function(ro, roname){
   #   ro <- c("tube" = roname, ro)
@@ -84,6 +81,34 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\dS$"){
     return()
 }
 
+
+#' Create an antibody-to-channel lookup table
+#'
+#' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
+#'
+#' @details Internally calls upon the function create_antibody_matrix twice with the parameters regex = "^\\$P\\dS$" and regex = "^\\$P\\dN$" respectively, then creates a lookup matrix combining the two outputs
+#' @return A Character Matrix
+#' @export
+#'
+create_lookup_matrix <- function(data){
+  antibmat <- create_antibody_matrix(data = data, regex = "^\\$P\\d+S$")
+  fluormat <- create_antibody_matrix(data = data, regex = "^\\$P\\d+N$")
+  relevcol <- colnames(antibmat) %>%
+    stringr::str_replace("S", "N")
+  fluormat <- fluormat[relevcol]
+  fluorophores <- fluormat[,-1] %>%
+    unique()
+  if(nrow(fluorophores) != 1){
+    rlang::abort(paste("Heterogenous dataset:",
+                       nrow(fluormat),
+                       "different flurophore combinations"))
+  }
+  names(fluorophores) <- names(fluorophores) %>%
+    stringr::str_replace("N", "S")
+  dplyr::bind_rows(antibmat,
+            c("tube" = "fluorophore", fluorophores)) %>%
+    return()
+}
 
 #' Look up fluorophore
 #'
