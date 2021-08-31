@@ -4,7 +4,7 @@
 #' @param stained Stained Vector
 #' @return Vector of Test Metrics
 #'
-kolmsmir <- function(unstained, stained){
+kolmsmir <- function(unstained, stained) {
   # z <- c(unstained, stained)
   # n.x <- length(unstained)
   # n.y <- length(stained)
@@ -20,8 +20,9 @@ kolmsmir <- function(unstained, stained){
   #   )
   # )
   as.numeric(stats::ks.test(unstained, stained,
-                            alternative = "greater",
-                            exact = FALSE)$statistic)
+    alternative = "greater",
+    exact = FALSE
+  )$statistic)
 }
 
 #' Wasserstein Metric
@@ -30,11 +31,13 @@ kolmsmir <- function(unstained, stained){
 #' @param stained Stained Vector
 #' @return Vector of Test Metrics
 #'
-wasserstein <- function(unstained, stained){
+wasserstein <- function(unstained, stained) {
   x <- stats::ecdf(unstained)
   y <- stats::ecdf(stained)
-  knots <- c(stats::knots(x),
-             stats::knots(y))
+  knots <- c(
+    stats::knots(x),
+    stats::knots(y)
+  )
   return(sum(x(knots) - y(knots)))
 }
 
@@ -44,11 +47,13 @@ wasserstein <- function(unstained, stained){
 #' @param stained Stained Vector
 #' @return Vector of Test Metrics
 #'
-cramervmises <- function(unstained, stained){
+cramervmises <- function(unstained, stained) {
   x <- stats::ecdf(unstained)
   y <- stats::ecdf(stained)
-  knots <- c(stats::knots(x),
-             stats::knots(y))
+  knots <- c(
+    stats::knots(x),
+    stats::knots(y)
+  )
   return(sum(x(knots) - y(knots))^2)
 }
 
@@ -61,10 +66,12 @@ cramervmises <- function(unstained, stained){
 #' @return Vector of Test Metrics
 #' @export
 #'
-ecdf_test <- function(unstained, stained, method = "kolmsmir"){
+ecdf_test <- function(unstained, stained, method = "kolmsmir") {
+  stopifnot(is.numeric(unstained), is.numeric(stained))
+  method <- match.arg(method, c("kolmsmir", "wasserstein", "cramervmises"))
   switch(method,
-         "kolmsmir" = kolmsmir(unstained, stained),
-         "wasserstein" = wasserstein(unstained, stained),
-         "cramervmises" = cramervmises(unstained, stained),
-         rlang::abort(paste("Method", method, "not known")))
+    "kolmsmir" = kolmsmir(unstained, stained),
+    "wasserstein" = wasserstein(unstained, stained),
+    "cramervmises" = cramervmises(unstained, stained)
+  )
 }

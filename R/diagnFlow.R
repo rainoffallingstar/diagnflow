@@ -11,4 +11,21 @@
 #' @param lhs A value or the magrittr placeholder.
 #' @param rhs A function call using the magrittr semantics.
 #' @return The result of calling `rhs(lhs)`.
+#'
+#'
+NULL
+
+
+#' Other Imports
+#'
+#' @name diagnFlow
+#' @import flowCore
+#' @import methods
+#' @importFrom rlang ":="
+#' @importFrom rlang .data
+#' @importFrom future %<-%
+#' @importFrom future.apply future_apply
+#' @importFrom future.apply future_lapply
+#' @importFrom future.apply future_sapply
+#' @importFrom future.apply future_mapply
 NULL

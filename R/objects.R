@@ -1,0 +1,47 @@
+#' Create diagnFCS object for downstream use
+#' Low level constructor
+#' @param data  List of uniform flowSets constituting different sample aliquots ("tubes")
+#'
+#' @return S3 Object of Class diagnFCS
+#'
+new_diagnFCS <- function(data = list()) {
+  stopifnot(is.list(data))
+  structure(list(
+    # Current data slot
+    "data" = data
+  ),
+  class = "diagnFCS"
+  )
+}
+
+#' Exposed function to create diagnFCS objects
+#'
+#' @param data  List of uniform flowSets constituting different sample aliquots ("tubes")
+#'
+#' @return S3 Object of Class diagnFCS
+#' @export
+#'
+diagnFCS <- function(data) {
+  # ToDo: Better value handling and error messages here.
+  new_diagnFCS(data) %>%
+    validate_diagnFCS()
+}
+
+#' Validate diagnFCS objects
+#'
+#' @param objec  List of uniform flowSets constituting different sample aliquots ("tubes")
+#'
+#' @return S3 Object of Class diagnFlow
+#'
+validate_diagnFCS <- function(objec) {
+  if (class(objec) != "diagnFCS") stop("Not Object of class diagnFCS")
+  if (!is.list(objec)) stop("Object is not a list")
+  if (!"data" %in% names(objec)) stop('No slot called "data"')
+  if (!all(sapply(objec$data, function(clas) class(clas) == "flowSet"))) {
+    stop("Non-flowSet elements in data slot")
+  }
+  # Fails if tubes not homogenous:
+  lookupmatrix <- create_lookup_matrix(objec$data)
+  # ToDo: check if fluorphores in lookup_matrix correspond to names(ff)
+  invisible(objec)
+}

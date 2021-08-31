@@ -15,9 +15,16 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.1.1
 Imports: 
     dplyr,
+    flowClust,
     flowCore,
+    flowStats,
+    future,
+    future.apply,
     glue,
     magrittr,
+    MASS,
+    methods,
+    openCyto,
     purrr,
     rlang,
     stats,
