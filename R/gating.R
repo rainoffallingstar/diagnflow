@@ -69,7 +69,7 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$") {
   }, antibodies, names(antibodies), SIMPLIFY = FALSE)
   columnnames <- sapply(antibodies, names) %>%
     apply(1, dplyr::na_if, "") %>%
-    na.omit() %>%
+    stats::na.omit() %>%
     unique()
 
   if (nrow(columnnames) != 1) {
