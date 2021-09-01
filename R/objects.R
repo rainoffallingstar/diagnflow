@@ -10,7 +10,7 @@ new_diagnFCS <- function(data = list()) {
     # Current data slot
     "data" = data
   ),
-  class = "diagnFCS"
+  class = c("diagnFCS", "list")
   )
 }
 
@@ -34,7 +34,7 @@ diagnFCS <- function(data) {
 #' @return S3 Object of Class diagnFlow
 #'
 validate_diagnFCS <- function(objec) {
-  if (class(objec) != "diagnFCS") stop("Object not of class diagnFCS")
+  if (!all(class(objec) == c("diagnFCS", "list"))) stop("Object not of class diagnFCS")
   if (!is.list(objec)) stop("Object is not a list")
   if (!"data" %in% names(objec)) stop('No slot called "data"')
   if (!all(sapply(objec$data, function(clas) class(clas) == "flowSet"))) {

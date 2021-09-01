@@ -26,8 +26,8 @@ preprocess <- function(fcs, id, QC_methods, ...) {
 #' Gated subpopulations are saved in slot "filt".
 #'
 #' The folder specified in id can be identical to the one specified in
-#' diagnFlow::preprocess, which might be a good idea to keep a clear folder
-#' structure. The wrapper diagnFlow::process implements this.
+#' [preprocess()], which might be a good idea to keep a clear folder
+#' structure. The wrapper [process()] implements this.
 #'
 #' @return diagnFCS object
 #' @export
@@ -49,12 +49,13 @@ gate <- function(fcs, id, ...) {
 #' @details
 #' Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
 #' provided in the slot "clean" and "filt". The function fails if "clean" is
-#' empty and is designed to be used in conjunction with diagnFlow::preprocess
-#' and diagnFlow::gate. The matrix is saved in a slot named "mat".
+#' empty and is designed to be used in conjunction with [preprocess()]
+#' and [gate()]. The matrix is saved in a slot named "mat".
 #'
 #' The folder specified in id can be identical to the one specified in
-#' preprocess and gate, which might be a good idea to keep a clear folder
-#' structure. The wrapper diagnFlow::process implements this.
+#' [preprocess()] and [gate()], which might be a good idea
+#' to keep a clear folder structure. The wrapper [process()]
+#' implements this.
 #'
 #' @return diagnFCS object
 #' @export
@@ -833,4 +834,17 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
 
   ## ----scatter-plots---------------------------------------------------------------------------------------
   # ...
+}
+
+
+#' Central Wrapper function for processing
+#'
+#' @return diagnFCS object
+#' @export
+#'
+#' @details
+#' Calls [preprocess()], [gate()] and [generate_mat()]
+#'
+process <- function() {
+
 }

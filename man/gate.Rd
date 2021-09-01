@@ -23,6 +23,6 @@ Wrapper for various flow cytometry gating functions
 Gated subpopulations are saved in slot "filt".
 
 The folder specified in id can be identical to the one specified in
-diagnFlow::preprocess, which might be a good idea to keep a clear folder
-structure. The wrapper diagnFlow::process implements this.
+\code{\link[=preprocess]{preprocess()}}, which might be a good idea to keep a clear folder
+structure. The wrapper \code{\link[=process]{process()}} implements this.
 }

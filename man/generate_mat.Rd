@@ -28,10 +28,11 @@ Generate a matrix from flow cytometry data
 \details{
 Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
 provided in the slot "clean" and "filt". The function fails if "clean" is
-empty and is designed to be used in conjunction with diagnFlow::preprocess
-and diagnFlow::gate. The matrix is saved in a slot named "mat".
+empty and is designed to be used in conjunction with \code{\link[=preprocess]{preprocess()}}
+and \code{\link[=gate]{gate()}}. The matrix is saved in a slot named "mat".
 
 The folder specified in id can be identical to the one specified in
-preprocess and gate, which might be a good idea to keep a clear folder
-structure. The wrapper diagnFlow::process implements this.
+\code{\link[=preprocess]{preprocess()}} and \code{\link[=gate]{gate()}}, which might be a good idea
+to keep a clear folder structure. The wrapper \code{\link[=process]{process()}}
+implements this.
 }
