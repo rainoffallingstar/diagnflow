@@ -4,7 +4,7 @@
 \alias{diagnFCS}
 \title{Exposed function to create diagnFCS objects}
 \usage{
-diagnFCS(data)
+diagnFCS(data, metadata)
 }
 \arguments{
 \item{data}{List of uniform flowSets constituting different sample aliquots ("tubes")}

@@ -5,9 +5,15 @@
 #' Using a S3 object as more of a quick-and-dirty solution
 #' @return S3 Object of Class diagnFCS
 #'
-new_diagnFCS <- function(data = list()) {
+new_diagnFCS <- function(data, metadata) {
   stopifnot(is.list(data))
-  structure(list("data" = data), class = "diagnFCS")
+  stopifnot(tibble::is_tibble(metadata))
+  structure(list(
+    "data" = data,
+    "metadata" = metadata
+  ),
+  class = "diagnFCS"
+  )
 }
 
 #' Exposed function to create diagnFCS objects
@@ -17,9 +23,10 @@ new_diagnFCS <- function(data = list()) {
 #' @return S3 Object of Class diagnFCS
 #' @export
 #'
-diagnFCS <- function(data) {
+diagnFCS <- function(data, metadata) {
   # ToDo: Better value handling and error messages here.
-  new_diagnFCS(data) %>%
+  if (!tibble::is_tibble(metadata)) metadata <- tibble::as_tibble(metadata)
+  new_diagnFCS(data, metadata) %>%
     validate_diagnFCS()
 }
 
@@ -44,14 +51,14 @@ validate_diagnFCS <- function(objec) {
 
 #' @method print diagnFCS
 #' @export
-print.diagnFCS <- function(fcs, ...){
+print.diagnFCS <- function(x, ...) {
   # Weirdly roxygen2 doesn't recognise this as a method, which makes the @method
   # necessary
-  attri <- attributes(fcs)
-  message("diagnFCS object\n",
-          ifelse(length(attri$names) == 1, "Slot: ", "Slots: "),
-          '"', paste0(attri$names, collapse = '", "'), '"')
-  invisible(fcs)
+  attri <- attributes(x)
+  message(
+    "diagnFCS object\n",
+    ifelse(length(attri$names) == 1, "Slot: ", "Slots: "),
+    '"', paste0(attri$names, collapse = '", "'), '"'
+  )
+  invisible(x)
 }
-
-

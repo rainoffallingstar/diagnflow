@@ -1,26 +1,67 @@
 #' Wrapper for QC functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "data"
-#' @param QC_methods Character Vector of the QC methods to be applied in order
-#' @param ... Parameters for gating functions of the form
+#' @param directory character(1), path to save output to, checked for existence
 #' @param id Folder name of output folder, folder generated if not existent
+#' @param QC_methods Character Vector of the QC methods to be applied in order
+#' @param ... Parameters for QC functions named after the corresponding function
 #'
-#' @details QC methods are applied to the data in the slot "data", output is
-#' saved to a slot named "clean".
+#' @details
+#' QC methods are applied to the data in the slot "data" and output is saved to
+#' a slot named "clean". The ID and directory are noted in the slots "dir" and
+#' "id."
+#'
+#' The parameters specified in ... should be named according to the
+#' corresponding QC function as specified in QC_methods in the form of:
+#' *(Name of QC method)*_*(Parameter Name)*.
 #'
 #' @return diagnFCS object
 #' @export
-#'
-preprocess <- function(fcs, id, QC_methods, ...) {
-  # ... = alpha_comp, alpha_sat, alpha_debris, alpha_doub, alpha_doub2,
-  # alpha_transf
+#' @examples
+#' # Not run
+#' preprocess(fcs, "it731fc4", c("comp", "sat"),
+#'   sat_cutoff = 1e-3
+#' )
+preprocess <- function(fcs, directory, id, QC_methods, verbose = TRUE, ...) {
+  QC_methods <- match.arg(
+    QC_methods, c("comp", "sat",
+    "debris", "doub", "doub2", "transf"),
+    several.ok = TRUE
+  )
+  if (verbose) message("Chosen QC methods: ", '"',
+                       paste(QC_methods, collapse = '", "'), '"')
+
+  # Evaluate and store ... arguments
+  QC_parameters <- list(...)
+  # TODO Separate the items in the list according to which of the QC methods they
+  # correspond to
+
+  # Checking the output folder
+  # Bare minimum of bad value handling
+  # Directory
+  stopifnot(length(directory) == 1)
+  stopifnot(dir.exists(directory))
+  fcs$dir$preprocess <- path.expand(directory)
+
+  # ID
+  if (is.numeric(id)) id <- as.character(id)
+  stopifnot(is.character(id) && length(id) == 1)
+  fcs$id$preprocess <- id
+
+  # Create directory for downstream output
+  output_dir <- file.path(directory, id)
+  if (!dir.exists(output_dir)) dir.create(output_dir)
+
+  #
+
 }
 
 #' Wrapper for various flow cytometry gating functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
-#' @param id folder name of output folder, folder generated if not existent
-#' @param ...
+#' @param directory character(1), path to save output to, checked for existence
+#' @param id Folder name of output folder, folder generated if not existent
+#' @param ... Parameters for used gating function
 #'
 #' @details
 #' Gated subpopulations are saved in slot "filt".
@@ -32,7 +73,7 @@ preprocess <- function(fcs, id, QC_methods, ...) {
 #' @return diagnFCS object
 #' @export
 #'
-gate <- function(fcs, id, ...) {
+gate <- function(fcs, directory, id, ...) {
   # ... = alpha_gate1, alpha_gate2, alpha_gate3
 }
 
@@ -62,80 +103,10 @@ gate <- function(fcs, id, ...) {
 #'
 generate_mat <- function(fcs, directory, gating_method, dummy,
                          id, verbose = FALSE) {
-  if (verbose) {
-    message("-----------------------------")
-    message("ID: ", id, ", ", "Dataset: ", dataset)
-    message("-----------------------------")
-  }
-
-  # Dataset
-  fcs$data <- fcs[[dataset]]
-  # If the dataset isn't lymYN or dlbclYN the line above will fail anyway,
-  # so we can just do:
-  fcs$metadata <- fcs$metadata[[ifelse(dataset == "lymYN", 1, 2)]]
-
-  # # Preparing and Transforming, Parameters
-  #----QC--------------------------------------------------------------------------------------------------
-  # Used QC measures in order of usage Possible values:
-  # comp, transf, sat, debris, doub
-  # Bad naming... Variables QC_* will be overwritten by the functions QC_*
-  # imported from 0_basic_functions.R
-  qc_measures <- c(
-    ifelse(QC_comp, "comp", NA),
-    ifelse(QC_sat, "sat", NA),
-    ifelse(QC_sat2, "sat2", NA),
-    ifelse(QC_debris, "debris", NA),
-    ifelse(QC_doub, "doub", NA),
-    ifelse(QC_doub2, "doub2", NA),
-    ifelse(QC_transf, "transf", NA)
-  ) %>%
-    purrr::discard(is.na)
-  if (length(qc_measures) == 0) qc_measures <- "none"
-  if (verbose) message("QC measures: ", qc_measures)
-
-  # Parameters
-  alpha <- list()
-  # Standard values
-  alpha$comp <- alpha_comp
-  alpha$sat <- alpha_sat
-  alpha$sat2 <- alpha_sat # For now
-  alpha$debris <- alpha_debris
-  alpha$doub <- alpha_doub
-  alpha$doub2 <- alpha_doub2
-  alpha$transf <- alpha_transf
-  alpha$gate <- c(alpha_gate1, alpha_gate2, alpha_gate3)
-
-  # Check if qc_measures is valid
-  if (sum(!qc_measures %in% c(
-    "comp", "sat", "sat2", "debris", "doub",
-    "doub2", "transf", "none"
-  )) != 0) {
-    stop(paste0(
-      "Invalid QC measure ", "'",
-      qc_measures[!qc_measures %in% c(
-        "sat", "debris",
-        "doub", "doub2",
-        "transf", "comp",
-        "none"
-      )], "'"
-    ))
-  }
-
-  # create output_dir
-  # This is the main output directory specific to this hyperparameter grid row
-  # id id_preproc are identical here, the difference will only matter in
-  # downstream scripts
-  output_dir <- file.path("output", dataset, id)
-  if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
-
-  ## ----dataset---------------------------------------------------------------------------------------------
-  # Use the parameter dataset to set the dataset used downstream
-
-
 
   ## ----gating----------------------------------------------------------------------------------------------
   if (length(gating_method) != 1 |
-      !gating_method[1] %in% c("quantile", "mindens")) {
+    !gating_method[1] %in% c("quantile", "mindens")) {
     stop(paste0(
       "'",
       paste0(gating_method, collapse = "', '"),
@@ -159,9 +130,9 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
       if (verbose) message("Applying QC measures")
       for (command in qc_measures) {
         fcs$clean <- rlang::exec(paste0("QC_", command),
-                                 data = fcs$clean,
-                                 !!paste0("alpha_", command) :=
-                                   alpha[[command]]
+          data = fcs$clean,
+          !!paste0("alpha_", command) :=
+            alpha[[command]]
         )
       }
 
@@ -468,7 +439,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   ## ----loop-CD19-pos/CD3-pos-------------------------------------------------------------------------------
   sapply(1:length(fcs$clean[[1]][[3]]), function(i) {
     (filter(fcs$clean[[1]][[3]][[i]], filt$obj$cd3[[i]] * filt$obj$cd19[[i]]) %>%
-       summary())$p
+      summary())$p
   }) %>% summary()
 
   ## Create test statistics
@@ -484,22 +455,22 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
       ncol = (ncol(
         fcs$data[[1]][[1]]
       ) * (length(fcs$data) -
-             sum(stringr::str_detect(
-               names(fcs$data), "contr"
-             ))) *
+        sum(stringr::str_detect(
+          names(fcs$data), "contr"
+        ))) *
         length(methods))
     )
 
   newcolnames <- list()
   tubenames <- stringr::str_subset(names(fcs$data), "contr",
-                                   negate = TRUE
+    negate = TRUE
   )
 
   for (method in seq_along(methods)) {
     for (tube in seq_along(tubenames)) {
       for (sample in seq_along(fcs$data[[1]])) {
         channelnames <- fcs$data[names(fcs$data) %in%
-                                   tubenames[[tube]]][[1]][[sample]] %>%
+          tubenames[[tube]]][[1]][[sample]] %>%
           parameters() %>%
           dplyr::pull("desc") %>%
           purrr::discard(is.na)
@@ -507,18 +478,18 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
           fcs$test$all[
             sample,
             channel + ((tube - 2) *
-                         length(fcs$bin[[1]][[sample]])) +
+              length(fcs$bin[[1]][[sample]])) +
               (method - 1) *
-              (length(fcs$bin[[1]][[sample]]) +
-                 (length(fcs$bin) - 2) *
-                 (length(fcs$bin[[1]][[sample]])))
+                (length(fcs$bin[[1]][[sample]]) +
+                  (length(fcs$bin) - 2) *
+                    (length(fcs$bin[[1]][[sample]])))
           ] <-
             ifelse(!is.na(fcs$lookup_matrix[channel, tube]),
-                   ecdf_test(fcs$bin[[1]][[sample]][[channel]],
-                             fcs$bin[[tube]][[sample]][[channel]],
-                             method = methods[[method]]
-                   ),
-                   NA
+              ecdf_test(fcs$bin[[1]][[sample]][[channel]],
+                fcs$bin[[tube]][[sample]][[channel]],
+                method = methods[[method]]
+              ),
+              NA
             )
         }
       }
@@ -555,7 +526,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   fcs$test$all[[1]] <- cbind(
     fcs$test$all[[1]],
     abs(fcs$test$all[[1]][, "Lambda.ks.all"] -
-          fcs$test$all[[1]][, "Kappa.ks.all"])
+      fcs$test$all[[1]][, "Kappa.ks.all"])
   )
   colnames(fcs$test$all[[1]])[dim(fcs$test$all[[1]])[2]] <- "Lambda.Kappa.ks.all"
 
@@ -575,7 +546,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   fcs$test$tubes <- matrix(
     nrow = length(fcs$bin[[1]][[2]]),
     ncol = (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
-              sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2) *
+      sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2) *
       length(methods)
   )
 
@@ -593,20 +564,20 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
                   channel
               ) +
                 (panel - 1) *
-                sum(
-                  !is.na(fcs$lookup_matrix[[1]][, -1][, panel - 1])
-                )
-              +
+                  sum(
+                    !is.na(fcs$lookup_matrix[[1]][, -1][, panel - 1])
+                  )
+                +
                 (dataset - 1) *
-                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) +
-                   sum(!is.na(fcs$lookup_matrix[[1]][, 3]))) +
+                  (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) +
+                    sum(!is.na(fcs$lookup_matrix[[1]][, 3]))) +
                 (method - 1) *
-                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
-                   sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
+                  (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
+                    sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
             ] <-
               ecdf_test(fcs$bin[[1]][[1]][[sample]][[channel]],
-                        filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
-                        method = methods[[method]]
+                filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
+                method = methods[[method]]
               ) %>%
               tidyr::replace_na(0)
           }
@@ -624,7 +595,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   colnames(fcs$test$tubes) <-
     newcolnames[!is.na(newcolnames)] %>%
     c(newcolnames[!is.na(newcolnames)] %>%
-        stringr::str_replace("$", "_CD45")) %>%
+      stringr::str_replace("$", "_CD45")) %>%
     stringr::str_replace("$", ".ks") %>%
     # c(
     #   newcolnames[!is.na(newcolnames)] %>%
@@ -846,5 +817,6 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
 #' Calls [preprocess()], [gate()] and [generate_mat()]
 #'
 process <- function() {
-
+# TODO Generate / Use Hyperparameter Grid in this function
+  # Own function for grid creation / grids as a parameter?
 }

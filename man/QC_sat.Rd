@@ -4,12 +4,12 @@
 \alias{QC_sat}
 \title{Remove saturated values}
 \usage{
-QC_sat(fcs, alpha_sat = 0.001, channels = c("FSC.A", "SSC.A"))
+QC_sat(fcs, cutoff = 0.001, channels = c("FSC.A", "SSC.A"))
 }
 \arguments{
 \item{fcs}{A diagnFCS object}
 
-\item{alpha_sat}{1-q Quantile used for thresholding}
+\item{cutoff}{1-q Quantile used for thresholding}
 
 \item{channels}{Channels to threshold}
 }

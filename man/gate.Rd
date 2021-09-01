@@ -4,14 +4,16 @@
 \alias{gate}
 \title{Wrapper for various flow cytometry gating functions}
 \usage{
-gate(fcs, id, ...)
+gate(fcs, directory, id, ...)
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
 
-\item{id}{folder name of output folder, folder generated if not existent}
+\item{directory}{character(1), path to save output to, checked for existence}
 
-\item{...}{}
+\item{id}{Folder name of output folder, folder generated if not existent}
+
+\item{...}{Parameters for used gating function}
 }
 \value{
 diagnFCS object

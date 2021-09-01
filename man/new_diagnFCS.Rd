@@ -5,7 +5,7 @@
 \title{Create diagnFCS object for downstream use
 Low level constructor}
 \usage{
-new_diagnFCS(data = list())
+new_diagnFCS(data, metadata)
 }
 \arguments{
 \item{data}{List of uniform flowSets constituting different sample aliquots ("tubes")}

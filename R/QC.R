@@ -1,13 +1,13 @@
 #' Remove saturated values
 #'
 #' @param fcs A diagnFCS object
-#' @param alpha_sat 1-q Quantile used for thresholding
+#' @param cutoff 1-q Quantile used for thresholding
 #' @param channels Channels to threshold
 #'
 #' @return A diagnFCS object
 #' @export
 #'
-QC_sat <- function(fcs, alpha_sat = 1e-3, channels = c("FSC.A", "SSC.A")) {
+QC_sat <- function(fcs, cutoff = 1e-3, channels = c("FSC.A", "SSC.A")) {
   # Construct matrix for filter object
 
   if (channels == "all_channels") {
@@ -20,7 +20,7 @@ QC_sat <- function(fcs, alpha_sat = 1e-3, channels = c("FSC.A", "SSC.A")) {
     paste(channels, collapse = ", ")
   ))
 
-  saturated_filter <- matrix(262144 - alpha_sat * 262144,
+  saturated_filter <- matrix(262144 - cutoff * 262144,
     nrow = 2, ncol = length(channels)
   )
 

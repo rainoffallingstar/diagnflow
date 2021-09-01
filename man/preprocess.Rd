@@ -4,16 +4,18 @@
 \alias{preprocess}
 \title{Wrapper for QC functions}
 \usage{
-preprocess(fcs, id, QC_methods, ...)
+preprocess(fcs, directory, id, QC_methods, ...)
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "data"}
+
+\item{directory}{character(1), path to save output to, checked for existence}
 
 \item{id}{Folder name of output folder, folder generated if not existent}
 
 \item{QC_methods}{Character Vector of the QC methods to be applied in order}
 
-\item{...}{Parameters for gating functions of the form}
+\item{...}{Parameters for QC functions named after the corresponding function}
 }
 \value{
 diagnFCS object
@@ -24,4 +26,14 @@ Wrapper for QC functions
 \details{
 QC methods are applied to the data in the slot "data", output is
 saved to a slot named "clean".
+
+The parameters specified in ... should be named according to the
+corresponding QC function as specified in QC_methods in the form of:
+\emph{(Name of QC method)}_\emph{(Parameter Name)}.
+}
+\examples{
+# Not run
+preprocess(fcs, "it731fc4", c("comp", "sat"),
+           sat_cutoff = 1e-3)
+
 }
