@@ -48,12 +48,12 @@ validate_diagnFCS <- function(objec) {
 #' @method print diagnFCS
 #' @export
 print.diagnFCS <- function(fcs, ...){
+  # Weirdly roxygen2 doesn't recognise this as a method, which makes the @method
+  # necessary
   attri <- attributes(fcs)
-  message("diagnFCS object with ",
-          ifelse(length(attri$name == 1), "slot ", "slots "),
-          '"',
-          paste0(attri$name, collapse = '", "'),
-          '"')
+  message("diagnFCS object\n",
+          ifelse(length(attri$names) == 1, "Slot: ", "Slots: "),
+          '"', paste0(attri$names, collapse = '", "'), '"')
   invisible(fcs)
 }
 
