@@ -17,3 +17,9 @@ S3 Object of Class diagnFCS
 Create diagnFCS object for downstream use
 Low level constructor
 }
+\details{
+I'm unsure if the explicit inheritance of class \code{list} is really necessary,
+as \code{list} should already be part of the implicit class (see result of
+\code{\link[base:typeof]{base::typeof()}}). But playing around with \code{\link[sloop:s3_dispatch]{sloop::s3_dispatch()}} this didn't
+seem to hold true, maybe because I tested it using internal generics.
+}

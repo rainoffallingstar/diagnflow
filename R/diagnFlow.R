@@ -16,9 +16,6 @@
 NULL
 
 
-#' Other Imports
-#'
-#' @name diagnFlow
 #' @import flowCore
 #' @import methods
 #' @importFrom rlang ":="
