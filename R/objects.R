@@ -2,10 +2,7 @@
 #' Low level constructor
 #' @param data  List of uniform flowSets constituting different sample aliquots ("tubes")
 #' @details
-#' I'm unsure if the explicit inheritance of class `list` is really necessary,
-#' as `list` should already be part of the implicit class (see result of
-#' [base::typeof()]). But playing around with [sloop::s3_dispatch()] this didn't
-#' seem to hold true, maybe because I tested it using internal generics.
+#' Using a S3 object as more of a quick-and-dirty solution
 #' @return S3 Object of Class diagnFCS
 #'
 new_diagnFCS <- function(data = list()) {
