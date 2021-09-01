@@ -4,9 +4,10 @@ fcs_dlbclYN <-
     "diagnFlow/data-raw/fcs_dlbclYN.RDS"
   ))
 test_that("new_diagnFCS generates a valid diagnFCS object", {
-  expect_s3_class(fcs_dlbclYN %>%
-                    diagnFCS(),
-                  "diagnFCS")
+  expect_s3_class(
+    fcs_dlbclYN %>%
+      diagnFCS(),
+    "diagnFCS"
+  )
   # TODO Test out error conditions in validate_diagnFCS
-
 })

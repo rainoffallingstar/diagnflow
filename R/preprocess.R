@@ -1,10 +1,66 @@
-preprocess <- function(dataset, gating_method, model, dummy,
-                       QC_comp, QC_sat, QC_sat2, QC_debris, QC_doub, QC_doub2,
-                       QC_transf,
-                       alpha_comp, alpha_sat, alpha_debris, alpha_doub,
-                       alpha_doub2, alpha_transf,
-                       alpha_gate1, alpha_gate2, alpha_gate3,
-                       cv_repeats, id, id_preproc, fcs, verbose = TRUE) {
+#' Wrapper for QC functions
+#'
+#' @param fcs diagnFCS object with non-empty slot "data"
+#' @param QC_methods Character Vector of the QC methods to be applied in order
+#' @param ... Parameters for gating functions of the form
+#' @param id Folder name of output folder, folder generated if not existent
+#'
+#' @details QC methods are applied to the data in the slot "data", output is
+#' saved to a slot named "clean".
+#'
+#' @return diagnFCS object
+#' @export
+#'
+preprocess <- function(fcs, id, QC_methods, ...) {
+  # ... = alpha_comp, alpha_sat, alpha_debris, alpha_doub, alpha_doub2,
+  # alpha_transf
+}
+
+#' Wrapper for various flow cytometry gating functions
+#'
+#' @param fcs diagnFCS object with non-empty slot "clean"
+#' @param id folder name of output folder, folder generated if not existent
+#' @param ...
+#'
+#' @details
+#' Gated subpopulations are saved in slot "filt".
+#'
+#' The folder specified in id can be identical to the one specified in
+#' diagnFlow::preprocess, which might be a good idea to keep a clear folder
+#' structure. The wrapper diagnFlow::process implements this.
+#'
+#' @return diagnFCS object
+#' @export
+#'
+gate <- function(fcs, id, ...) {
+  # ... = alpha_gate1, alpha_gate2, alpha_gate3
+}
+
+
+#' Generate a matrix from flow cytometry data
+#'
+#' @param fcs diagnFCS object with non-empty slots "clean" and "filt"
+#' @param directory character(1), path to save output to, checked for existence
+#' @param gating_method character(1), Choice of "mindens"
+#' @param dummy Logical(1), Generate Dummy-Variables?
+#' @param id folder name of output folder, generated if not existent
+#' @param verbose logical(1), Should the function output progress messages
+#'
+#' @details
+#' Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
+#' provided in the slot "clean" and "filt". The function fails if "clean" is
+#' empty and is designed to be used in conjunction with diagnFlow::preprocess
+#' and diagnFlow::gate. The matrix is saved in a slot named "mat".
+#'
+#' The folder specified in id can be identical to the one specified in
+#' preprocess and gate, which might be a good idea to keep a clear folder
+#' structure. The wrapper diagnFlow::process implements this.
+#'
+#' @return diagnFCS object
+#' @export
+#'
+generate_mat <- function(fcs, directory, gating_method, dummy,
+                         id, verbose = FALSE) {
   if (verbose) {
     message("-----------------------------")
     message("ID: ", id, ", ", "Dataset: ", dataset)
@@ -78,7 +134,7 @@ preprocess <- function(dataset, gating_method, model, dummy,
 
   ## ----gating----------------------------------------------------------------------------------------------
   if (length(gating_method) != 1 |
-    !gating_method[1] %in% c("quantile", "mindens")) {
+      !gating_method[1] %in% c("quantile", "mindens")) {
     stop(paste0(
       "'",
       paste0(gating_method, collapse = "', '"),
@@ -102,9 +158,9 @@ preprocess <- function(dataset, gating_method, model, dummy,
       if (verbose) message("Applying QC measures")
       for (command in qc_measures) {
         fcs$clean <- rlang::exec(paste0("QC_", command),
-          data = fcs$clean,
-          !!paste0("alpha_", command) :=
-            alpha[[command]]
+                                 data = fcs$clean,
+                                 !!paste0("alpha_", command) :=
+                                   alpha[[command]]
         )
       }
 
@@ -411,7 +467,7 @@ preprocess <- function(dataset, gating_method, model, dummy,
   ## ----loop-CD19-pos/CD3-pos-------------------------------------------------------------------------------
   sapply(1:length(fcs$clean[[1]][[3]]), function(i) {
     (filter(fcs$clean[[1]][[3]][[i]], filt$obj$cd3[[i]] * filt$obj$cd19[[i]]) %>%
-      summary())$p
+       summary())$p
   }) %>% summary()
 
   ## Create test statistics
@@ -427,22 +483,22 @@ preprocess <- function(dataset, gating_method, model, dummy,
       ncol = (ncol(
         fcs$data[[1]][[1]]
       ) * (length(fcs$data) -
-        sum(stringr::str_detect(
-          names(fcs$data), "contr"
-        ))) *
+             sum(stringr::str_detect(
+               names(fcs$data), "contr"
+             ))) *
         length(methods))
     )
 
   newcolnames <- list()
   tubenames <- stringr::str_subset(names(fcs$data), "contr",
-    negate = TRUE
+                                   negate = TRUE
   )
 
   for (method in seq_along(methods)) {
     for (tube in seq_along(tubenames)) {
       for (sample in seq_along(fcs$data[[1]])) {
         channelnames <- fcs$data[names(fcs$data) %in%
-          tubenames[[tube]]][[1]][[sample]] %>%
+                                   tubenames[[tube]]][[1]][[sample]] %>%
           parameters() %>%
           dplyr::pull("desc") %>%
           purrr::discard(is.na)
@@ -450,18 +506,18 @@ preprocess <- function(dataset, gating_method, model, dummy,
           fcs$test$all[
             sample,
             channel + ((tube - 2) *
-              length(fcs$bin[[1]][[sample]])) +
+                         length(fcs$bin[[1]][[sample]])) +
               (method - 1) *
-                (length(fcs$bin[[1]][[sample]]) +
-                  (length(fcs$bin) - 2) *
-                    (length(fcs$bin[[1]][[sample]])))
+              (length(fcs$bin[[1]][[sample]]) +
+                 (length(fcs$bin) - 2) *
+                 (length(fcs$bin[[1]][[sample]])))
           ] <-
             ifelse(!is.na(fcs$lookup_matrix[channel, tube]),
-              ecdf_test(fcs$bin[[1]][[sample]][[channel]],
-                fcs$bin[[tube]][[sample]][[channel]],
-                method = methods[[method]]
-              ),
-              NA
+                   ecdf_test(fcs$bin[[1]][[sample]][[channel]],
+                             fcs$bin[[tube]][[sample]][[channel]],
+                             method = methods[[method]]
+                   ),
+                   NA
             )
         }
       }
@@ -498,7 +554,7 @@ preprocess <- function(dataset, gating_method, model, dummy,
   fcs$test$all[[1]] <- cbind(
     fcs$test$all[[1]],
     abs(fcs$test$all[[1]][, "Lambda.ks.all"] -
-      fcs$test$all[[1]][, "Kappa.ks.all"])
+          fcs$test$all[[1]][, "Kappa.ks.all"])
   )
   colnames(fcs$test$all[[1]])[dim(fcs$test$all[[1]])[2]] <- "Lambda.Kappa.ks.all"
 
@@ -518,7 +574,7 @@ preprocess <- function(dataset, gating_method, model, dummy,
   fcs$test$tubes <- matrix(
     nrow = length(fcs$bin[[1]][[2]]),
     ncol = (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
-      sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2) *
+              sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2) *
       length(methods)
   )
 
@@ -536,20 +592,20 @@ preprocess <- function(dataset, gating_method, model, dummy,
                   channel
               ) +
                 (panel - 1) *
-                  sum(
-                    !is.na(fcs$lookup_matrix[[1]][, -1][, panel - 1])
-                  )
-                +
+                sum(
+                  !is.na(fcs$lookup_matrix[[1]][, -1][, panel - 1])
+                )
+              +
                 (dataset - 1) *
-                  (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) +
-                    sum(!is.na(fcs$lookup_matrix[[1]][, 3]))) +
+                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) +
+                   sum(!is.na(fcs$lookup_matrix[[1]][, 3]))) +
                 (method - 1) *
-                  (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
-                    sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
+                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
+                   sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
             ] <-
               ecdf_test(fcs$bin[[1]][[1]][[sample]][[channel]],
-                filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
-                method = methods[[method]]
+                        filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
+                        method = methods[[method]]
               ) %>%
               tidyr::replace_na(0)
           }
@@ -567,7 +623,7 @@ preprocess <- function(dataset, gating_method, model, dummy,
   colnames(fcs$test$tubes) <-
     newcolnames[!is.na(newcolnames)] %>%
     c(newcolnames[!is.na(newcolnames)] %>%
-      stringr::str_replace("$", "_CD45")) %>%
+        stringr::str_replace("$", "_CD45")) %>%
     stringr::str_replace("$", ".ks") %>%
     # c(
     #   newcolnames[!is.na(newcolnames)] %>%

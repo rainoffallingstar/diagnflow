@@ -27,8 +27,9 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$") {
         # Maybe unnecessary
         antib <- tibble::as_tibble_row(antib, .name_repair = "unique")
         colnames(antib) <- vctrs::vec_as_names(colnames(antib),
-                                               repair = "unique",
-                                               quiet = TRUE)
+          repair = "unique",
+          quiet = TRUE
+        )
       }
       return(antib)
     })
@@ -181,8 +182,8 @@ thresh <- function(marker, tube,
   # Return FilterObject
   # Using rlang::exec to use quasi-quotation of channel name
   rlang::exec("rectangleGate",
-              filterId = marker,
-              !!chan := c(filt_thresh, Inf)
+    filterId = marker,
+    !!chan := c(filt_thresh, Inf)
   ) %>%
     return()
 }
