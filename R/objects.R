@@ -45,11 +45,6 @@ validate_diagnFCS <- function(objec) {
   invisible(objec)
 }
 
-#' Print function for diagnFCS object
-#'
-#' @param fcs diagnFCS object
-#'
-#' @return Character Vector
 #' @method print diagnFCS
 #' @export
 print.diagnFCS <- function(fcs, ...){
