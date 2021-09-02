@@ -4,7 +4,15 @@
 \alias{preprocess}
 \title{Wrapper for QC functions}
 \usage{
-preprocess(fcs, directory, id, QC_methods, ...)
+preprocess(
+  fcs,
+  directory,
+  id,
+  QC_methods,
+  own_functions = FALSE,
+  verbose = TRUE,
+  ...
+)
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "data"}
@@ -15,7 +23,8 @@ preprocess(fcs, directory, id, QC_methods, ...)
 
 \item{QC_methods}{Character Vector of the QC methods to be applied in order}
 
-\item{...}{Parameters for QC functions named after the corresponding function}
+\item{...}{Named Parameters for QC functions named after the corresponding
+function}
 }
 \value{
 diagnFCS object
@@ -24,16 +33,20 @@ diagnFCS object
 Wrapper for QC functions
 }
 \details{
-QC methods are applied to the data in the slot "data", output is
-saved to a slot named "clean".
+The function appends each element of the character to the character
+"QC_" and calls a function of this name
+
+QC methods are applied to the data in the slot "data" and output is saved to
+a slot named "clean". The ID and directory are noted in the slots "dir" and
+"id."
 
 The parameters specified in ... should be named according to the
-corresponding QC function as specified in QC_methods in the form of:
-\emph{(Name of QC method)}_\emph{(Parameter Name)}.
+corresponding QC function as specified in QC_methods in the form of: \emph{(Name
+of QC method)}_\emph{(Parameter Name)}.
 }
 \examples{
 # Not run
-preprocess(fcs, "it731fc4", c("comp", "sat"),
-           sat_cutoff = 1e-3)
-
+preprocess(fcs, "test", c("comp", "sat"),
+  sat_cutoff = 1e-3
+)
 }
