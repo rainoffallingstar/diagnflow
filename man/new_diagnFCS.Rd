@@ -2,20 +2,21 @@
 % Please edit documentation in R/objects.R
 \name{new_diagnFCS}
 \alias{new_diagnFCS}
-\title{Create diagnFCS object for downstream use
-Low level constructor}
+\title{Create diagnFCS object for downstream use Low level constructor}
 \usage{
 new_diagnFCS(data, metadata)
 }
 \arguments{
-\item{data}{List of uniform flowSets constituting different sample aliquots ("tubes")}
+\item{data}{List of uniform flowSets constituting different sample aliquots
+("tubes")}
+
+\item{metadata}{A \code{\link[tibble:tibble]{tibble::tibble()}}, metadata with one row per data sample}
 }
 \value{
 S3 Object of Class diagnFCS
 }
 \description{
-Create diagnFCS object for downstream use
-Low level constructor
+Create diagnFCS object for downstream use Low level constructor
 }
 \details{
 Using a S3 object as more of a quick-and-dirty solution

@@ -32,8 +32,8 @@ preprocess <- function(fcs, directory, id, QC_methods,
                        own_functions = FALSE, verbose = TRUE, ...) {
 
   # Should be logicals of length one
-  stopfinot(length(verbose) == 1 && is.logical(verbose))
-  stopfinot(length(own_functions) == 1 && is.logical(own_functions))
+  stopifnot(length(verbose) == 1 && is.logical(verbose))
+  stopifnot(length(own_functions) == 1 && is.logical(own_functions))
 
   # QC functions should exist
   if (!own_functions) {
@@ -57,7 +57,7 @@ preprocess <- function(fcs, directory, id, QC_methods,
   QC_param_list <- sapply(QC_methods, function(nam){
     params <- QC_parameters[
       stringr::str_detect(names(QC_parameters), paste0("^", nam))
-      ]
+    ]
     # Value Handling for length(params) == 0 necessary?
     names(params) <- stringr::str_replace(names(params),
                                           paste0("^", nam, "_"),
@@ -81,86 +81,28 @@ preprocess <- function(fcs, directory, id, QC_methods,
   output_dir <- file.path(directory, id)
   if (!dir.exists(output_dir)) dir.create(output_dir)
 
-}
-
-#' Wrapper for various flow cytometry gating functions
-#'
-#' @param fcs diagnFCS object with non-empty slot "clean"
-#' @param directory character(1), path to save output to, checked for existence
-#' @param id Folder name of output folder, folder generated if not existent
-#' @param ... Parameters for used gating function
-#'
-#' @details
-#' Gated subpopulations are saved in slot "filt".
-#'
-#' The folder specified in id can be identical to the one specified in
-#' [preprocess()], which might be a good idea to keep a clear folder
-#' structure. The wrapper [process()] implements this.
-#'
-#' @return diagnFCS object
-#' @export
-#'
-gate <- function(fcs, directory, id, ...) {
-  # ... = alpha_gate1, alpha_gate2, alpha_gate3
-}
-
-
-#' Generate a matrix from flow cytometry data
-#'
-#' @param fcs diagnFCS object with non-empty slots "clean" and "filt"
-#' @param directory character(1), path to save output to, checked for existence
-#' @param gating_method character(1), Choice of "mindens"
-#' @param dummy Logical(1), Generate Dummy-Variables?
-#' @param id folder name of output folder, generated if not existent
-#' @param verbose logical(1), Should the function output progress messages
-#'
-#' @details
-#' Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
-#' provided in the slot "clean" and "filt". The function fails if "clean" is
-#' empty and is designed to be used in conjunction with [preprocess()]
-#' and [gate()]. The matrix is saved in a slot named "mat".
-#'
-#' The folder specified in id can be identical to the one specified in
-#' [preprocess()] and [gate()], which might be a good idea
-#' to keep a clear folder structure. The wrapper [process()]
-#' implements this.
-#'
-#' @return diagnFCS object
-#' @export
-#'
-generate_mat <- function(fcs, directory, gating_method, dummy,
-                         id, verbose = FALSE) {
-
-  ## ----gating----------------------------------------------------------------------------------------------
-  if (length(gating_method) != 1 |
-      !gating_method[1] %in% c("quantile", "mindens")) {
-    stop(paste0(
-      "'",
-      paste0(gating_method, collapse = "', '"),
-      "'", " is not a valid gating method."
-    ))
-  }
-
-  ## Load Packages and Data
-  ## ----load-packages, message=FALSE------------------------------------------------------------------------
-  source("0_basic_functions.R")
-
-  ## QC
-  ## ----apply_QC--------------------------------------------------------------------------------------------
-  # The functions write to filt$obj, somewhat inelegant but helpful
-  filt <- list()
-  if (!"none" %in% qc_measures) {
+  # -----------------------------------------
+  # TODO
+  # -----------------------------------------
+  # fcs$filt <- list()
+  if (length(QC_methods) != 0) {
     if (!file.exists(file.path(output_dir, "fcs", "clean.RDS"))) {
       message("No previously saved cleaned data found")
       fcs$clean <- fcs$data
 
       if (verbose) message("Applying QC measures")
-      for (command in qc_measures) {
-        fcs$clean <- rlang::exec(paste0("QC_", command),
-                                 data = fcs$clean,
-                                 !!paste0("alpha_", command) :=
-                                   alpha[[command]]
-        )
+      for (command in QC_methods) {
+        if (length(QC_param_list[[command]]) == 0) {
+          fcs <- rlang::exec(paste0("QC_", command),
+                             fcs = fcs)
+        } else {
+          fcs <- rlang::exec(paste0("QC_", command),
+                             fcs = fcs,
+                             !!!QC_param_list[[command]])
+        }
+        # !!paste0("alpha_", command) :=
+        #   alpha[[command]]
+        message("Did it")
       }
 
       if (!dir.exists(file.path(output_dir, "fcs"))) {
@@ -184,6 +126,40 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
     if (verbose) message("No QC measures applied")
     fcs$clean <- fcs$data
   }
+}
+
+#' Wrapper for various flow cytometry gating functions
+#'
+#' @param fcs diagnFCS object with non-empty slot "clean"
+#' @param directory character(1), path to save output to, checked for existence
+#' @param id Folder name of output folder, folder generated if not existent
+#' @param ... Parameters for used gating function
+#'
+#' @details
+#' Gated subpopulations are saved in slot "filt".
+#'
+#' The folder specified in id can be identical to the one specified in
+#' [preprocess()], which might be a good idea to keep a clear folder
+#' structure. The wrapper [process()] implements this.
+#'
+#' @return diagnFCS object
+#' @export
+#'
+gate <- function(fcs, directory, id, ...) {
+  # ... = alpha_gate1, alpha_gate2, alpha_gate3
+
+  # -----------------------------------------
+  # TODO
+  # -----------------------------------------
+  if (length(gating_method) != 1 |
+      !gating_method[1] %in% c("quantile", "mindens")) {
+    stop(paste0(
+      "'",
+      paste0(gating_method, collapse = "', '"),
+      "'", " is not a valid gating method."
+    ))
+  }
+
 
   ## Gating
   ## ----loop-choose-quantile--------------------------------------------------------------------------------
@@ -468,6 +444,34 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
     (filter(fcs$clean[[1]][[3]][[i]], filt$obj$cd3[[i]] * filt$obj$cd19[[i]]) %>%
        summary())$p
   }) %>% summary()
+}
+
+
+#' Generate a matrix from flow cytometry data
+#'
+#' @param fcs diagnFCS object with non-empty slots "clean" and "filt"
+#' @param directory character(1), path to save output to, checked for existence
+#' @param gating_method character(1), Choice of "mindens"
+#' @param dummy Logical(1), Generate Dummy-Variables?
+#' @param id folder name of output folder, generated if not existent
+#' @param verbose logical(1), Should the function output progress messages
+#'
+#' @details
+#' Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
+#' provided in the slot "clean" and "filt". The function fails if "clean" is
+#' empty and is designed to be used in conjunction with [preprocess()]
+#' and [gate()]. The matrix is saved in a slot named "mat".
+#'
+#' The folder specified in id can be identical to the one specified in
+#' [preprocess()] and [gate()], which might be a good idea
+#' to keep a clear folder structure. The wrapper [process()]
+#' implements this.
+#'
+#' @return diagnFCS object
+#' @export
+#'
+generate_mat <- function(fcs, directory, gating_method, dummy,
+                         id, verbose = FALSE) {
 
   ## Create test statistics
   ### Test over all Cells

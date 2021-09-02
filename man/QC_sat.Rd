@@ -4,7 +4,13 @@
 \alias{QC_sat}
 \title{Remove saturated values}
 \usage{
-QC_sat(fcs, cutoff = 0.001, channels = c("FSC.A", "SSC.A"))
+QC_sat(
+  fcs,
+  cutoff = 0.001,
+  channels = c("FSC.A", "SSC.A"),
+  slot_in = "clean",
+  slot_out = "clean"
+)
 }
 \arguments{
 \item{fcs}{A diagnFCS object}
@@ -12,6 +18,10 @@ QC_sat(fcs, cutoff = 0.001, channels = c("FSC.A", "SSC.A"))
 \item{cutoff}{1-q Quantile used for thresholding}
 
 \item{channels}{Channels to threshold}
+
+\item{slot_in}{diagnFCS slot to use data from}
+
+\item{slot_out}{diagnFCS slot to output data to}
 }
 \value{
 A diagnFCS object

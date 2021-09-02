@@ -7,7 +7,8 @@
 validate_diagnFCS(objec)
 }
 \arguments{
-\item{objec}{List of uniform flowSets constituting different sample aliquots ("tubes")}
+\item{objec}{List of uniform flowSets constituting different sample aliquots
+("tubes")}
 }
 \value{
 S3 Object of Class diagnFlow

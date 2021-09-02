@@ -1,17 +1,35 @@
+QC_comp <- function(fcs, alpha_comp = "",
+                    slot_in = "clean",
+                    slot_out = "clean") {
+  fcs[[slot_out]] <- lapply(fcs[[slot_in]], function(panel) {
+    lapply(panel, function(tube) {
+      fsApply(tube, function(elem) {
+        compensate(elem, elem@description$SPILL)
+      })
+    })
+  })
+  return(fcs)
+}
+
 #' Remove saturated values
 #'
 #' @param fcs A diagnFCS object
 #' @param cutoff 1-q Quantile used for thresholding
 #' @param channels Channels to threshold
+#' @param slot_in diagnFCS slot to use data from
+#' @param slot_out diagnFCS slot to output data to
 #'
 #' @return A diagnFCS object
 #' @export
 #'
-QC_sat <- function(fcs, cutoff = 1e-3, channels = c("FSC.A", "SSC.A")) {
+QC_sat <- function(fcs, cutoff = 1e-3,
+                   channels = c("FSC.A", "SSC.A"),
+                   slot_in = "clean",
+                   slot_out = "clean") {
   # Construct matrix for filter object
 
   if (channels == "all_channels") {
-    lookupmatrix <- create_lookup_matrix(fcs$data)
+    lookupmatrix <- create_lookup_matrix(fcs[[slot_in]])
     channels <- lookupmatrix[lookupmatrix$tube == "fluorophore", -1] %>%
       as.character()
   }
@@ -21,7 +39,7 @@ QC_sat <- function(fcs, cutoff = 1e-3, channels = c("FSC.A", "SSC.A")) {
   ))
 
   saturated_filter <- matrix(262144 - cutoff * 262144,
-    nrow = 2, ncol = length(channels)
+                             nrow = 2, ncol = length(channels)
   )
 
   colnames(saturated_filter) <- channels
@@ -33,20 +51,21 @@ QC_sat <- function(fcs, cutoff = 1e-3, channels = c("FSC.A", "SSC.A")) {
   )
   rm(channels, saturated_filter)
 
-  fcs$data <- future_lapply(fcs$data, function(panel) {
-    lapply(panel, function(tube) {
-      # Does this work?
-      Subset(tube, fcs$filt$obj$sat)
+  fcs[[slot_out]] <-
+    future_lapply(fcs[[slot_in]], function(panel) {
+      lapply(panel, function(tube) {
+        # Does this work?
+        Subset(tube, fcs$filt$obj$sat)
+      })
     })
-  })
   return(fcs)
 }
 
 singlets <- function(rawdata, alpha = c(
-                       1 - 1e-3,
-                       1 - 5e-3,
-                       1 - 1e-2
-                     )) {
+  1 - 1e-3,
+  1 - 5e-3,
+  1 - 1e-2
+)) {
   # Calculate threshold from raw data
   # We could also use ratio and transform
   ratios <-
@@ -76,8 +95,8 @@ QC_doub2 <- function(fcs, alpha_doub2 = 0.99) {
   fcs$filt$obj$doub2 <- future_lapply(fcs$data, function(panel) {
     lapply(panel, function(tube) {
       fsApply(tube, flowStats::gate_singlet, "FSC.A", "FSC.H",
-        # sidescatter = "SSC.A",
-        prediction_level = alpha_doub2
+              # sidescatter = "SSC.A",
+              prediction_level = alpha_doub2
       )
     })
   })
@@ -104,7 +123,7 @@ QC_debris <- function(fcs, alpha_debris = 0.5e5) {
   fcs$filt$obj$debris <<- lapply(fcs$data, function(panel) {
     lapply(panel, function(tube) {
       fsApply(tube, openCyto::gate_mindensity, "FSC.A",
-        gate_range = c(0, alpha_debris)
+              gate_range = c(0, alpha_debris)
       )
     })
   })
@@ -219,17 +238,6 @@ QC_transf <- function(fcs, alpha_transf = "log") {
       })
     })
   }
-  return(fcs)
-}
-
-QC_comp <- function(fcs, alpha_comp = "") {
-  fcs$data <- lapply(fcs$data, function(panel) {
-    lapply(panel, function(tube) {
-      fsApply(tube, function(elem) {
-        compensate(elem, elem@description$SPILL)
-      })
-    })
-  })
   return(fcs)
 }
 
