@@ -1,8 +1,10 @@
-#' Create diagnFCS object for downstream use
-#' Low level constructor
-#' @param data  List of uniform flowSets constituting different sample aliquots ("tubes")
-#' @details
-#' Using a S3 object as more of a quick-and-dirty solution
+#' Create diagnFCS object for downstream use Low level constructor
+#'
+#' @param data  List of uniform flowSets constituting different sample aliquots
+#'   ("tubes")
+#' @param metadata A [tibble::tibble()], metadata with one row per data sample
+#'
+#' @details Using a S3 object as more of a quick-and-dirty solution
 #' @return S3 Object of Class diagnFCS
 #'
 new_diagnFCS <- function(data, metadata) {
@@ -18,7 +20,9 @@ new_diagnFCS <- function(data, metadata) {
 
 #' Exposed function to create diagnFCS objects
 #'
-#' @param data  List of uniform flowSets constituting different sample aliquots ("tubes")
+#' @param data  List of uniform flowSets constituting different sample aliquots
+#'   ("tubes")
+#' @param metadata A [tibble::tibble()], metadata with one row per data sample
 #'
 #' @return S3 Object of Class diagnFCS
 #' @export
@@ -32,7 +36,8 @@ diagnFCS <- function(data, metadata) {
 
 #' Validate diagnFCS objects
 #'
-#' @param objec  List of uniform flowSets constituting different sample aliquots ("tubes")
+#' @param objec  List of uniform flowSets constituting different sample aliquots
+#'   ("tubes")
 #'
 #' @return S3 Object of Class diagnFlow
 #'
@@ -52,8 +57,8 @@ validate_diagnFCS <- function(objec) {
 #' @method print diagnFCS
 #' @export
 print.diagnFCS <- function(x, ...) {
-  # Weirdly roxygen2 doesn't recognise this as a method, which makes the @method
-  # necessary
+  # Weirdly roxygen2 doesn't recognise this as a method, which makes the
+  # explicit @method necessary
   attri <- attributes(x)
   message(
     "diagnFCS object\n",

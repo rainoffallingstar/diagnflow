@@ -45,8 +45,8 @@ corresponding QC function as specified in QC_methods in the form of: \emph{(Name
 of QC method)}_\emph{(Parameter Name)}.
 }
 \examples{
-# Not run
-preprocess(fcs, "test", c("comp", "sat"),
-  sat_cutoff = 1e-3
-)
+\dontrun{
+preprocess(fcs, "data-raw", "test", c("comp", "sat"), sat_cutoff = 1e-3)
+}
+
 }

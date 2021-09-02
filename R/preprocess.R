@@ -6,25 +6,28 @@
 #' @param QC_methods Character Vector of the QC methods to be applied in order
 #' @param ... Named Parameters for QC functions named after the corresponding
 #'   function
+#' @param own_functions logical(1), Does the user also provide their own
+#'   functions?
+#' @param verbose logical(1), Should the function output progress messages
 #'
 #' @details The function appends each element of the character to the character
-#' "QC_" and calls a function of this name
+#'   "QC_" and calls a function of this name
 #'
-#' QC methods are applied to the data in the slot "data" and output is saved to
-#' a slot named "clean". The ID and directory are noted in the slots "dir" and
-#' "id."
+#'   QC methods are applied to the data in the slot "data" and output is saved
+#'   to a slot named "clean". The ID and directory are noted in the slots "dir"
+#'   and "id."
 #'
-#' The parameters specified in ... should be named according to the
-#' corresponding QC function as specified in QC_methods in the form of: *(Name
-#' of QC method)*_*(Parameter Name)*.
+#'   The parameters specified in ... should be named according to the
+#'   corresponding QC function as specified in QC_methods in the form of: *(Name
+#'   of QC method)*_*(Parameter Name)*.
 #'
 #' @return diagnFCS object
 #' @export
 #' @examples
-#' # Not run
-#' preprocess(fcs, "test", c("comp", "sat"),
-#'   sat_cutoff = 1e-3
-#' )
+#' \dontrun{
+#' preprocess(fcs, "data-raw", "test", c("comp", "sat"), sat_cutoff = 1e-3)
+#' }
+#'
 preprocess <- function(fcs, directory, id, QC_methods,
                        own_functions = FALSE, verbose = TRUE, ...) {
 
