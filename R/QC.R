@@ -33,8 +33,9 @@ QC_sat <- function(fcs, cutoff = 1e-3,
       as.character()
   }
   message(paste(
-    "Removing saturated values from:",
-    paste(channels, collapse = ", ")
+    "Removing saturated values from",
+    paste(channels, collapse = ", "),
+    "with cutoff", cutoff
   ))
 
   saturated_filter <- matrix(262144 - cutoff * 262144,
