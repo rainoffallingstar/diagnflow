@@ -1,27 +1,4 @@
-#' Functional to apply filter-creating QC functions
-#'
-#' Use the supplied function to create one filter for each flowframe. For
-#' applying the created filters, see [apply_QC2ff()].
-#'
-#' @param fcs diagnFCS object
-#' @param fu Filter-Creating Function
-#' @param ... Parameters to function 'fu'
-#' @param slot_in Slot to apply the data to
-#' @param slot_out Name of the filter to be created
-#'
-#' @return Object of class flowCore::filter
-#' @export
-create_QCfilt <- function(fcs, fu,
-                          ...,
-                          slot_in = "clean",
-                          slot_out = "clean") {
-
-}
-
 #' Functional to directly apply functions
-#' @name apply_QC
-#' @rdname apply_QC
-#' @aliases apply_QC2ff apply_QC2fs
 #'
 #' Directly apply a function to each flowframe of a diagnFCS object
 #'
@@ -29,14 +6,14 @@ create_QCfilt <- function(fcs, fu,
 #' @param fu Filter-Creating Function
 #' @param ... Parameters to function 'fu'
 #' @param slot_in Slot to apply the data to
-#' @param slot_out Slot to save the transformed data to
+#' @param slot_out Slot to save the transformed data in
 #'
 #' @details
 #' The QC_* wrapper functions belong to three distinct categories
 #' \cr
 #' * Create one filter for each flowCore::flowFrame (fF) and apply it to each fF
 #' \cr
-#' -> Use [createQCfilt()] and then [apply_QC2ff()]
+#' -> Use [create_QCfilt()] and then [apply_QC2ff()]
 #' \cr
 #' * Create one filter for all fFs (e.g. [QC_sat()]) and apply it on each fF /
 #' flowCore::flowSet (fS)
@@ -49,24 +26,40 @@ create_QCfilt <- function(fcs, fu,
 #' -> Use [apply_QC2ff()] / [apply_QC2fs()] directly
 #'
 #' @return Object of class flowCore::filter
+#' @name apply_QC
 NULL
-#' @describeIn apply_QC Apply the function to the flowFrames
+#' @describeIn apply_QC Apply the function separately to all flowFrames
 #' @export
 apply_QC2ff <- function(fcs, fu,
+                        filter_list == NULL,
                         ...,
                         slot_in = "clean",
                         slot_out = "clean") {
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
-  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]],
-                                   function(tube) {
-                                     fsApply(tube, function(elem) {
-                                       fu(elem, ...)
-                                     })
-                                   })
+  if (is.null(filter_list)){
+    fcs[[slot_out]] <- future_lapply(
+      fcs[[slot_in]],
+      function(tube) {
+        fsApply(tube, function(elem) {
+          fu(elem, ...)
+        })
+      }
+    )} else {
+      fcs[[slot_out]] <- future_mapply(
+        function(tubes, filts) {
+          mapply(function(tube, filt) {
+            Subset(tube, filt)
+          }, tubes, filts) %>%
+            flowSet()
+        }, fcs[[slot_in]],
+        filter_list,
+        future.seed = TRUE
+      )
+    }
   return(fcs)
 }
-#' @describeIn apply_QC Apply the function to the flowSets
+#' @describeIn apply_QC Apply the function directly to the flowSets in the slot
 #' @export
 apply_QC2fs <- function(fcs, fu,
                         ...,
@@ -74,19 +67,44 @@ apply_QC2fs <- function(fcs, fu,
                         slot_out = "clean") {
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
-  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]],
-                                   function(tube) {
-                                     fu(tube, ...)
-                                   })
+  fcs[[slot_out]] <- future_lapply(
+    fcs[[slot_in]],
+    function(tube) {
+      fu(tube, ...)
+    }
+  )
   return(fcs)
 }
 
+#' Functional to apply filter-creating QC functions
+#'
+#' Use the supplied function to create one filter for each flowframe. For
+#' applying the created filters, see [apply_QC2ff()].
+#'
+#' @param fcs diagnFCS object
+#' @param fu Filter-Creating Function
+#' @param ... Parameters to function 'fu'
+#' @param slot_in Slot to apply the data to
+#' @param filter_name Name of the filter to be created
+#'
+#' @return Object of class flowCore::filter
+#' @export
+create_QCfilt <- function(fcs, fu,
+                          ...,
+                          slot_in = "clean",
+                          filter_name = as.character(substitute(fu)) %>%
+                            stringr::str_replace("QC_", "")) {
+  apply_QC2ff(fcs, fu, ..., slot_in = slot_in,
+              slot_out = c("filt", "obj", filter_name))
+  # TODO Also apply the filter here, because why not, then apply this to QC_doub2
+}
 
 QC_comp <- function(fcs,
                     slot_in = "data",
                     slot_out = "clean") {
-  fcs <- apply_QC(fcs, ~ compensate(.x, .x@description$SPILL),
-                  slot_in = slot_in, slot_out = slot_out)
+  fcs <- apply_QC2ff(fcs, ~ compensate(.x, .x@description$SPILL),
+                     slot_in = slot_in, slot_out = slot_out
+  )
   message("Data compensated")
   return(fcs)
 }
@@ -106,37 +124,38 @@ QC_sat <- function(fcs, cutoff = 1e-3,
                    channels = c("FSC.A", "SSC.A"),
                    slot_in = "clean",
                    slot_out = "clean") {
-  # Construct matrix for filter object
 
+  # Choose channels
   if (length(channels) == 1 && channels == "all_channels") {
     lookupmatrix <- create_lookup_matrix(fcs[[slot_in]])
     channels <- lookupmatrix[lookupmatrix$tube == "fluorophore", -1] %>%
       as.character()
   }
+
+  # Report chosen channels
   message(paste(
     "Removing saturated values from",
     paste(channels, collapse = ", "),
     "with cutoff", cutoff
   ))
 
+  # Construct matrix for filter object
   saturated_filter <- matrix(262144 - cutoff * 262144,
                              nrow = 2, ncol = length(channels)
   )
-
   colnames(saturated_filter) <- channels
   saturated_filter[1, ] <- -Inf
 
+  # Create the filter object
   fcs$filt$obj$sat <- rectangleGate(
     filterId = "QC_sat",
     saturated_filter
   )
-  rm(channels, saturated_filter)
 
-  fcs[[slot_out]] <-
-    future_lapply(fcs[[slot_in]], function(tube) {
-      Subset(tube, fcs$filt$obj$sat)
-    })
-  return(fcs)
+  # Apply filters and return
+  return(apply_QC2fs(fcs, Subset, fcs$filt$obj$sat,
+                     slot_in = slot_in,
+                     slot_out = slot_out))
 }
 
 singlets <- function(rawdata, quant) {
@@ -160,10 +179,9 @@ QC_doub <- function(fcs,
                     quant = 0.8,
                     slot_in = "clean",
                     slot_out = "clean") {
-  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]], function(tube) {
-    fsApply(tube, singlets, quant)
-  })
-  return(fcs)
+  return(apply_QC2fs(fcs, singlets, quant,
+                     slot_in = slot_in,
+                     slot_out = slot_out))
 }
 
 QC_doub2 <- function(fcs,
@@ -171,26 +189,36 @@ QC_doub2 <- function(fcs,
                      use_sidescatter = FALSE,
                      slot_in = "clean",
                      slot_out = "clean") {
-  fcs$filt$obj$doub2 <- future_lapply(fcs[[slot_in]], function(tube) {
-    fsApply(tube, flowStats::gate_singlet, "FSC.A", "FSC.H",
-            sidescatter = ifelse(use_sidescatter, "SSC.A", NULL),
-            prediction_level = prediction_level
-    )
-  })
+  create_QCfilt(fcs, flowStats::gate_singlet, "FSC.A", "FSC.H",
+                sidescatter = ifelse(use_sidescatter, "SSC.A", NULL),
+                prediction_level = prediction_level,
+                slot_in = slot_in,
+                filter_name = "doub2")
 
-  fcs[[slot_out]] <- future_lapply(
-    1:length(fcs$filt$obj$doub2),
-    future.seed = TRUE,
-    function(tube) {
-      lapply(1:length(fcs$filt$obj$doub2[[tube]]), function(i) {
-        Subset(
-          fcs[[slot_in]][[tube]][[i]],
-          fcs$filt$obj$doub2[[tube]][[i]]
-        ) %>%
-          flowSet()
-      })
-    }
+  fcs[[slot_out]] <- future_mapply(
+    function(tubes, filts) {
+      mapply(function(tube, filt) {
+        Subset(tube, filt)
+      }, tubes, filts) %>%
+        flowSet()
+    }, fcs[[slot_in]],
+    fcs$filt$obj$doub2,
+    future.seed = TRUE
   )
+
+  # fcs[[slot_out]] <- future_lapply(
+  #   1:length(fcs$filt$obj$doub2),
+  #   future.seed = TRUE,
+  #   function(tube) {
+  #     lapply(1:length(fcs$filt$obj$doub2[[tube]]), function(i) {
+  #       Subset(
+  #         fcs[[slot_in]][[tube]][[i]],
+  #         fcs$filt$obj$doub2[[tube]][[i]]
+  #       ) %>%
+  #         flowSet()
+  #     })
+  #   }
+  # )
   return(fcs)
 }
 

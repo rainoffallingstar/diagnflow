@@ -4,7 +4,13 @@
 \alias{create_QCfilt}
 \title{Functional to apply filter-creating QC functions}
 \usage{
-create_QCfilt(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
+create_QCfilt(
+  fcs,
+  fu,
+  ...,
+  slot_in = "clean",
+  filter_name = as.character(substitute(fu)) \%>\% stringr::str_replace("QC_", "")
+)
 }
 \arguments{
 \item{fcs}{diagnFCS object}
@@ -15,7 +21,7 @@ create_QCfilt(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
 
 \item{slot_in}{Slot to apply the data to}
 
-\item{slot_out}{Name of the filter to be created}
+\item{filter_name}{Name of the filter to be created}
 }
 \value{
 Object of class flowCore::filter

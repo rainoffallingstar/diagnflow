@@ -4,16 +4,6 @@
 \alias{apply_QC}
 \alias{apply_QC2ff}
 \alias{apply_QC2fs}
-\alias{Directly}
-\alias{apply}
-\alias{a}
-\alias{function}
-\alias{to}
-\alias{each}
-\alias{flowframe}
-\alias{of}
-\alias{diagnFCS}
-\alias{object}
 \title{Functional to directly apply functions}
 \usage{
 apply_QC2ff(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
@@ -29,13 +19,13 @@ apply_QC2fs(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
 
 \item{slot_in}{Slot to apply the data to}
 
-\item{slot_out}{Slot to save the transformed data to}
+\item{slot_out}{Slot to save the transformed data in}
 }
 \value{
 Object of class flowCore::filter
 }
 \description{
-Functional to directly apply functions
+Directly apply a function to each flowframe of a diagnFCS object
 }
 \details{
 The QC_* wrapper functions belong to three distinct categories
@@ -43,7 +33,7 @@ The QC_* wrapper functions belong to three distinct categories
 \itemize{
 \item Create one filter for each flowCore::flowFrame (fF) and apply it to each fF
 \cr
--> Use \code{\link[=createQCfilt]{createQCfilt()}} and then \code{\link[=apply_QC2ff]{apply_QC2ff()}}
+-> Use \code{\link[=create_QCfilt]{create_QCfilt()}} and then \code{\link[=apply_QC2ff]{apply_QC2ff()}}
 \cr
 \item Create one filter for all fFs (e.g. \code{\link[=QC_sat]{QC_sat()}}) and apply it on each fF /
 flowCore::flowSet (fS)
@@ -58,8 +48,8 @@ flowCore::flowSet (fS)
 }
 \section{Functions}{
 \itemize{
-\item \code{apply_QC2ff}: Apply the function to the flowFrames
+\item \code{apply_QC2ff}: Apply the function separately to all flowFrames
 
-\item \code{apply_QC2fs}: Apply the function to the flowSets
+\item \code{apply_QC2fs}: Apply the function directly to the flowSets in the slot
 }}
 
