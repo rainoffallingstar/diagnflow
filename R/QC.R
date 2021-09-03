@@ -87,11 +87,12 @@ QC_doub <- function(fcs,
 
 QC_doub2 <- function(fcs,
                      prediction_level = 0.99,
+                     use_sidescatter = FALSE,
                      slot_in = "clean",
                      slot_out = "clean") {
   fcs$filt$obj$doub2 <- future_lapply(fcs[[slot_in]], function(tube) {
     fsApply(tube, flowStats::gate_singlet, "FSC.A", "FSC.H",
-            # sidescatter = "SSC.A",
+            sidescatter = ifelse(use_sidescatter, "SSC.A", NULL),
             prediction_level = prediction_level
     )
   })
@@ -112,33 +113,24 @@ QC_doub2 <- function(fcs,
   return(fcs)
 }
 
-QC_debris <- function(fcs, alpha_debris = 0.5e5) {
-  fcs$filt$obj$debris <- lapply(fcs$data, function(panel) {
-    lapply(panel, function(tube) {
-      fsApply(tube, openCyto::gate_mindensity, "FSC.A",
-              gate_range = c(0, alpha_debris)
-      )
-    })
+QC_debris <- function(fcs,
+                      cutoff = 0.5e5,
+                      slot_in = "clean",
+                      slot_out = "clean") {
+  fcs$filt$obj$debris <- future_lapply(fcs[[slot_in]], function(tube) {
+    fsApply(tube, openCyto::gate_mindensity, "FSC.A",
+            gate_range = c(0, cutoff)
+    )
   })
 
-  fcs$data <- future_lapply(
-    1:length(fcs$filt$obj$debris),
-    future.seed = TRUE,
-    function(panel) {
-      lapply(1:length(fcs$filt$obj$debris[[panel]]), function(tube) {
-        lapply(
-          1:length(fcs$filt$obj$debris[[panel]][[tube]]),
-          function(i) {
-            Subset(
-              fcs$data[[panel]][[tube]][[i]],
-              fcs$filt$obj$debris[[panel]][[tube]][[i]]
-            )
-          }
-        ) %>%
-          flowSet()
-      })
-    }
-  )
+
+  fcs[[slot_out]] <- future_mapply(
+    function(tubes, filts) {
+      mapply(function(tube, filt) {Subset(tube, filt)}, tubes, filts) %>%
+        flowSet()
+    }, fcs[[slot_in]],
+    fcs$filt$obj$debris,
+    future.seed = TRUE)
   return(fcs)
 }
 
@@ -151,84 +143,74 @@ QC_debris <- function(fcs, alpha_debris = 0.5e5) {
 #' @export
 QC_transf <- function(fcs, alpha_transf = "log") {
   if (alpha_transf == "logicle") {
-    fcs$data <- lapply(fcs$data, function(panel) {
-      lapply(panel, function(tube) {
-        transform(tube, transformList(
-          fsApply(tube, function(elem) parameters(elem)$name) %>%
-            as.data.frame() %>%
-            unique() %>%
-            as.character() %>%
-            subset(.data, !is.na(.data)),
-          logicleTransform()
-        ))
-      })
+    fcs$data <- lapply(fcs$data, function(tube) {
+      transform(tube, transformList(
+        fsApply(tube, function(elem) parameters(elem)$name) %>%
+          as.data.frame() %>%
+          unique() %>%
+          as.character() %>%
+          subset(.data, !is.na(.data)),
+        logicleTransform()
+      ))
     })
   } else if (alpha_transf == "boxcox") {
-    fcs$data <- lapply(fcs$data, function(panel) {
-      lapply(panel, function(tube) {
-        fsApply(
-          tube,
-          function(elem) {
-            apply(exprs(elem), 2, function(co) {
-              co[co < 0] <- 0
-              co <- co + 0.01
-              bo <- MASS::boxcox(co ~ 1)
-              flowClust::box(co, bo$x[which.max(bo$y)])
-            })
-          }
-        )
-      })
+    fcs$data <- lapply(fcs$data, function(tube) {
+      fsApply(
+        tube,
+        function(elem) {
+          apply(exprs(elem), 2, function(co) {
+            co[co < 0] <- 0
+            co <- co + 0.01
+            bo <- MASS::boxcox(co ~ 1)
+            flowClust::box(co, bo$x[which.max(bo$y)])
+          })
+        }
+      )
     })
   } else if (alpha_transf == "estlogicle") {
-    fcs$data <- lapply(fcs$data, function(panel) {
-      lapply(panel, function(tube) {
-        fsApply(
-          tube,
-          function(elem) {
-            transform(
+    fcs$data <- lapply(fcs$data, function(tube) {
+      fsApply(
+        tube,
+        function(elem) {
+          transform(
+            elem,
+            estimateLogicle(
               elem,
-              estimateLogicle(
-                elem,
-                parameters(elem)$name %>%
-                  as.character() %>%
-                  subset(.data, !is.na(.data))
-              )
-            )
-          }
-        )
-      })
-    })
-  } else if (alpha_transf == "biexp") {
-    fcs$data <- lapply(fcs$data, function(panel) {
-      lapply(panel, function(tube) {
-        transform(tube, transformList(
-          fsApply(
-            tube, function(elem) {
-              {
-                parameters(elem)$name
-              } %>%
-                as.data.frame() %>%
-                unique() %>%
+              parameters(elem)$name %>%
                 as.character() %>%
                 subset(.data, !is.na(.data))
-            },
-            biexponentialTransform()
+            )
           )
-        ))
-      })
+        }
+      )
+    })
+  } else if (alpha_transf == "biexp") {
+    fcs$data <- lapply(fcs$data, function(tube) {
+      transform(tube, transformList(
+        fsApply(
+          tube, function(elem) {
+            {
+              parameters(elem)$name
+            } %>%
+              as.data.frame() %>%
+              unique() %>%
+              as.character() %>%
+              subset(.data, !is.na(.data))
+          },
+          biexponentialTransform()
+        )
+      ))
     })
   } else {
-    fcs$data <- lapply(fcs$data, function(panel) {
-      lapply(panel, function(tube) {
-        transform(tube, transformList(
-          fsApply(tube, function(elem) parameters(elem)$name) %>%
-            as.data.frame() %>%
-            unique() %>%
-            as.character() %>%
-            subset(.data, !is.na(.data)),
-          alpha_transf
-        ))
-      })
+    fcs$data <- lapply(fcs$data, function(tube) {
+      transform(tube, transformList(
+        fsApply(tube, function(elem) parameters(elem)$name) %>%
+          as.data.frame() %>%
+          unique() %>%
+          as.character() %>%
+          subset(.data, !is.na(.data)),
+        alpha_transf
+      ))
     })
   }
   return(fcs)
