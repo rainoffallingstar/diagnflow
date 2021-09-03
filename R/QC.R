@@ -1,13 +1,12 @@
-QC_comp <- function(fcs, alpha_comp = "",
+QC_comp <- function(fcs,
                     slot_in = "clean",
                     slot_out = "clean") {
-  fcs[[slot_out]] <- lapply(fcs[[slot_in]], function(panel) {
-    lapply(panel, function(tube) {
+  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]], function(tube) {
       fsApply(tube, function(elem) {
         compensate(elem, elem@description$SPILL)
       })
-    })
   })
+  message("Data compensated")
   return(fcs)
 }
 
@@ -28,7 +27,7 @@ QC_sat <- function(fcs, cutoff = 1e-3,
                    slot_out = "clean") {
   # Construct matrix for filter object
 
-  if (channels == "all_channels") {
+  if (length(channels) == 1 && channels == "all_channels") {
     lookupmatrix <- create_lookup_matrix(fcs[[slot_in]])
     channels <- lookupmatrix[lookupmatrix$tube == "fluorophore", -1] %>%
       as.character()
@@ -52,11 +51,8 @@ QC_sat <- function(fcs, cutoff = 1e-3,
   rm(channels, saturated_filter)
 
   fcs[[slot_out]] <-
-    future_lapply(fcs[[slot_in]], function(panel) {
-      lapply(panel, function(tube) {
-        # Does this work?
+    future_lapply(fcs[[slot_in]], function(tube) {
         Subset(tube, fcs$filt$obj$sat)
-      })
     })
   return(fcs)
 }
@@ -83,10 +79,8 @@ singlets <- function(rawdata, alpha = c(
 }
 
 QC_doub <- function(fcs, alpha_doub = 0.8) {
-  fcs$data <- future_lapply(fcs$data, function(panel) {
-    lapply(panel, function(tube) {
+  fcs$data <- future_lapply(fcs$data, function(tube) {
       fsApply(tube, singlets, alpha_doub)
-    })
   })
   return(fcs)
 }

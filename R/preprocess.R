@@ -102,7 +102,6 @@ preprocess <- function(fcs, directory, id, QC_methods,
         }
         # !!paste0("alpha_", command) :=
         #   alpha[[command]]
-        message("Did it")
       }
 
       if (!dir.exists(file.path(output_dir, "fcs"))) {
