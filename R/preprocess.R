@@ -61,7 +61,7 @@ preprocess <- function(fcs, directory, id, QC_methods,
   }
 
   # Evaluate and store ... arguments
-  QC_parameters <- list(...)
+  QC_parameters <- rlang::list2(...)
   QC_param_list <- sapply(QC_methods, function(nam) {
     params <- QC_parameters[
       stringr::str_detect(names(QC_parameters), paste0("^", nam))

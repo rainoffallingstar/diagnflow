@@ -24,7 +24,7 @@ create_QCfilt(
 \item{filter_name}{Name of the filter to be created}
 }
 \value{
-Object of class flowCore::filter
+diagnmFCS object
 }
 \description{
 Use the supplied function to create one filter for each flowframe. For
