@@ -6,7 +6,7 @@
 \usage{
 create_QCfilt(
   fcs,
-  filter_creating_function,
+  fu,
   ...,
   slot_in = "clean",
   filter_name = as.character(substitute(fu)) \%>\% stringr::str_replace("QC_", "")
@@ -15,13 +15,13 @@ create_QCfilt(
 \arguments{
 \item{fcs}{diagnFCS object}
 
+\item{fu}{Filter-Creating Function}
+
 \item{...}{Parameters to function 'fu'}
 
 \item{slot_in}{Slot to apply the data to}
 
 \item{filter_name}{Name of the filter to be created}
-
-\item{fu}{Filter-Creating Function}
 }
 \value{
 diagnmFCS object

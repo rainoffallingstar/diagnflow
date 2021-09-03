@@ -110,11 +110,10 @@ create_QCfilt <- function(fcs, fu,
                           filter_name = as.character(substitute(fu)) %>%
                             stringr::str_replace("QC_", "")) {
   # TODO pass fu with the name substitute(fu)
-  fcs <- apply_QC2ff(fcs, fu, ...,
+  apply_QC2ff(fcs, fu, ...,
     slot_in = slot_in,
     slot_out = c("filt", "obj", filter_name)
   )
-  return(fcs)
 }
 
 QC_comp <- function(fcs,
@@ -225,8 +224,8 @@ QC_doub2 <- function(fcs,
 
   apply_QC2ff(fcs, Subset,
       filter_list = fcs$filt$obj$doub2,
-      slot_in = "clean",
-      slot_out = "clean"
+      slot_in = slot_in,
+      slot_out = slot_out
     ) %>%
     return()
 }
@@ -235,24 +234,19 @@ QC_debris <- function(fcs,
                       cutoff = 0.5e5,
                       slot_in = "clean",
                       slot_out = "clean") {
-  fcs$filt$obj$debris <- future_lapply(fcs[[slot_in]], function(tube) {
-    fsApply(tube, openCyto::gate_mindensity, "FSC.A",
-      gate_range = c(0, cutoff)
-    )
-  })
 
-
-  fcs[[slot_out]] <- future_mapply(
-    function(tubes, filts) {
-      mapply(function(tube, filt) {
-        Subset(tube, filt)
-      }, tubes, filts) %>%
-        flowSet()
-    }, fcs[[slot_in]],
-    fcs$filt$obj$debris,
-    future.seed = TRUE
+  fcs <- create_QCfilt(fcs, openCyto::gate_mindensity, "FSC.A",
+                       gate_range = c(0, cutoff),
+                       slot_in = slot_in,
+                       filter_name = "debris"
   )
-  return(fcs)
+
+  apply_QC2ff(fcs, Subset,
+              filter_list = fcs$filt$obj$debris,
+              slot_in = slot_in,
+              slot_out = slot_out
+  ) %>%
+    return()
 }
 
 #' Title
