@@ -123,6 +123,7 @@ preprocess <- function(fcs, directory, id, QC_methods,
     if (verbose) message("No QC measures applied")
     fcs$clean <- fcs$data
   }
+  return(fcs)
 }
 
 #' Wrapper for various flow cytometry gating functions

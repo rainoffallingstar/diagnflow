@@ -58,7 +58,7 @@ QC_sat <- function(fcs, cutoff = 1e-3,
   return(fcs)
 }
 
-singlets <- function(rawdata, alpha) {
+singlets <- function(rawdata, quant) {
   # Calculate threshold from raw data
   # We could also use ratio and transform
   ratios <-
@@ -67,7 +67,7 @@ singlets <- function(rawdata, alpha) {
     `^`(2)
 
   cutoff_doub <- ratios %>%
-    stats::quantile(probs = alpha, type = 7) %>%
+    stats::quantile(probs = quant, type = 7) %>%
     mean()
 
   # Return FilterObject
@@ -76,11 +76,11 @@ singlets <- function(rawdata, alpha) {
 }
 
 QC_doub <- function(fcs,
-                    alpha = 0.8,
+                    quant = 0.8,
                     slot_in = "clean",
                     slot_out = "clean") {
   fcs[[slot_out]] <- future_lapply(fcs[[slot_in]], function(tube) {
-    fsApply(tube, singlets, alpha_doub)
+    fsApply(tube, singlets, quant)
   })
   return(fcs)
 }
@@ -113,7 +113,7 @@ QC_doub2 <- function(fcs,
 }
 
 QC_debris <- function(fcs, alpha_debris = 0.5e5) {
-  fcs$filt$obj$debris <<- lapply(fcs$data, function(panel) {
+  fcs$filt$obj$debris <- lapply(fcs$data, function(panel) {
     lapply(panel, function(tube) {
       fsApply(tube, openCyto::gate_mindensity, "FSC.A",
               gate_range = c(0, alpha_debris)
