@@ -2,9 +2,9 @@ QC_comp <- function(fcs,
                     slot_in = "clean",
                     slot_out = "clean") {
   fcs[[slot_out]] <- future_lapply(fcs[[slot_in]], function(tube) {
-      fsApply(tube, function(elem) {
-        compensate(elem, elem@description$SPILL)
-      })
+    fsApply(tube, function(elem) {
+      compensate(elem, elem@description$SPILL)
+    })
   })
   message("Data compensated")
   return(fcs)
@@ -53,16 +53,12 @@ QC_sat <- function(fcs, cutoff = 1e-3,
 
   fcs[[slot_out]] <-
     future_lapply(fcs[[slot_in]], function(tube) {
-        Subset(tube, fcs$filt$obj$sat)
+      Subset(tube, fcs$filt$obj$sat)
     })
   return(fcs)
 }
 
-singlets <- function(rawdata, alpha = c(
-  1 - 1e-3,
-  1 - 5e-3,
-  1 - 1e-2
-)) {
+singlets <- function(rawdata, alpha) {
   # Calculate threshold from raw data
   # We could also use ratio and transform
   ratios <-
@@ -79,34 +75,36 @@ singlets <- function(rawdata, alpha = c(
   rawdata[ratios < cutoff_doub, ]
 }
 
-QC_doub <- function(fcs, alpha_doub = 0.8) {
-  fcs$data <- future_lapply(fcs$data, function(tube) {
-      fsApply(tube, singlets, alpha_doub)
+QC_doub <- function(fcs,
+                    alpha = 0.8,
+                    slot_in = "clean",
+                    slot_out = "clean") {
+  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]], function(tube) {
+    fsApply(tube, singlets, alpha_doub)
   })
   return(fcs)
 }
 
-QC_doub2 <- function(fcs, alpha_doub2 = 0.99) {
-  fcs$filt$obj$doub2 <- future_lapply(fcs$data, function(panel) {
-    lapply(panel, function(tube) {
-      fsApply(tube, flowStats::gate_singlet, "FSC.A", "FSC.H",
-              # sidescatter = "SSC.A",
-              prediction_level = alpha_doub2
-      )
-    })
+QC_doub2 <- function(fcs,
+                     prediction_level = 0.99,
+                     slot_in = "clean",
+                     slot_out = "clean") {
+  fcs$filt$obj$doub2 <- future_lapply(fcs[[slot_in]], function(tube) {
+    fsApply(tube, flowStats::gate_singlet, "FSC.A", "FSC.H",
+            # sidescatter = "SSC.A",
+            prediction_level = prediction_level
+    )
   })
 
-  fcs$data <- future_lapply(
+  fcs[[slot_out]] <- future_lapply(
     1:length(fcs$filt$obj$doub2),
     future.seed = TRUE,
-    function(panel) {
-      lapply(1:length(fcs$filt$obj$doub2[[panel]]), function(tube) {
-        lapply(1:length(fcs$filt$obj$doub2[[panel]][[tube]]), function(i) {
-          Subset(
-            fcs$data[[panel]][[tube]][[i]],
-            fcs$filt$obj$doub2[[panel]][[tube]][[i]]
-          )
-        }) %>%
+    function(tube) {
+      lapply(1:length(fcs$filt$obj$doub2[[tube]]), function(i) {
+        Subset(
+          fcs[[slot_in]][[tube]][[i]],
+          fcs$filt$obj$doub2[[tube]][[i]]
+        ) %>%
           flowSet()
       })
     }
