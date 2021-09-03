@@ -18,8 +18,8 @@
 #'   and "id."
 #'
 #'   The parameters specified in ... should be named according to the
-#'   corresponding QC function as specified in QC_methods in the form of: *(Name
-#'   of QC method)*_*(Parameter Name)*.
+#'   corresponding QC function as specified in QC_methods in the form of:
+#'   *(Name of QC method)*_*(Parameter Name)*.
 #'
 #' @return diagnFCS object
 #' @export
@@ -39,29 +39,39 @@ preprocess <- function(fcs, directory, id, QC_methods,
   if (!own_functions) {
     if (verbose) message("Only using functions defined in diagnFlow")
     QC_methods <- match.arg(
-      QC_methods, c("comp", "sat",
-                    "debris", "doub", "doub2", "transf"),
+      QC_methods, c(
+        "comp", "sat",
+        "debris", "doub", "doub2", "transf"
+      ),
       several.ok = TRUE
-    )} else {
-      if (verbose) message("Using user-defined functions")
-      # Checking that these function at least exist
-      stopifnot(all(sapply(paste0("QC_", QC_methods), exists,
-                           mode='function')))
-      # TODO write validator function for QC functions
-    }
-  if (verbose) message("Chosen QC methods: ", '"',
-                       paste(QC_methods, collapse = '", "'), '"')
+    )
+  } else {
+    if (verbose) message("Using user-defined functions")
+    # Checking that these function at least exist
+    stopifnot(all(sapply(paste0("QC_", QC_methods), exists,
+      mode = "function"
+    )))
+    # TODO write validator function for QC functions
+  }
+  if (verbose) {
+    message(
+      "Chosen QC methods: ", '"',
+      paste(QC_methods, collapse = '", "'), '"'
+    )
+  }
 
   # Evaluate and store ... arguments
   QC_parameters <- list(...)
-  QC_param_list <- sapply(QC_methods, function(nam){
+  QC_param_list <- sapply(QC_methods, function(nam) {
     params <- QC_parameters[
       stringr::str_detect(names(QC_parameters), paste0("^", nam))
     ]
     # Value Handling for length(params) == 0 necessary?
-    names(params) <- stringr::str_replace(names(params),
-                                          paste0("^", nam, "_"),
-                                          "")
+    names(params) <- stringr::str_replace(
+      names(params),
+      paste0("^", nam, "_"),
+      ""
+    )
     return(params)
   })
 
@@ -94,11 +104,13 @@ preprocess <- function(fcs, directory, id, QC_methods,
       for (command in QC_methods) {
         if (length(QC_param_list[[command]]) == 0) {
           fcs <- rlang::exec(paste0("QC_", command),
-                             fcs = fcs)
+            fcs = fcs
+          )
         } else {
           fcs <- rlang::exec(paste0("QC_", command),
-                             fcs = fcs,
-                             !!!QC_param_list[[command]])
+            fcs = fcs,
+            !!!QC_param_list[[command]]
+          )
         }
       }
 
@@ -150,7 +162,7 @@ gate <- function(fcs, directory, id, ...) {
   # TODO
   # -----------------------------------------
   if (length(gating_method) != 1 |
-      !gating_method[1] %in% c("quantile", "mindens")) {
+    !gating_method[1] %in% c("quantile", "mindens")) {
     stop(paste0(
       "'",
       paste0(gating_method, collapse = "', '"),
@@ -440,7 +452,7 @@ gate <- function(fcs, directory, id, ...) {
   ## ----loop-CD19-pos/CD3-pos-------------------------------------------------------------------------------
   sapply(1:length(fcs$clean[[1]][[3]]), function(i) {
     (filter(fcs$clean[[1]][[3]][[i]], filt$obj$cd3[[i]] * filt$obj$cd19[[i]]) %>%
-       summary())$p
+      summary())$p
   }) %>% summary()
 }
 
@@ -484,22 +496,22 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
       ncol = (ncol(
         fcs$data[[1]][[1]]
       ) * (length(fcs$data) -
-             sum(stringr::str_detect(
-               names(fcs$data), "contr"
-             ))) *
+        sum(stringr::str_detect(
+          names(fcs$data), "contr"
+        ))) *
         length(methods))
     )
 
   newcolnames <- list()
   tubenames <- stringr::str_subset(names(fcs$data), "contr",
-                                   negate = TRUE
+    negate = TRUE
   )
 
   for (method in seq_along(methods)) {
     for (tube in seq_along(tubenames)) {
       for (sample in seq_along(fcs$data[[1]])) {
         channelnames <- fcs$data[names(fcs$data) %in%
-                                   tubenames[[tube]]][[1]][[sample]] %>%
+          tubenames[[tube]]][[1]][[sample]] %>%
           parameters() %>%
           dplyr::pull("desc") %>%
           purrr::discard(is.na)
@@ -507,18 +519,18 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
           fcs$test$all[
             sample,
             channel + ((tube - 2) *
-                         length(fcs$bin[[1]][[sample]])) +
+              length(fcs$bin[[1]][[sample]])) +
               (method - 1) *
-              (length(fcs$bin[[1]][[sample]]) +
-                 (length(fcs$bin) - 2) *
-                 (length(fcs$bin[[1]][[sample]])))
+                (length(fcs$bin[[1]][[sample]]) +
+                  (length(fcs$bin) - 2) *
+                    (length(fcs$bin[[1]][[sample]])))
           ] <-
             ifelse(!is.na(fcs$lookup_matrix[channel, tube]),
-                   ecdf_test(fcs$bin[[1]][[sample]][[channel]],
-                             fcs$bin[[tube]][[sample]][[channel]],
-                             method = methods[[method]]
-                   ),
-                   NA
+              ecdf_test(fcs$bin[[1]][[sample]][[channel]],
+                fcs$bin[[tube]][[sample]][[channel]],
+                method = methods[[method]]
+              ),
+              NA
             )
         }
       }
@@ -555,7 +567,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   fcs$test$all[[1]] <- cbind(
     fcs$test$all[[1]],
     abs(fcs$test$all[[1]][, "Lambda.ks.all"] -
-          fcs$test$all[[1]][, "Kappa.ks.all"])
+      fcs$test$all[[1]][, "Kappa.ks.all"])
   )
   colnames(fcs$test$all[[1]])[dim(fcs$test$all[[1]])[2]] <- "Lambda.Kappa.ks.all"
 
@@ -575,7 +587,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   fcs$test$tubes <- matrix(
     nrow = length(fcs$bin[[1]][[2]]),
     ncol = (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
-              sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2) *
+      sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2) *
       length(methods)
   )
 
@@ -593,20 +605,20 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
                   channel
               ) +
                 (panel - 1) *
-                sum(
-                  !is.na(fcs$lookup_matrix[[1]][, -1][, panel - 1])
-                )
-              +
+                  sum(
+                    !is.na(fcs$lookup_matrix[[1]][, -1][, panel - 1])
+                  )
+                +
                 (dataset - 1) *
-                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) +
-                   sum(!is.na(fcs$lookup_matrix[[1]][, 3]))) +
+                  (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) +
+                    sum(!is.na(fcs$lookup_matrix[[1]][, 3]))) +
                 (method - 1) *
-                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
-                   sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
+                  (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
+                    sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
             ] <-
               ecdf_test(fcs$bin[[1]][[1]][[sample]][[channel]],
-                        filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
-                        method = methods[[method]]
+                filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
+                method = methods[[method]]
               ) %>%
               tidyr::replace_na(0)
           }
@@ -624,7 +636,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   colnames(fcs$test$tubes) <-
     newcolnames[!is.na(newcolnames)] %>%
     c(newcolnames[!is.na(newcolnames)] %>%
-        stringr::str_replace("$", "_CD45")) %>%
+      stringr::str_replace("$", "_CD45")) %>%
     stringr::str_replace("$", ".ks") %>%
     # c(
     #   newcolnames[!is.na(newcolnames)] %>%

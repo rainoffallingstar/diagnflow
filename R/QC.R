@@ -1,11 +1,92 @@
+#' Functional to apply filter-creating QC functions
+#'
+#' Use the supplied function to create one filter for each flowframe. For
+#' applying the created filters, see [apply_QC2ff()].
+#'
+#' @param fcs diagnFCS object
+#' @param fu Filter-Creating Function
+#' @param ... Parameters to function 'fu'
+#' @param slot_in Slot to apply the data to
+#' @param slot_out Name of the filter to be created
+#'
+#' @return Object of class flowCore::filter
+#' @export
+create_QCfilt <- function(fcs, fu,
+                          ...,
+                          slot_in = "clean",
+                          slot_out = "clean") {
+
+}
+
+#' Functional to directly apply functions
+#' @name apply_QC
+#' @rdname apply_QC
+#' @aliases apply_QC2ff apply_QC2fs
+#'
+#' Directly apply a function to each flowframe of a diagnFCS object
+#'
+#' @param fcs diagnFCS object
+#' @param fu Filter-Creating Function
+#' @param ... Parameters to function 'fu'
+#' @param slot_in Slot to apply the data to
+#' @param slot_out Slot to save the transformed data to
+#'
+#' @details
+#' The QC_* wrapper functions belong to three distinct categories
+#' \cr
+#' * Create one filter for each flowCore::flowFrame (fF) and apply it to each fF
+#' \cr
+#' -> Use [createQCfilt()] and then [apply_QC2ff()]
+#' \cr
+#' * Create one filter for all fFs (e.g. [QC_sat()]) and apply it on each fF /
+#' flowCore::flowSet (fS)
+#' \cr
+#' -> Use custom filter-creating function and then [apply_QC2ff()] /
+#' [apply_QC2fs()]
+#' \cr
+#' * Apply a specific function directly to each fF / fS
+#' \cr
+#' -> Use [apply_QC2ff()] / [apply_QC2fs()] directly
+#'
+#' @return Object of class flowCore::filter
+NULL
+#' @describeIn apply_QC Apply the function to the flowFrames
+#' @export
+apply_QC2ff <- function(fcs, fu,
+                        ...,
+                        slot_in = "clean",
+                        slot_out = "clean") {
+  # Use that bit of purrr magic (esp. anonymous functions)
+  fu <- purrr::as_mapper(fu)
+  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]],
+                                   function(tube) {
+                                     fsApply(tube, function(elem) {
+                                       fu(elem, ...)
+                                     })
+                                   })
+  return(fcs)
+}
+#' @describeIn apply_QC Apply the function to the flowSets
+#' @export
+apply_QC2fs <- function(fcs, fu,
+                        ...,
+                        slot_in = "clean",
+                        slot_out = "clean") {
+  # Use that bit of purrr magic (esp. anonymous functions)
+  fu <- purrr::as_mapper(fu)
+  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]],
+                                   function(tube) {
+                                     fu(tube, ...)
+                                   })
+  return(fcs)
+}
+
+
 QC_comp <- function(fcs,
-                    slot_in = "clean",
+                    slot_in = "data",
                     slot_out = "clean") {
-  fcs[[slot_out]] <- future_lapply(fcs[[slot_in]], function(tube) {
-    fsApply(tube, function(elem) {
-      compensate(elem, elem@description$SPILL)
-    })
-  })
+  fcs <- apply_QC(fcs, ~ compensate(.x, .x@description$SPILL),
+                  slot_in = slot_in, slot_out = slot_out)
   message("Data compensated")
   return(fcs)
 }
@@ -126,11 +207,14 @@ QC_debris <- function(fcs,
 
   fcs[[slot_out]] <- future_mapply(
     function(tubes, filts) {
-      mapply(function(tube, filt) {Subset(tube, filt)}, tubes, filts) %>%
+      mapply(function(tube, filt) {
+        Subset(tube, filt)
+      }, tubes, filts) %>%
         flowSet()
     }, fcs[[slot_in]],
     fcs$filt$obj$debris,
-    future.seed = TRUE)
+    future.seed = TRUE
+  )
   return(fcs)
 }
 

@@ -46,8 +46,8 @@ to a slot named "clean". The ID and directory are noted in the slots "dir"
 and "id."
 
 The parameters specified in ... should be named according to the
-corresponding QC function as specified in QC_methods in the form of: \emph{(Name
-of QC method)}_\emph{(Parameter Name)}.
+corresponding QC function as specified in QC_methods in the form of:
+\emph{(Name of QC method)}_\emph{(Parameter Name)}.
 }
 \examples{
 \dontrun{
