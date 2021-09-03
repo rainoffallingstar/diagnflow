@@ -12,7 +12,7 @@ apply_QC2ff(
   ...,
   filter_list = NULL,
   slot_in = "clean",
-  slot_out = ifelse(is.null(filter_list), "clean", NULL)
+  slot_out = "clean"
 )
 
 apply_QC2fs(fcs, fu, ..., slot_in = "clean", slot_out = "clean")

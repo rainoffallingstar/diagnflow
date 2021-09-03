@@ -109,6 +109,7 @@ create_QCfilt <- function(fcs, fu,
                           slot_in = "clean",
                           filter_name = as.character(substitute(fu)) %>%
                             stringr::str_replace("QC_", "")) {
+  # TODO pass fu with the name substitute(fu)
   fcs <- apply_QC2ff(fcs, fu, ...,
     slot_in = slot_in,
     slot_out = c("filt", "obj", filter_name)
@@ -197,7 +198,7 @@ QC_doub <- function(fcs,
                     quant = 0.8,
                     slot_in = "clean",
                     slot_out = "clean") {
-  return(apply_QC2fs(fcs, singlets, quant,
+  return(apply_QC2ff(fcs, singlets, quant,
     slot_in = slot_in,
     slot_out = slot_out
   ))
@@ -221,7 +222,7 @@ QC_doub2 <- function(fcs,
     slot_in = slot_in,
     filter_name = "doub2"
   )
-  View(fcs)
+
   apply_QC2ff(fcs, Subset,
       filter_list = fcs$filt$obj$doub2,
       slot_in = "clean",
