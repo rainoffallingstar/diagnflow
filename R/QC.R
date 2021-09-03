@@ -4,6 +4,8 @@
 #'
 #' @param fcs diagnFCS object
 #' @param fu Filter-Creating Function
+#' @param filter_list List of filters as provided by a previous call to
+#'   [apply_QC2ff()]
 #' @param ... Parameters to function 'fu'
 #' @param slot_in Slot to apply the data to
 #' @param slot_out Slot to save the transformed data in
@@ -13,7 +15,9 @@
 #' \cr
 #' * Create one filter for each flowCore::flowFrame (fF) and apply it to each fF
 #' \cr
-#' -> Use [create_QCfilt()] and then [apply_QC2ff()]
+#' -> Use [create_QCfilt()] and then [apply_QC2ff()] passing an appropriately
+#' provided nested list of filters to [filter_list], for an implementation of
+#' this see [create_QCfilt()]
 #' \cr
 #' * Create one filter for all fFs (e.g. [QC_sat()]) and apply it on each fF /
 #' flowCore::flowSet (fS)
@@ -25,13 +29,13 @@
 #' \cr
 #' -> Use [apply_QC2ff()] / [apply_QC2fs()] directly
 #'
-#' @return Object of class flowCore::filter
+#' @return diagnFCS object
 #' @name apply_QC
 NULL
 #' @describeIn apply_QC Apply the function separately to all flowFrames
 #' @export
 apply_QC2ff <- function(fcs, fu,
-                        filter_list == NULL,
+                        filter_list = NULL,
                         ...,
                         slot_in = "clean",
                         slot_out = "clean") {
@@ -87,16 +91,17 @@ apply_QC2fs <- function(fcs, fu,
 #' @param slot_in Slot to apply the data to
 #' @param filter_name Name of the filter to be created
 #'
-#' @return Object of class flowCore::filter
+#' @return diagnmFCS object
 #' @export
 create_QCfilt <- function(fcs, fu,
                           ...,
                           slot_in = "clean",
                           filter_name = as.character(substitute(fu)) %>%
                             stringr::str_replace("QC_", "")) {
-  apply_QC2ff(fcs, fu, ..., slot_in = slot_in,
+  fcs <- apply_QC2ff(fcs, fu, ..., slot_in = slot_in,
               slot_out = c("filt", "obj", filter_name))
-  # TODO Also apply the filter here, because why not, then apply this to QC_doub2
+  message("Successfully applied ", as.character(substitute(fu)))
+  retunr(fcs)
 }
 
 QC_comp <- function(fcs,

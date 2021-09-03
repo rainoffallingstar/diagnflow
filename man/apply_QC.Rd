@@ -6,7 +6,14 @@
 \alias{apply_QC2fs}
 \title{Functional to directly apply functions}
 \usage{
-apply_QC2ff(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
+apply_QC2ff(
+  fcs,
+  fu,
+  filter_list = NULL,
+  ...,
+  slot_in = "clean",
+  slot_out = "clean"
+)
 
 apply_QC2fs(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
 }
@@ -14,6 +21,9 @@ apply_QC2fs(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
 \item{fcs}{diagnFCS object}
 
 \item{fu}{Filter-Creating Function}
+
+\item{filter_list}{List of filters as provided by a previous call to
+\code{\link[=apply_QC2ff]{apply_QC2ff()}}}
 
 \item{...}{Parameters to function 'fu'}
 
@@ -33,7 +43,9 @@ The QC_* wrapper functions belong to three distinct categories
 \itemize{
 \item Create one filter for each flowCore::flowFrame (fF) and apply it to each fF
 \cr
--> Use \code{\link[=create_QCfilt]{create_QCfilt()}} and then \code{\link[=apply_QC2ff]{apply_QC2ff()}}
+-> Use \code{\link[=create_QCfilt]{create_QCfilt()}} and then \code{\link[=apply_QC2ff]{apply_QC2ff()}} passing an appropriately
+provided nested list of filters to \link{filter_list}, for an implementation of
+this see \code{\link[=create_QCfilt]{create_QCfilt()}}
 \cr
 \item Create one filter for all fFs (e.g. \code{\link[=QC_sat]{QC_sat()}}) and apply it on each fF /
 flowCore::flowSet (fS)
