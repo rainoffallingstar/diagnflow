@@ -96,7 +96,7 @@ preprocess <- function(fcs, directory, id, QC_methods,
   # -----------------------------------------
   # fcs$filt <- list()
   if (length(QC_methods) != 0) {
-    if (!file.exists(file.path(output_dir, "fcs", "clean.RDS"))) {
+    if (!file.exists(file.path(output_dir, "clean.RDS"))) {
       message("No previously saved cleaned data found")
       fcs$clean <- fcs$data
 
@@ -114,21 +114,17 @@ preprocess <- function(fcs, directory, id, QC_methods,
         }
       }
 
-      if (!dir.exists(file.path(output_dir, "fcs"))) {
-        dir.create(file.path(output_dir, "fcs"))
-      }
-
       if (verbose) message("Saving data with QC measures applied")
-      saveRDS(fcs$clean, file.path(output_dir, "fcs", "clean.RDS"))
+      saveRDS(fcs$clean, file.path(output_dir, "clean.RDS"))
 
       if (!dir.exists(file.path(output_dir, "filt"))) {
         dir.create(file.path(output_dir, "filt"))
       }
 
-      saveRDS(filt$obj, file.path(output_dir, "filt", "obj.RDS"))
+      saveRDS(fcs$filt$obj, file.path(output_dir, "filt", "obj.RDS"))
     } else {
       message("Reading in previously saved cleaned data")
-      fcs$clean <- readRDS(file.path(output_dir, "fcs", "clean.RDS"))
+      fcs$clean <- readRDS(file.path(output_dir, "clean.RDS"))
       filt$obj <- readRDS(file.path(output_dir, "filt", "obj.RDS"))
     }
   } else {

@@ -197,6 +197,7 @@ QC_doub <- function(fcs,
                     quant = 0.8,
                     slot_in = "clean",
                     slot_out = "clean") {
+  message("Using singlets() with ", quant, " quantile")
   return(apply_QC2ff(fcs, singlets, quant,
     slot_in = slot_in,
     slot_out = slot_out
@@ -257,77 +258,78 @@ QC_debris <- function(fcs,
 #' @return A diagnFCS object
 #' @export
 QC_transf <- function(fcs, alpha_transf = "log") {
-  if (alpha_transf == "logicle") {
-    fcs$data <- lapply(fcs$data, function(tube) {
-      transform(tube, transformList(
-        fsApply(tube, function(elem) parameters(elem)$name) %>%
-          as.data.frame() %>%
-          unique() %>%
-          as.character() %>%
-          subset(.data, !is.na(.data)),
-        logicleTransform()
-      ))
-    })
-  } else if (alpha_transf == "boxcox") {
-    fcs$data <- lapply(fcs$data, function(tube) {
-      fsApply(
-        tube,
-        function(elem) {
-          apply(exprs(elem), 2, function(co) {
-            co[co < 0] <- 0
-            co <- co + 0.01
-            bo <- MASS::boxcox(co ~ 1)
-            flowClust::box(co, bo$x[which.max(bo$y)])
-          })
-        }
-      )
-    })
-  } else if (alpha_transf == "estlogicle") {
-    fcs$data <- lapply(fcs$data, function(tube) {
-      fsApply(
-        tube,
-        function(elem) {
-          transform(
-            elem,
-            estimateLogicle(
-              elem,
-              parameters(elem)$name %>%
-                as.character() %>%
-                subset(.data, !is.na(.data))
-            )
-          )
-        }
-      )
-    })
-  } else if (alpha_transf == "biexp") {
-    fcs$data <- lapply(fcs$data, function(tube) {
-      transform(tube, transformList(
-        fsApply(
-          tube, function(elem) {
-            {
-              parameters(elem)$name
-            } %>%
-              as.data.frame() %>%
-              unique() %>%
-              as.character() %>%
-              subset(.data, !is.na(.data))
-          },
-          biexponentialTransform()
-        )
-      ))
-    })
-  } else {
-    fcs$data <- lapply(fcs$data, function(tube) {
-      transform(tube, transformList(
-        fsApply(tube, function(elem) parameters(elem)$name) %>%
-          as.data.frame() %>%
-          unique() %>%
-          as.character() %>%
-          subset(.data, !is.na(.data)),
-        alpha_transf
-      ))
-    })
-  }
+  # TODO Refactoring
+  # if (alpha_transf == "logicle") {
+  #   fcs$data <- lapply(fcs$data, function(tube) {
+  #     transform(tube, transformList(
+  #       fsApply(tube, function(elem) parameters(elem)$name) %>%
+  #         as.data.frame() %>%
+  #         unique() %>%
+  #         as.character() %>%
+  #         subset(.data, !is.na(.data)),
+  #       logicleTransform()
+  #     ))
+  #   })
+  # } else if (alpha_transf == "boxcox") {
+  #   fcs$data <- lapply(fcs$data, function(tube) {
+  #     fsApply(
+  #       tube,
+  #       function(elem) {
+  #         apply(exprs(elem), 2, function(co) {
+  #           co[co < 0] <- 0
+  #           co <- co + 0.01
+  #           bo <- MASS::boxcox(co ~ 1)
+  #           flowClust::box(co, bo$x[which.max(bo$y)])
+  #         })
+  #       }
+  #     )
+  #   })
+  # } else if (alpha_transf == "estlogicle") {
+  #   fcs$data <- lapply(fcs$data, function(tube) {
+  #     fsApply(
+  #       tube,
+  #       function(elem) {
+  #         transform(
+  #           elem,
+  #           estimateLogicle(
+  #             elem,
+  #             parameters(elem)$name %>%
+  #               as.character() %>%
+  #               subset(.data, !is.na(.data))
+  #           )
+  #         )
+  #       }
+  #     )
+  #   })
+  # } else if (alpha_transf == "biexp") {
+  #   fcs$data <- lapply(fcs$data, function(tube) {
+  #     transform(tube, transformList(
+  #       fsApply(
+  #         tube, function(elem) {
+  #           {
+  #             parameters(elem)$name
+  #           } %>%
+  #             as.data.frame() %>%
+  #             unique() %>%
+  #             as.character() %>%
+  #             subset(.data, !is.na(.data))
+  #         },
+  #         biexponentialTransform()
+  #       )
+  #     ))
+  #   })
+  # } else {
+  #   fcs$data <- lapply(fcs$data, function(tube) {
+  #     transform(tube, transformList(
+  #       fsApply(tube, function(elem) parameters(elem)$name) %>%
+  #         as.data.frame() %>%
+  #         unique() %>%
+  #         as.character() %>%
+  #         subset(.data, !is.na(.data)),
+  #       alpha_transf
+  #     ))
+  #   })
+  # }
   return(fcs)
 }
 
@@ -342,6 +344,7 @@ QC_transf <- function(fcs, alpha_transf = "log") {
 #'
 transf_val <- function(val, transf = TRUE,
                        transf_meth = "logicleTransform") {
+  # TODO Refactoring
   if (transf) {
     x <- matrix(val)
     colnames(x) <- "value"

@@ -5,7 +5,3 @@ fcs <- readRDS(
 test_that("QC_comp works correctly", {
   expect_s3_class(QC_comp(fcs), "diagnFCS")
 })
-
-test_that("QC_comp works correctly", {
-  expect_s3_class(QC_comp(fcs), "diagnFCS")
-})
