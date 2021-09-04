@@ -3,6 +3,7 @@ fcs <- readRDS(
 )
 
 test_that("QC_comp works correctly", {
+  # TODO remove directory test here
   expect_s3_class(preprocess(fcs,
                              "/g/huber/users/mammen/proj/diagnFlow/data-raw",
                              "test",

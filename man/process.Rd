@@ -4,7 +4,7 @@
 \alias{process}
 \title{Central Wrapper function for processing}
 \usage{
-process()
+process(fcs, directory)
 }
 \value{
 diagnFCS object
