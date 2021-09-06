@@ -44,7 +44,7 @@ apply_QC2ff <- function(fcs, fu,
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
   message("Applying ", funname)
-  for(i in seq_along(slot_out)) {
+  for (i in seq_along(slot_out)) {
     if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
   }
   if (is.null(filter_list)) {
@@ -224,10 +224,10 @@ QC_doub2 <- function(fcs,
   )
 
   apply_QC2ff(fcs, Subset,
-      filter_list = fcs$filt$obj$doub2,
-      slot_in = slot_in,
-      slot_out = slot_out
-    ) %>%
+    filter_list = fcs$filt$obj$doub2,
+    slot_in = slot_in,
+    slot_out = slot_out
+  ) %>%
     return()
 }
 
@@ -235,17 +235,16 @@ QC_debris <- function(fcs,
                       cutoff = 0.5e5,
                       slot_in = "clean",
                       slot_out = "clean") {
-
   fcs <- create_QCfilt(fcs, openCyto::gate_mindensity, "FSC.A",
-                       gate_range = c(0, cutoff),
-                       slot_in = slot_in,
-                       filter_name = "debris"
+    gate_range = c(0, cutoff),
+    slot_in = slot_in,
+    filter_name = "debris"
   )
 
   apply_QC2ff(fcs, Subset,
-              filter_list = fcs$filt$obj$debris,
-              slot_in = slot_in,
-              slot_out = slot_out
+    filter_list = fcs$filt$obj$debris,
+    slot_in = slot_in,
+    slot_out = slot_out
   ) %>%
     return()
 }

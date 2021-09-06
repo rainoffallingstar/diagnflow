@@ -6,6 +6,11 @@
 \usage{
 process(fcs, directory)
 }
+\arguments{
+\item{fcs}{diagnFCS object}
+
+\item{directory}{character(1), path to save output to, checked for existence}
+}
 \value{
 diagnFCS object
 }

@@ -6,8 +6,11 @@
 \usage{
 create_grid(...)
 }
+\arguments{
+\item{...}{Parameters passed as a list to expand.grid}
+}
 \value{
-Data frame
+A tibble
 }
 \description{
 The expand.grid call is trivial, the main work consists of filtering out
@@ -15,8 +18,11 @@ irrelevant rows.
 }
 \details{
 After the expand.grid call, the function filters out multiple rows
-distinct in hyperparameters to QC methods set FALSE. The function generates
-a distinct hash for each row, but also assigns hashes only distinct for the
-preprocessing modalities (id_preproc). QC_doub == TRUE and QC_doub2 == TRUE
-are mutually exclusive.
+only distinct in hyperparameters to QC methods set FALSE. The function
+generates a distinct hash for each row, but also assigns hashes only
+distinct for the preprocessing modalities (id_preproc). TRUE values in
+columns only distinguished by trailing numbers (e.g. QC_doub, C_doub2) are
+mutually exclusive.
+
+Currently expects the parameters QC_doub, QC_doub2 and gating_method.
 }
