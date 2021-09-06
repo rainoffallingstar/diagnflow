@@ -33,6 +33,6 @@ and \code{\link[=gate]{gate()}}. The matrix is saved in a slot named "mat".
 
 The folder specified in id can be identical to the one specified in
 \code{\link[=preprocess]{preprocess()}} and \code{\link[=gate]{gate()}}, which might be a good idea
-to keep a clear folder structure. The wrapper \code{\link[=process]{process()}}
+to keep a clear folder structure. The wrapper \code{\link[=evaluate_grid]{evaluate_grid()}}
 implements this.
 }

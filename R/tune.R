@@ -1,0 +1,88 @@
+#' Generate a hyperparameter grid
+#'
+#' The expand.grid call is trivial, the main work consists of filtering out
+#' irrelevant rows.
+#'
+#' @param ... Parameters passed as a list to expand.grid
+#'
+#' @details After the expand.grid call, the function filters out multiple rows
+#'   only distinct in hyperparameters to QC methods set FALSE. The function
+#'   generates a distinct hash for each row, but also assigns hashes only
+#'   distinct for the preprocessing modalities (id_preproc). TRUE values in
+#'   columns only distinguished by trailing numbers (e.g. QC_doub, C_doub2) are
+#'   mutually exclusive.
+#'
+#'   Fails if no gating_method method provided.
+#'
+#'   Called by [evaluate_grid()]
+#'
+#' @return A tibble
+#' @export
+#'
+create_grid <- function(...) {
+  # TODO Allow for no gating_function / QC_ parameters
+  hyperpar_grid <- expand.grid(rlang::list2(...))
+
+  QC <- colnames(hyperpar_grid) %>%
+    stringr::str_subset("^QC_") %>%
+    stringr::str_replace_all("^QC_", "")
+
+  hyperpar_grid <- hyperpar_grid %>%
+    # Filtering out effective doublets
+    # when providing different hyperparameters here we'd also filter out different
+    # hyperparameters when their parameter is FALSE
+    dplyr::filter(!(QC_doub & QC_doub2)) %>%
+    dplyr::distinct() %>%
+    # Generating an ID column
+    dplyr::rowwise() %>%
+    dplyr::mutate(
+      # TODO id, id_preproc -> id_mod, id_preproc
+      id = dplyr::across() %>%
+        stringr::str_replace_all("-", "_") %>%
+        paste0(collapse = "-"),
+      id_preproc = dplyr::across(c(
+        "gating_method",
+        dplyr::starts_with("QC_"),
+        dplyr::starts_with(QC)
+      )) %>%
+        stringr::str_replace_all("-", "_") %>%
+        paste0(collapse = "-")
+    ) %>%
+    dplyr::ungroup()
+  message(
+    "Unique Preprocessing IDs / all IDs: ",
+    length(unique(hyperpar_grid$id_preproc)) /
+      length(hyperpar_grid$id_preproc) * 100, "%"
+  )
+  return(hyperpar_grid)
+}
+
+
+#' Central Wrapper function for processing
+#'
+#' @param fcs diagnFCS object
+#' @param directory character(1), path to save output to, checked for existence
+#' @param gri Optional user-supplied grid, otherwise automatically generated
+#'
+#' @return diagnFCS object
+#' @export
+#'
+#' @details Creates an hyperparameter grid using [create_grid()], then runs the
+#' [preprocess()] - [gate()] - [generate_mat()] workflow with each parameter
+#' combination provided in the rows.
+#'
+evaluate_grid <- function(fcs, directory, gri = NULL) {
+  # Generate Hyperparameter Grid
+  if (is.null(grid)) {
+    message("Automatically generating a grid")
+    gri <- create_grid(
+      QC_doub = c(TRUE, FALSE),
+      QC_doub2 = c(TRUE, FALSE),
+      doub_cutoff = c(0.5, 0.8, 0.9),
+      doub2_prediction_level = c(0.8, 0.9, 0.99),
+      gating_method = c("mindens", "quantile")
+    )
+  }
+  # preprocess(fcs, directory, id, QC_methods,
+  #            own_functions = FALSE, verbose = TRUE, ...)
+}

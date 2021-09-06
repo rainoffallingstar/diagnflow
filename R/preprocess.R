@@ -146,7 +146,7 @@ preprocess <- function(fcs, directory, id, QC_methods,
 #'
 #' The folder specified in id can be identical to the one specified in
 #' [preprocess()], which might be a good idea to keep a clear folder
-#' structure. The wrapper [process()] implements this.
+#' structure. The wrapper [evaluate_grid()] implements this.
 #'
 #' @return diagnFCS object
 #' @export
@@ -470,7 +470,7 @@ gate <- function(fcs, directory, id, ...) {
 #'
 #' The folder specified in id can be identical to the one specified in
 #' [preprocess()] and [gate()], which might be a good idea
-#' to keep a clear folder structure. The wrapper [process()]
+#' to keep a clear folder structure. The wrapper [evaluate_grid()]
 #' implements this.
 #'
 #' @return diagnFCS object
@@ -842,78 +842,4 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
 
   ## ----scatter-plots---------------------------------------------------------------------------------------
   # ...
-}
-
-#' Generate a hyperparameter grid
-#'
-#' The expand.grid call is trivial, the main work consists of filtering out
-#' irrelevant rows.
-#'
-#' @param ... Parameters passed as a list to expand.grid
-#'
-#' @details After the expand.grid call, the function filters out multiple rows
-#'   only distinct in hyperparameters to QC methods set FALSE. The function
-#'   generates a distinct hash for each row, but also assigns hashes only
-#'   distinct for the preprocessing modalities (id_preproc). TRUE values in
-#'   columns only distinguished by trailing numbers (e.g. QC_doub, C_doub2) are
-#'   mutually exclusive.
-#'
-#'   Currently expects the parameters QC_doub, QC_doub2 and gating_method.
-#'
-#' @return A tibble
-#' @export
-#'
-create_grid <- function(...) {
-  hyperpar_grid <- expand.grid(rlang::list2(...))
-
-  QC <- colnames(hyperpar_grid) %>%
-    stringr::str_subset("^QC_") %>%
-    stringr::str_replace_all("^QC_", "")
-
-  hyperpar_grid <- hyperpar_grid %>%
-    # Filtering out effective doublets
-    # when providing different hyperparameters here we'd also filter out different
-    # hyperparameters when their parameter is FALSE
-    dplyr::filter(!(QC_doub & QC_doub2)) %>%
-    dplyr::distinct() %>%
-    # Generating an ID column
-    dplyr::rowwise() %>%
-    dplyr::mutate(
-      # TODO id, id_preproc -> id_mod, id_preproc
-      id = dplyr::across() %>%
-        stringr::str_replace_all("-", "_") %>%
-        paste0(collapse = "-"),
-      id_preproc = dplyr::across(c(
-        "gating_method",
-        dplyr::starts_with("QC_"),
-        dplyr::starts_with(QC)
-      )) %>%
-        stringr::str_replace_all("-", "_") %>%
-        paste0(collapse = "-")
-    ) %>%
-    dplyr::ungroup()
-  message(
-    "Unique Preprocessing IDs / all IDs: ",
-    length(unique(hyperpar_grid$id_preproc)) /
-      length(hyperpar_grid$id_preproc) * 100, "%"
-  )
-  return(hyperpar_grid)
-}
-
-#' Central Wrapper function for processing
-#'
-#' @param fcs diagnFCS object
-#' @param directory character(1), path to save output to, checked for existence
-#'
-#' @return diagnFCS object
-#' @export
-#'
-#' @details
-#' Calls [preprocess()], [gate()] and [generate_mat()]
-#'
-process <- function(fcs, directory) {
-  # TODO Generate / Use Hyperparameter Grid in this function
-  # Own function for grid creation / grids as a parameter?
-  # preprocess(fcs, directory, id, QC_methods,
-  #            own_functions = FALSE, verbose = TRUE, ...)
 }

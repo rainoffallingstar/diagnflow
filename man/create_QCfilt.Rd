@@ -19,7 +19,7 @@ create_QCfilt(
 
 \item{...}{Parameters to function 'fu'}
 
-\item{slot_in}{Slot to apply the data to}
+\item{slot_in}{Slot to apply the function to}
 
 \item{filter_name}{Name of the filter to be created}
 }

@@ -99,7 +99,7 @@ apply_QC2fs <- function(fcs, fu,
 #' @param fcs diagnFCS object
 #' @param fu Filter-Creating Function
 #' @param ... Parameters to function 'fu'
-#' @param slot_in Slot to apply the data to
+#' @param slot_in Slot to apply the function to
 #' @param filter_name Name of the filter to be created
 #'
 #' @return diagnmFCS object
@@ -116,6 +116,20 @@ create_QCfilt <- function(fcs, fu,
   )
 }
 
+#' Compensate a diagnFCS object
+#'
+#' Simple [flowCore::compensate()] wrapper for diagnFCS objects
+#'
+#' For now, the wrapper function fails if no spillover matrix is provided under
+#' the keyword `$SPILL` in the FCS header.
+#'
+#' @param fcs diagnFSC object
+#' @param slot_in Slot with data to compensate
+#' @param slot_out Slot to write compensated data to
+#'
+#' @return a diagnFSC object
+#' @export
+#'
 QC_comp <- function(fcs,
                     slot_in = "data",
                     slot_out = "clean") {
