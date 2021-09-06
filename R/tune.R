@@ -73,8 +73,7 @@ create_grid <- function(...) {
 #'
 evaluate_grid <- function(fcs, directory, gri = NULL) {
   # Generate Hyperparameter Grid
-  if (is.null(grid)) {
-    message("Automatically generating a grid")
+  if (is.null(gri)) {
     gri <- create_grid(
       QC_doub = c(TRUE, FALSE),
       QC_doub2 = c(TRUE, FALSE),
@@ -82,6 +81,7 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
       doub2_prediction_level = c(0.8, 0.9, 0.99),
       gating_method = c("mindens", "quantile")
     )
+    message("Automatically generated a grid")
   }
   # preprocess(fcs, directory, id, QC_methods,
   #            own_functions = FALSE, verbose = TRUE, ...)

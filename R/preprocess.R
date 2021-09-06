@@ -475,6 +475,7 @@ gate <- function(fcs, directory, id, ...) {
 #'
 #' @return diagnFCS object
 #' @export
+#' @importFrom magrittr add subtract multiply_by raise_to_power divide_by
 #'
 generate_mat <- function(fcs, directory, gating_method, dummy,
                          id, verbose = FALSE) {
@@ -759,15 +760,15 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
           filt$amount$kappa,
           filt$amount$lambda
         ) %>%
-          `^`(2),
+          raise_to_power(2),
         # Lambda-Kappa-Diff. (Light Chain Restriction)
         Lambda.Kappa.log = mapply(
           lambda_kappa_diff,
           filt$amount$kappa,
           filt$amount$lambda
         ) %>%
-          `^`(2) %>%
-          `+`(1) %>%
+          raise_to_power(2) %>%
+          add(1) %>%
           log(),
         # Lambda-Kappa-Rat. (Light Chain Restriction)
         Lambda.Kappa.rat.abs = mapply(
@@ -782,7 +783,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
           filt$amount$kappa,
           filt$amount$lambda
         ) %>%
-          `^`(2),
+          raise_to_power(2),
         # Lambda-Kappa-Ratio
         Lambda.Kappa_CD45.abs = mapply(
           lambda_kappa_diff,
@@ -796,15 +797,15 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
           filt$amount$cd45_kappa,
           filt$amount$cd45_lambda
         ) %>%
-          `^`(2),
+          raise_to_power(2),
         # Lambda-Kappa-Ratio
         Lambda.Kappa_CD45.log = mapply(
           lambda_kappa_diff,
           filt$amount$cd45_kappa,
           filt$amount$cd45_lambda
         ) %>%
-          `^`(2) %>%
-          `+`(1) %>%
+          raise_to_power(2) %>%
+          add(1) %>%
           log(),
         # Lambda-Kappa-Rat. (Light Chain Restriction)
         Lambda.Kappa_CD45.rat.abs = mapply(
@@ -819,7 +820,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
           filt$amount$cd45_kappa,
           filt$amount$cd45_lambda
         ) %>%
-          `^`(2)
+          raise_to_power(2)
       )
     ) %>%
     as.matrix() %>%

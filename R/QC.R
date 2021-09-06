@@ -194,9 +194,7 @@ singlets <- function(rawdata, quant) {
   # Calculate threshold from raw data
   # We could also use ratio and transform
   ratios <-
-    c(exprs(rawdata)[, c("FSC.A")]) %>%
-    `-`(exprs(rawdata)[, c("FSC.H")]) %>%
-    `^`(2)
+    (exprs(rawdata)[, "FSC.A"] - exprs(rawdata)[, "FSC.H"])^2
 
   cutoff_doub <- ratios %>%
     stats::quantile(probs = quant, type = 7) %>%
