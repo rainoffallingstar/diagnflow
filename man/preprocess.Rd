@@ -9,9 +9,9 @@ preprocess(
   directory,
   id,
   QC_methods,
+  ...,
   own_functions = FALSE,
-  verbose = TRUE,
-  ...
+  verbose = TRUE
 )
 }
 \arguments{
@@ -23,13 +23,13 @@ preprocess(
 
 \item{QC_methods}{Character Vector of the QC methods to be applied in order}
 
+\item{...}{Named Parameters for QC functions named after the corresponding
+function}
+
 \item{own_functions}{logical(1), Does the user also provide their own
 functions?}
 
 \item{verbose}{logical(1), Should the function output progress messages}
-
-\item{...}{Named Parameters for QC functions named after the corresponding
-function}
 }
 \value{
 diagnFCS object

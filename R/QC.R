@@ -54,7 +54,8 @@ apply_QC2ff <- function(fcs, fu,
         fsApply(tube, function(elem) {
           fu(elem, ...)
         })
-      }
+      },
+      future.seed=TRUE
     )
   } else {
     fcs[[slot_out]] <- future_mapply(
@@ -111,8 +112,8 @@ create_QCfilt <- function(fcs, fu,
                             stringr::str_replace("QC_", "")) {
   # TODO pass fu with the name substitute(fu)
   apply_QC2ff(fcs, fu, ...,
-    slot_in = slot_in,
-    slot_out = c("filt", "obj", filter_name)
+              slot_in = slot_in,
+              slot_out = c("filt", "obj", filter_name)
   )
 }
 
@@ -134,7 +135,7 @@ QC_comp <- function(fcs,
                     slot_in = "data",
                     slot_out = "clean") {
   fcs <- apply_QC2ff(fcs, ~ compensate(.x, .x@description$SPILL),
-    slot_in = slot_in, slot_out = slot_out
+                     slot_in = slot_in, slot_out = slot_out
   )
   message("Data compensated")
   return(fcs)
@@ -172,7 +173,7 @@ QC_sat <- function(fcs, cutoff = 1e-3,
 
   # Construct matrix for filter object
   saturated_filter <- matrix(262144 - cutoff * 262144,
-    nrow = 2, ncol = length(channels)
+                             nrow = 2, ncol = length(channels)
   )
   colnames(saturated_filter) <- channels
   saturated_filter[1, ] <- -Inf
@@ -185,8 +186,8 @@ QC_sat <- function(fcs, cutoff = 1e-3,
 
   # Apply filters and return
   return(apply_QC2fs(fcs, Subset, fcs$filt$obj$sat,
-    slot_in = slot_in,
-    slot_out = slot_out
+                     slot_in = slot_in,
+                     slot_out = slot_out
   ))
 }
 
@@ -211,8 +212,8 @@ QC_doub <- function(fcs,
                     slot_out = "clean") {
   message("Using singlets() with ", quant, " quantile")
   return(apply_QC2ff(fcs, singlets, quant,
-    slot_in = slot_in,
-    slot_out = slot_out
+                     slot_in = slot_in,
+                     slot_out = slot_out
   ))
 }
 
@@ -229,16 +230,16 @@ QC_doub2 <- function(fcs,
   }
   # Workflow
   fcs <- create_QCfilt(fcs, flowStats::gate_singlet, "FSC.A", "FSC.H",
-    sidescatter = use_sidescatter,
-    prediction_level = prediction_level,
-    slot_in = slot_in,
-    filter_name = "doub2"
+                       sidescatter = use_sidescatter,
+                       prediction_level = prediction_level,
+                       slot_in = slot_in,
+                       filter_name = "doub2"
   )
 
   apply_QC2ff(fcs, Subset,
-    filter_list = fcs$filt$obj$doub2,
-    slot_in = slot_in,
-    slot_out = slot_out
+              filter_list = fcs$filt$obj$doub2,
+              slot_in = slot_in,
+              slot_out = slot_out
   ) %>%
     return()
 }
@@ -248,15 +249,15 @@ QC_debris <- function(fcs,
                       slot_in = "clean",
                       slot_out = "clean") {
   fcs <- create_QCfilt(fcs, openCyto::gate_mindensity, "FSC.A",
-    gate_range = c(0, cutoff),
-    slot_in = slot_in,
-    filter_name = "debris"
+                       gate_range = c(0, cutoff),
+                       slot_in = slot_in,
+                       filter_name = "debris"
   )
 
   apply_QC2ff(fcs, Subset,
-    filter_list = fcs$filt$obj$debris,
-    slot_in = slot_in,
-    slot_out = slot_out
+              filter_list = fcs$filt$obj$debris,
+              slot_in = slot_in,
+              slot_out = slot_out
   ) %>%
     return()
 }

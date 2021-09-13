@@ -72,6 +72,15 @@ create_grid <- function(...) {
 #' combination provided in the rows.
 #'
 evaluate_grid <- function(fcs, directory, gri = NULL) {
+  # Value Handling
+  # Check fcs object
+  validate_diagnFCS(fcs)
+
+  # Check output directory
+  if (!dir.exists(directory)) {
+    rlang::abort(directory, "doesn't exist")
+  }
+
   # Generate Hyperparameter Grid
   if (is.null(gri)) {
     gri <- create_grid(
@@ -83,6 +92,67 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
     )
     message("Automatically generated a grid")
   }
-  # preprocess(fcs, directory, id, QC_methods,
-  #            own_functions = FALSE, verbose = TRUE, ...)
+
+  # Prepare file output
+  # Generate CSV files for metadata output
+  # TODO no hard-coding, use columns of grid
+  tibble::tibble(
+    id = NA, perc_comp = NA, perc_sat = NA,
+    perc_sat2 = NA, perc_debris = NA,
+    perc_doub = NA, perc_doub2 = NA, .rows = 0
+  ) %>%
+    write.csv2(file.path(directory, "1_preprocessing.csv"))
+
+  # tibble::tibble(id = NA, perc_comp = NA, perc_sat = NA,
+  #                perc_sat2 = NA, perc_debris = NA,
+  #                perc_doub = NA, perc_doub2 = NA, .rows = 0) %>%
+  #   write.csv2(file.path(directory, "2_model.csv"))
+  #
+  # tibble::tibble(id = NA, auroc = NA, sens = NA,
+  #                spec = NA, acc = NA,
+  #                perc_doub = NA, perc_doub2 = NA, .rows = 0) %>%
+  #   write.csv2(file.path(directory, "3_crossvalidation.csv"))
+
+  # Preprocessing
+  # Preparing function parameters for preprocess()
+  # QC functions
+  QC_methods <- colnames(gri) %>%
+    # Column starts with "QC_"
+    stringr::str_subset("^QC_") %>%
+    # Remove "QC_"
+    stringr::str_replace_all("^QC_", "")
+
+  # QC fucntion hyperparameters
+  dotdotdot <- colnames(gri) %>%
+    # Column doesn't start with "QC_" or "id"
+    stringr::str_subset("^(QC_|id)", negate = TRUE) %>%
+    # Column starts one of the QC_methods
+    stringr::str_subset(
+      paste0("^(",
+             paste0(QC_methods, collapse = "|"),
+             ")")
+      )
+
+
+  # preprocess <- function(fcs, directory, id, QC_methods, ...,
+  #                        own_functions = FALSE, verbose = TRUE)
+  future_apply(
+    dplyr::distinct(gri,
+                    id_preproc,
+                    .keep_all = TRUE
+    ),
+    1, function(ro) {
+      do.call(
+        preprocess,
+        list("fcs" = fcs,
+             "directory" = directory,
+             "id" = ro["id_preproc"],
+             "QC_methods" = QC_methods,
+             ro[dotdotdot]
+        )
+      )
+    }
+  ) %>%
+    as.list() %>%
+    return()
 }

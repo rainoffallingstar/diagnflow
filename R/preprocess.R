@@ -28,12 +28,14 @@
 #' preprocess(fcs, "data-raw", "test", c("comp", "sat"), sat_cutoff = 1e-3)
 #' }
 #'
-preprocess <- function(fcs, directory, id, QC_methods,
-                       own_functions = FALSE, verbose = TRUE, ...) {
+preprocess <- function(fcs, directory, id, QC_methods, ...,
+                       own_functions = FALSE, verbose = TRUE) {
 
   # Should be logicals of length one
   stopifnot(length(verbose) == 1 && is.logical(verbose))
   stopifnot(length(own_functions) == 1 && is.logical(own_functions))
+
+  # TODO only allow QC function names that don't break regex
 
   # QC functions should exist
   if (!own_functions) {
@@ -62,6 +64,8 @@ preprocess <- function(fcs, directory, id, QC_methods,
 
   # Evaluate and store ... arguments
   QC_parameters <- rlang::list2(...)
+  # better solved in evaluate_grid
+  # TODO resolve redundant structure
   QC_param_list <- sapply(QC_methods, function(nam) {
     params <- QC_parameters[
       stringr::str_detect(names(QC_parameters), paste0("^", nam))
