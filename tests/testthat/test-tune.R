@@ -50,9 +50,12 @@ test_that("evaluate_grid produces no errors", {
   future::plan(strategy = list("sequential",
                                "multisession"),
                workers = 15)
+  # Expecting the output to be a list is temporary
+  # TODO basic performance checks for generated performance metrics
   expect_s3_class(
     evaluate_grid(fcs, "/g/huber/users/mammen/proj/diagnFlow/data-raw/test",
                   gri[1,]),
     "list"
   )
+  # TODO check if all folder were created
 })

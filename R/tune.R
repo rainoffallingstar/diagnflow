@@ -131,7 +131,7 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
       paste0("^(",
              paste0(QC_methods, collapse = "|"),
              ")")
-      )
+    )
 
 
   # preprocess <- function(fcs, directory, id, QC_methods, ...,
@@ -151,7 +151,8 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
              ro[dotdotdot]
         )
       )
-    }
+    },
+    future.seed=TRUE
   ) %>%
     as.list() %>%
     return()
