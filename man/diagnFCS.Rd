@@ -16,5 +16,5 @@ diagnFCS(data, metadata)
 S3 Object of Class diagnFCS
 }
 \description{
-Exposed function to create diagnFCS objects
+TODO: Explain structure of slot data better
 }

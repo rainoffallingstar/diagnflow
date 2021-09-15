@@ -1,4 +1,4 @@
-#' Wrapper for QC functions
+#' Wrapper for multiple subsequent calls to QC functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "data"
 #' @param directory character(1), path to save output to, checked for existence
@@ -53,7 +53,6 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
     stopifnot(all(sapply(paste0("QC_", QC_methods), exists,
       mode = "function"
     )))
-    # TODO write validator function for QC functions
   }
   if (verbose) {
     message(

@@ -20,6 +20,8 @@ new_diagnFCS <- function(data, metadata) {
 
 #' Exposed function to create diagnFCS objects
 #'
+#' TODO: Explain structure of slot data better
+#'
 #' @param data  List of uniform flowSets constituting different sample aliquots
 #'   ("tubes")
 #' @param metadata A [tibble::tibble()], metadata with one row per data sample

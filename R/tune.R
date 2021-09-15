@@ -57,6 +57,7 @@ create_grid <- function(...) {
   return(hyperpar_grid)
 }
 
+# TODO write validator function for grid
 
 #' Central Wrapper function for processing
 #'
@@ -122,7 +123,7 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
     # Remove "QC_"
     stringr::str_replace_all("^QC_", "")
 
-  # QC fucntion hyperparameters
+  # QC function hyperparameters
   dotdotdot <- colnames(gri) %>%
     # Column doesn't start with "QC_" or "id"
     stringr::str_subset("^(QC_|id)", negate = TRUE) %>%

@@ -2,7 +2,7 @@
 % Please edit documentation in R/preprocess.R
 \name{preprocess}
 \alias{preprocess}
-\title{Wrapper for QC functions}
+\title{Wrapper for multiple subsequent calls to QC functions}
 \usage{
 preprocess(
   fcs,
@@ -35,7 +35,7 @@ functions?}
 diagnFCS object
 }
 \description{
-Wrapper for QC functions
+Wrapper for multiple subsequent calls to QC functions
 }
 \details{
 The function appends each element of the character to the character
