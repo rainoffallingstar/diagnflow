@@ -1,0 +1,21 @@
+---
+title: "diagnFlow-descriptive-analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{diagnFlow-descriptive-analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(diagnFlow)
+```
+
+[Table of Contents](diagnFlow.html)

@@ -29,6 +29,7 @@ if (!is.element(R_USER_LIB_PATH, .libPaths())){
 }
 
 options(bitmapType = 'cairo')
+library(devtools)
 
 
 source("renv/activate.R")

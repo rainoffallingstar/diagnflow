@@ -1,0 +1,29 @@
+---
+title: "diagnFlow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{diagnFlow}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(diagnFlow)
+```
+
+
+# Introduction
+
+# Table of Contents
+
+* Examplary Workflow
+    + [Descriptive Analysis before using diagnFlow](diagnFlow-descriptive-analysis.html)
+    + [Option 1: Run all or a part of the recommended workflow](diagnFlow-standard-workflow.html)
+    + [Option 2: Design and run a custom workflow](diagnFlow-custom-workflow.html)

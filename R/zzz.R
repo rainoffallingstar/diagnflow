@@ -1,3 +1,9 @@
+.onAttach <- function(libname, pkgname) {
+  packageStartupMessage("diagnFlow Version 0.9, \n",
+                        'Please cite as specified in citation("diagnFlow")\n',
+                        "Contact: johannes.mammen@med.uni-heidelberg.de")
+}
+
 #' Pipe operator
 #'
 #' See \code{magrittr::\link[magrittr:pipe]{\%>\%}} for details.
