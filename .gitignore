@@ -6,3 +6,4 @@
 data-raw
 renv*
 inst/doc
+.Rprofile
