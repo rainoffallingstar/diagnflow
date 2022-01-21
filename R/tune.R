@@ -102,17 +102,17 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
     perc_sat2 = NA, perc_debris = NA,
     perc_doub = NA, perc_doub2 = NA, .rows = 0
   ) %>%
-    write.csv2(file.path(directory, "1_preprocessing.csv"))
+    utils::write.csv2(file.path(directory, "1_preprocessing.csv"))
 
   # tibble::tibble(id = NA, perc_comp = NA, perc_sat = NA,
   #                perc_sat2 = NA, perc_debris = NA,
   #                perc_doub = NA, perc_doub2 = NA, .rows = 0) %>%
-  #   write.csv2(file.path(directory, "2_model.csv"))
+  #   utils::write.csv2(file.path(directory, "2_model.csv"))
   #
   # tibble::tibble(id = NA, auroc = NA, sens = NA,
   #                spec = NA, acc = NA,
   #                perc_doub = NA, perc_doub2 = NA, .rows = 0) %>%
-  #   write.csv2(file.path(directory, "3_crossvalidation.csv"))
+  #   utils::write.csv2(file.path(directory, "3_crossvalidation.csv"))
 
   # Preprocessing
   # Preparing function parameters for preprocess()
@@ -139,7 +139,7 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
   #                        own_functions = FALSE, verbose = TRUE)
   future_apply(
     dplyr::distinct(gri,
-                    id_preproc,
+                    .data$id_preproc,
                     .keep_all = TRUE
     ),
     1, function(ro) {

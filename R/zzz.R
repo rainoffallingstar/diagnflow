@@ -24,6 +24,7 @@ NULL
 
 #' @import flowCore
 #' @import methods
+#' @import openCyto
 #' @importFrom rlang ":="
 #' @importFrom rlang .data
 #' @importFrom future %<-%
@@ -32,3 +33,4 @@ NULL
 #' @importFrom future.apply future_sapply
 #' @importFrom future.apply future_mapply
 NULL
+

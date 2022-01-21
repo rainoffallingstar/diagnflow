@@ -1,16 +1,12 @@
 citHeader("To cite diagnFlow in publications use:")
 
 citEntry(
-  entry    = "R Package",
+  entry    = "Unpublished",
+  note     = "R Package",
   title    = "diagnFlow",
   author   = "Johannes Mammen",
-  journal  = ,
   year     = 2021,
-  volume   = ,
-  number   = ,
-  pages    = ,
-  url      = ,
   textVersion = paste(
-
+  "diagnFlow R Package. CC BY 4.0 Johannes Mammen 2021."
   )
 )

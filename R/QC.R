@@ -195,7 +195,7 @@ singlets <- function(rawdata, quant) {
   # Calculate threshold from raw data
   # We could also use ratio and transform
   ratios <-
-    (exprs(rawdata)[, "FSC.A"] - exprs(rawdata)[, "FSC.H"])^2
+    (flowCore::exprs(rawdata)[, "FSC.A"] - flowCore::exprs(rawdata)[, "FSC.H"])^2
 
   cutoff_doub <- ratios %>%
     stats::quantile(probs = quant, type = 7) %>%
@@ -244,11 +244,13 @@ QC_doub2 <- function(fcs,
     return()
 }
 
+
+# TODO Fix this, current error: could not find function "exprs"
 QC_debris <- function(fcs,
                       cutoff = 0.5e5,
                       slot_in = "clean",
                       slot_out = "clean") {
-  fcs <- create_QCfilt(fcs, openCyto::gate_mindensity, "FSC.A",
+  fcs <- create_QCfilt(fcs, gate_mindensity, "FSC.A",
                        gate_range = c(0, cutoff),
                        slot_in = slot_in,
                        filter_name = "debris"
@@ -287,7 +289,7 @@ QC_transf <- function(fcs, alpha_transf = "log") {
   #     fsApply(
   #       tube,
   #       function(elem) {
-  #         apply(exprs(elem), 2, function(co) {
+  #         apply(flowCore::exprs(elem), 2, function(co) {
   #           co[co < 0] <- 0
   #           co <- co + 0.01
   #           bo <- MASS::boxcox(co ~ 1)
@@ -365,7 +367,7 @@ transf_val <- function(val, transf = TRUE,
         "value",
         do.call(transf_meth, list())
       )) %>%
-      exprs() %>%
+      flowCore::exprs() %>%
       as.numeric()
   } else {
     val

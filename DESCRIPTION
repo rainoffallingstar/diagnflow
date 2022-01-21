@@ -27,6 +27,7 @@ Imports:
     methods,
     openCyto,
     purrr,
+    qpdf,
     rlang,
     stats,
     stringr,
