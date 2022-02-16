@@ -3,5 +3,5 @@ test_that("use_binning() has the expected output", {
     read.FCS()
   expect_error(use_binning("Unvalid Argument", dims = 1))
   expect_snapshot(use_binning(ff, dims = 1))
-  expect_snapshot(use_binning(ff, dims = 3))
+  expect_snapshot(use_binning(ff, dims = 2))
 })
