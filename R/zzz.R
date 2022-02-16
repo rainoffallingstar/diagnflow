@@ -25,6 +25,7 @@ NULL
 #' @import flowCore
 #' @import methods
 #' @import openCyto
+#' @import qpdf
 #' @importFrom rlang ":="
 #' @importFrom rlang .data
 #' @importFrom future %<-%
