@@ -97,7 +97,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
   # -----------------------------------------
   # TODO
   # -----------------------------------------
-  # fcs$filt <- list()
+  # fcs$fcs$filt <- list()
   if (length(QC_methods) != 0) {
     if (!file.exists(file.path(output_dir, "clean.RDS"))) {
       message("No previously saved cleaned data found")
@@ -120,15 +120,15 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
       if (verbose) message("Saving data with QC measures applied")
       saveRDS(fcs$clean, file.path(output_dir, "clean.RDS"))
 
-      if (!dir.exists(file.path(output_dir, "filt"))) {
-        dir.create(file.path(output_dir, "filt"))
+      if (!dir.exists(file.path(output_dir, "fcs$filt"))) {
+        dir.create(file.path(output_dir, "fcs$filt"))
       }
 
-      saveRDS(fcs$filt$obj, file.path(output_dir, "filt", "obj.RDS"))
+      saveRDS(fcs$fcs$filt$obj, file.path(output_dir, "fcs$filt", "obj.RDS"))
     } else {
       message("Reading in previously saved cleaned data")
       fcs$clean <- readRDS(file.path(output_dir, "clean.RDS"))
-      fcs$filt$obj <- readRDS(file.path(output_dir, "filt", "obj.RDS"))
+      fcs$fcs$filt$obj <- readRDS(file.path(output_dir, "fcs$filt", "obj.RDS"))
     }
   } else {
     if (verbose) message("No QC measures applied")
@@ -142,10 +142,13 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #' @param fcs diagnFCS object with non-empty slot "clean"
 #' @param directory character(1), path to save output to, checked for existence
 #' @param id Folder name of output folder, folder generated if not existent
+#' @param verbose Print error messages?
+#' @param gating_method Gating Function
+#' @param alpha Gating parameters as a named list, e.g. gate = 0.95
 #' @param ... Parameters for used gating function
 #'
 #' @details
-#' Gated subpopulations are saved in slot "filt".
+#' Gated subpopulations are saved in slot "fcs$filt".
 #'
 #' The folder specified in id can be identical to the one specified in
 #' [preprocess()], which might be a good idea to keep a clear folder
@@ -154,7 +157,9 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #' @return diagnFCS object
 #' @export
 #'
-gate <- function(fcs, directory, id, ...) {
+gate <- function(fcs, directory, id, verbose = TRUE,
+                 gating_method = NULL, alpha = NULL,
+                 ...) {
   # ... = alpha_gate1, alpha_gate2, alpha_gate3
 
   # -----------------------------------------
@@ -179,8 +184,8 @@ gate <- function(fcs, directory, id, ...) {
   #### Threshold CD19-positive cells
   ## ----loop-threshold-CD45---------------------------------------------------------------------------------
   if (verbose) message("Gating for CD45")
-  filt <- list()
-  filt$obj$cd45 <- fsApply(
+  fcs$filt <- list()
+  fcs$filt$obj$cd45 <- fsApply(
     fcs$clean[[1]][[1]],
     function(rawd) {
       thresh(
@@ -192,16 +197,16 @@ gate <- function(fcs, directory, id, ...) {
   )
 
 
-  #### Filter Cells
+  #### fcs$filter Cells
 
   ## ----loop-use-threshold-CD45-----------------------------------------------------------------------------
-  filt$amount$cd45 <- lapply(1:length(filt$obj$cd45), function(i) {
-    filter(fcs$clean[[1]][[2]][[i]], filt$obj$cd45[[i]]) %>%
+  fcs$filt$amount$cd45 <- lapply(1:length(fcs$filt$obj$cd45), function(i) {
+    fcs$filter(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd45[[i]]) %>%
       summary()
   })
 
-  filt$pos$cd45 <- lapply(1:length(filt$obj$cd45), function(i) {
-    Subset(fcs$clean[[1]][[2]][[i]], filt$obj$cd45[[i]])
+  fcs$filt$pos$cd45 <- lapply(1:length(fcs$filt$obj$cd45), function(i) {
+    Subset(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd45[[i]])
   })
 
 
@@ -211,7 +216,7 @@ gate <- function(fcs, directory, id, ...) {
 
   ## ----loop-threshold-CD19---------------------------------------------------------------------------------
   if (verbose) message("Gating for CD19")
-  filt$obj$cd19 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$cd19 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
     thresh(
       marker = "CD19",
       tube = 1,
@@ -221,29 +226,29 @@ gate <- function(fcs, directory, id, ...) {
   })
 
 
-  #### Filter Cells
+  #### fcs$filter Cells
 
   ## ----loop-use-threshold-CD19-----------------------------------------------------------------------------
-  filt$amount$cd19 <- lapply(1:length(filt$obj$cd19), function(i) {
-    filter(fcs$clean[[1]][[2]][[i]], filt$obj$cd19[[i]]) %>%
+  fcs$filt$amount$cd19 <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
+    fcs$filter(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd19[[i]]) %>%
       summary()
   })
 
-  filt$tubes$all <- lapply(rep("list", 2), new)
-  filt$tubes$all[[1]] <- lapply(1:length(filt$obj$cd19), function(i) {
-    Subset(fcs$clean[[1]][[2]][[i]], filt$obj$cd19[[i]])
+  fcs$filt$tubes$all <- lapply(rep("list", 2), new)
+  fcs$filt$tubes$all[[1]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
+    Subset(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd19[[i]])
   })
 
 
   ## ----loop-use-threshold-CD45posCD19----------------------------------------------------------------------
-  filt$amount$cd45_cd19 <- lapply(1:length(filt$obj$cd19), function(i) {
-    filter(filt$pos$cd45[[i]], filt$obj$cd19[[i]]) %>%
+  fcs$filt$amount$cd45_cd19 <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
+    fcs$filter(fcs$filt$pos$cd45[[i]], fcs$filt$obj$cd19[[i]]) %>%
       summary()
   })
 
-  filt$tubes$cd45pos <- lapply(rep("list", 2), new)
-  filt$tubes$cd45pos[[1]] <- lapply(1:length(filt$obj$cd19), function(i) {
-    Subset(filt$pos$cd45[[i]], filt$obj$cd19[[i]])
+  fcs$filt$tubes$cd45pos <- lapply(rep("list", 2), new)
+  fcs$filt$tubes$cd45pos[[1]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
+    Subset(fcs$filt$pos$cd45[[i]], fcs$filt$obj$cd19[[i]])
   })
 
 
@@ -261,11 +266,11 @@ gate <- function(fcs, directory, id, ...) {
 
 
 
-  #### Filter CD19-positive Lambda-negative
+  #### fcs$filter CD19-positive Lambda-negative
 
   ## ----loop-build-threshold-lambda-------------------------------------------------------------------------
   if (verbose) message("Gating for LC")
-  filt$obj$lambda <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$lambda <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
     thresh(
       marker = "Lambda",
       tube = 1,
@@ -276,10 +281,10 @@ gate <- function(fcs, directory, id, ...) {
 
 
 
-  #### Filter CD19-positive Kappa-negative
+  #### fcs$filter CD19-positive Kappa-negative
 
   ## ----loop-build-threshold-kappa--------------------------------------------------------------------------
-  filt$obj$kappa <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$kappa <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
     thresh(
       marker = "Kappa",
       tube = 1,
@@ -290,74 +295,74 @@ gate <- function(fcs, directory, id, ...) {
 
 
 
-  #### Filter CD19+/Kappa-/Lambda+
+  #### fcs$filter CD19+/Kappa-/Lambda+
 
   ## ----loop-use-threshold-Lambda---------------------------------------------------------------------------
-  filt$amount$lambda <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
-    filter(
-      filt$tubes$all[[1]][[i]],
-      filt$obj$lambda[[i]] & !filt$obj$kappa[[i]]
+  fcs$filt$amount$lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
+    fcs$filter(
+      fcs$filt$tubes$all[[1]][[i]],
+      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
     ) %>%
       summary()
   })
 
-  filt$pos$lambda <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
+  fcs$filt$pos$lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
     Subset(
-      filt$tubes$all[[1]][[i]],
-      filt$obj$lambda[[i]] & !filt$obj$kappa[[i]]
+      fcs$filt$tubes$all[[1]][[i]],
+      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
     )
   })
 
 
   ## ----loop-use-threshold-CD45pos-Lambda-------------------------------------------------------------------
-  filt$amount$cd45_lambda <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
-    filter(
-      filt$tubes$cd45pos[[1]][[i]],
-      filt$obj$lambda[[i]] & !filt$obj$kappa[[i]]
+  fcs$filt$amount$cd45_lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
+    fcs$filter(
+      fcs$filt$tubes$cd45pos[[1]][[i]],
+      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
     ) %>%
       summary()
   })
 
-  filt$pos$cd45_lambda <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
+  fcs$filt$pos$cd45_lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
     Subset(
-      filt$tubes$cd45pos[[1]][[i]],
-      filt$obj$lambda[[i]] & !filt$obj$kappa[[i]]
+      fcs$filt$tubes$cd45pos[[1]][[i]],
+      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
     )
   })
 
 
-  #### Filter CD19+/Lambda-/Kappa+
+  #### fcs$filter CD19+/Lambda-/Kappa+
 
   ## ----loop-use-threshold-Kappa----------------------------------------------------------------------------
-  filt$amount$kappa <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
-    filter(
-      filt$tubes$all[[1]][[i]],
-      filt$obj$kappa[[i]] & !filt$obj$lambda[[i]]
+  fcs$filt$amount$kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
+    fcs$filter(
+      fcs$filt$tubes$all[[1]][[i]],
+      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
     ) %>%
       summary()
   })
 
-  filt$pos$kappa <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
+  fcs$filt$pos$kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
     Subset(
-      filt$tubes$all[[1]][[i]],
-      filt$obj$kappa[[i]] & !filt$obj$lambda[[i]]
+      fcs$filt$tubes$all[[1]][[i]],
+      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
     )
   })
 
 
   ## ----loop-use-threshold-CD45pos-Kappa--------------------------------------------------------------------
-  filt$amount$cd45_kappa <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
-    filter(
-      filt$tubes$cd45pos[[1]][[i]],
-      filt$obj$kappa[[i]] & !filt$obj$lambda[[i]]
+  fcs$filt$amount$cd45_kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
+    fcs$filter(
+      fcs$filt$tubes$cd45pos[[1]][[i]],
+      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
     ) %>%
       summary()
   })
 
-  filt$pos$cd45_kappa <- lapply(1:length(filt$tubes$all[[1]]), function(i) {
+  fcs$filt$pos$cd45_kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
     Subset(
-      filt$tubes$cd45pos[[1]][[i]],
-      filt$obj$kappa[[i]] & !filt$obj$lambda[[i]]
+      fcs$filt$tubes$cd45pos[[1]][[i]],
+      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
     )
   })
 
@@ -367,7 +372,7 @@ gate <- function(fcs, directory, id, ...) {
 
   ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
   if (verbose) message("Gating for CD3")
-  filt$obj$cd3 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$cd3 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
     thresh(
       marker = "CD3",
       tube = 2,
@@ -377,24 +382,24 @@ gate <- function(fcs, directory, id, ...) {
   })
 
 
-  #### Filter Cells
+  #### fcs$filter Cells
 
   ## ----loop-use-threshold-CD3------------------------------------------------------------------------------
-  filt$amount$cd3 <- lapply(1:length(filt$obj$cd3), function(i) {
-    filter(fcs$clean[[1]][[3]][[i]], filt$obj$cd3[[i]]) %>%
+  fcs$filt$amount$cd3 <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
+    fcs$filter(fcs$clean[[1]][[3]][[i]], fcs$filt$obj$cd3[[i]]) %>%
       summary()
   })
 
-  filt$tubes$all[[2]] <- lapply(1:length(filt$obj$cd3), function(i) {
-    Subset(fcs$clean[[1]][[3]][[i]], filt$obj$cd3[[i]])
+  fcs$filt$tubes$all[[2]] <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
+    Subset(fcs$clean[[1]][[3]][[i]], fcs$filt$obj$cd3[[i]])
   })
 
 
-  #### Filter CD4-positive
+  #### fcs$filter CD4-positive
 
   ## ----loop-build-threshold-CD4----------------------------------------------------------------------------
   if (verbose) message("Gating for CD4/CD8")
-  filt$obj$cd4 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$cd4 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
     thresh(
       marker = "CD4",
       tube = 2,
@@ -405,10 +410,10 @@ gate <- function(fcs, directory, id, ...) {
 
 
 
-  #### Filter CD8-positive
+  #### fcs$filter CD8-positive
 
   ## ----loop-build-threshold-CD8----------------------------------------------------------------------------
-  filt$obj$cd8 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$cd8 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
     thresh(
       marker = "CD8",
       tube = 2,
@@ -419,29 +424,29 @@ gate <- function(fcs, directory, id, ...) {
 
 
 
-  #### Filter CD3+/CD8-/CD4+
+  #### fcs$filter CD3+/CD8-/CD4+
 
   ## ----loop-use-threshold-CD4------------------------------------------------------------------------------
-  filt$amount$cd4 <- lapply(1:length(filt$tubes$all[[2]]), function(i) {
-    filter(filt$tubes$all[[2]][[i]], filt$obj$cd4[[i]] & !filt$obj$cd8[[i]]) %>%
+  fcs$filt$amount$cd4 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
+    fcs$filter(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]]) %>%
       summary()
   })
 
-  filt$pos$cd4 <- lapply(1:length(filt$tubes$all[[2]]), function(i) {
-    Subset(filt$tubes$all[[2]][[i]], filt$obj$cd4[[i]] & !filt$obj$cd8[[i]])
+  fcs$filt$pos$cd4 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
+    Subset(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]])
   })
 
 
-  #### Filter CD19+/CD4-/CD8+
+  #### fcs$filter CD19+/CD4-/CD8+
 
   ## ----loop-use-threshold-CD8------------------------------------------------------------------------------
-  filt$amount$cd8 <- lapply(1:length(filt$tubes$all[[2]]), function(i) {
-    filter(filt$tubes$all[[2]][[i]], filt$obj$cd8[[i]] & !filt$obj$cd4[[i]]) %>%
+  fcs$filt$amount$cd8 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
+    fcs$filter(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]]) %>%
       summary()
   })
 
-  filt$pos$cd8 <- lapply(1:length(filt$tubes$all[[2]]), function(i) {
-    Subset(filt$tubes$all[[2]][[i]], filt$obj$cd8[[i]] & !filt$obj$cd4[[i]])
+  fcs$filt$pos$cd8 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
+    Subset(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]])
   })
 
 
@@ -450,7 +455,7 @@ gate <- function(fcs, directory, id, ...) {
 
   ## ----loop-CD19-pos/CD3-pos-------------------------------------------------------------------------------
   sapply(1:length(fcs$clean[[1]][[3]]), function(i) {
-    (filter(fcs$clean[[1]][[3]][[i]], filt$obj$cd3[[i]] * filt$obj$cd19[[i]]) %>%
+    (fcs$filter(fcs$clean[[1]][[3]][[i]], fcs$filt$obj$cd3[[i]] * fcs$filt$obj$cd19[[i]]) %>%
       summary())$p
   }) %>% summary()
 }
@@ -458,7 +463,7 @@ gate <- function(fcs, directory, id, ...) {
 
 #' Generate a matrix from flow cytometry data
 #'
-#' @param fcs diagnFCS object with non-empty slots "clean" and "filt"
+#' @param fcs diagnFCS object with non-empty slots "clean" and "fcs$filt"
 #' @param directory character(1), path to save output to, checked for existence
 #' @param gating_method character(1), Choice of "mindens"
 #' @param dummy Logical(1), Generate Dummy-Variables?
@@ -467,7 +472,7 @@ gate <- function(fcs, directory, id, ...) {
 #'
 #' @details
 #' Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
-#' provided in the slot "clean" and "filt". The function fails if "clean" is
+#' provided in the slot "clean" and "fcs$filt". The function fails if "clean" is
 #' empty and is designed to be used in conjunction with [preprocess()]
 #' and [gate()]. The matrix is saved in a slot named "mat".
 #'
@@ -592,9 +597,9 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   )
 
   for (method in seq_along(methods)) {
-    for (dataset in seq_along(filt$bin_tubes)) {
-      for (panel in seq_along(filt$bin_tubes[[dataset]])) {
-        for (sample in seq_along(filt$bin_tubes[[dataset]][[panel]])) {
+    for (dataset in seq_along(fcs$filt$bin_tubes)) {
+      for (panel in seq_along(fcs$filt$bin_tubes[[dataset]])) {
+        for (sample in seq_along(fcs$filt$bin_tubes[[dataset]][[panel]])) {
           for (channel in which(!is.na(fcs$lookup_matrix[[1]][, -1][, panel]))) {
             fcs$test$tubes[
               sample,
@@ -617,7 +622,7 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
                     sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
             ] <-
               ecdf_test(fcs$bin[[1]][[1]][[sample]][[channel]],
-                filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
+                fcs$filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
                 method = methods[[method]]
               ) %>%
               tidyr::replace_na(0)
@@ -691,31 +696,31 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
     # Count of gated cells
     cbind(
       tibble::tibble(
-        CD19.perc = sapply(filt$amount$cd19, function(x) x$p),
-        CD19_CD45.perc = sapply(filt$amount$cd45_cd19, function(x) x$p),
-        CD3.perc = sapply(filt$amount$cd3, function(x) x$p),
-        CD4.perc = sapply(filt$amount$cd4, function(x) x$p),
-        CD8.perc = sapply(filt$amount$cd8, function(x) x$p),
-        Kappa.perc = sapply(filt$amount$kappa, function(x) x$p),
-        Kappa_CD45.perc = sapply(filt$amount$cd45_kappa, function(x) x$p),
-        Lambda.perc = sapply(filt$amount$lambda, function(x) x$p),
-        Lambda_CD45.perc = sapply(filt$amount$cd45_lambda, function(x) x$p),
-        CD45.perc = sapply(filt$amount$cd45, function(x) x$p),
+        CD19.perc = sapply(fcs$filt$amount$cd19, function(x) x$p),
+        CD19_CD45.perc = sapply(fcs$filt$amount$cd45_cd19, function(x) x$p),
+        CD3.perc = sapply(fcs$filt$amount$cd3, function(x) x$p),
+        CD4.perc = sapply(fcs$filt$amount$cd4, function(x) x$p),
+        CD8.perc = sapply(fcs$filt$amount$cd8, function(x) x$p),
+        Kappa.perc = sapply(fcs$filt$amount$kappa, function(x) x$p),
+        Kappa_CD45.perc = sapply(fcs$filt$amount$cd45_kappa, function(x) x$p),
+        Lambda.perc = sapply(fcs$filt$amount$lambda, function(x) x$p),
+        Lambda_CD45.perc = sapply(fcs$filt$amount$cd45_lambda, function(x) x$p),
+        CD45.perc = sapply(fcs$filt$amount$cd45, function(x) x$p),
         # Dummy Variables
         # CD4-CD8-Ratio
         CD4.CD8 = sapply(
-          1:length(filt$amount$cd4),
+          1:length(fcs$filt$amount$cd4),
           function(x) {
-            (filt$amount$cd4[[x]]$true + 1) /
-              (filt$amount$cd8[[x]]$true + 1)
+            (fcs$filt$amount$cd4[[x]]$true + 1) /
+              (fcs$filt$amount$cd8[[x]]$true + 1)
           }
         ),
         # CD4-CD8-Ratio
         CD4.CD8.log = sapply(
-          1:length(filt$amount$cd4),
+          1:length(fcs$filt$amount$cd4),
           function(x) {
-            log(filt$amount$cd4[[x]]$true + 1) -
-              log(filt$amount$cd8[[x]]$true + 1)
+            log(fcs$filt$amount$cd4[[x]]$true + 1) -
+              log(fcs$filt$amount$cd8[[x]]$true + 1)
           }
         ),
         # Lambda*Kappa (Light Chain Expression)
@@ -723,52 +728,52 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
           function(x, y) {
             x$true * y$true
           },
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ),
         # Log Lambda*Kappa (Light Chain Expression)
         LambdaXKappa.log = mapply(
           function(x, y) {
             log(x$true * y$true + 1)
           },
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ),
         # Lambda+Kappa (Light Chain Expression)
         LambdaPKappa = mapply(
           function(x, y) {
             x$true + y$true
           },
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ),
         # Log Lambda+Kappa (Light Chain Expression)
         LambdaPKappa.log = mapply(
           function(x, y) {
             log(x$true + y$true + 1)
           },
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ),
         # Lambda-Kappa-Diff. (Light Chain Restriction)
         Lambda.Kappa.abs = mapply(
           lambda_kappa_diff,
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ) %>%
           abs(),
         # Lambda-Kappa-Diff. (Light Chain Restriction)
         Lambda.Kappa.squ = mapply(
           lambda_kappa_diff,
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ) %>%
           raise_to_power(2),
         # Lambda-Kappa-Diff. (Light Chain Restriction)
         Lambda.Kappa.log = mapply(
           lambda_kappa_diff,
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ) %>%
           raise_to_power(2) %>%
           add(1) %>%
@@ -776,36 +781,36 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
         # Lambda-Kappa-Rat. (Light Chain Restriction)
         Lambda.Kappa.rat.abs = mapply(
           lambda_kappa_rat,
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ) %>%
           abs(),
         # Lambda-Kappa-Rat. (Light Chain Restriction)
         Lambda.Kappa.rat.squ = mapply(
           lambda_kappa_rat,
-          filt$amount$kappa,
-          filt$amount$lambda
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
         ) %>%
           raise_to_power(2),
         # Lambda-Kappa-Ratio
         Lambda.Kappa_CD45.abs = mapply(
           lambda_kappa_diff,
-          filt$amount$cd45_kappa,
-          filt$amount$cd45_lambda
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
         ) %>%
           abs(),
         # Lambda-Kappa-Ratio
         Lambda.Kappa_CD45.squ = mapply(
           lambda_kappa_diff,
-          filt$amount$cd45_kappa,
-          filt$amount$cd45_lambda
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
         ) %>%
           raise_to_power(2),
         # Lambda-Kappa-Ratio
         Lambda.Kappa_CD45.log = mapply(
           lambda_kappa_diff,
-          filt$amount$cd45_kappa,
-          filt$amount$cd45_lambda
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
         ) %>%
           raise_to_power(2) %>%
           add(1) %>%
@@ -813,15 +818,15 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
         # Lambda-Kappa-Rat. (Light Chain Restriction)
         Lambda.Kappa_CD45.rat.abs = mapply(
           lambda_kappa_rat,
-          filt$amount$cd45_kappa,
-          filt$amount$cd45_lambda
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
         ) %>%
           abs(),
         # Lambda-Kappa-Rat. (Light Chain Restriction)
         Lambda.Kappa_CD45.rat.squ = mapply(
           lambda_kappa_rat,
-          filt$amount$cd45_kappa,
-          filt$amount$cd45_lambda
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
         ) %>%
           raise_to_power(2)
       )
