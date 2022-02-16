@@ -488,6 +488,10 @@ gate <- function(fcs, directory, id, verbose = TRUE,
 generate_mat <- function(fcs, directory, gating_method, dummy,
                          id, verbose = FALSE) {
 
+  # Create directory for downstream output
+  output_dir <- file.path(directory, id)
+  if (!dir.exists(output_dir)) dir.create(output_dir)
+
   ## Create test statistics
   ### Test over all Cells
 
@@ -852,3 +856,6 @@ generate_mat <- function(fcs, directory, gating_method, dummy,
   ## ----scatter-plots---------------------------------------------------------------------------------------
   # ...
 }
+
+
+# TODO Port gate() to gating.R, check test/test-preprocess

@@ -1,7 +1,9 @@
 .onAttach <- function(libname, pkgname) {
-  packageStartupMessage("diagnFlow Version 0.9, \n",
-                        'Please cite as specified in citation("diagnFlow")\n',
-                        "Contact: johannes.mammen@med.uni-heidelberg.de")
+  packageStartupMessage(
+    "diagnFlow Version 0.9, \n",
+    'Please cite as specified in citation("diagnFlow")\n',
+    "Contact: johannes.mammen@med.uni-heidelberg.de"
+  )
 }
 
 #' Pipe operator
@@ -25,7 +27,6 @@ NULL
 #' @import flowCore
 #' @import methods
 #' @import openCyto
-#' @import qpdf
 #' @importFrom rlang ":="
 #' @importFrom rlang .data
 #' @importFrom future %<-%
@@ -34,4 +35,3 @@ NULL
 #' @importFrom future.apply future_sapply
 #' @importFrom future.apply future_mapply
 NULL
-

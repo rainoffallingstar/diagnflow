@@ -7,7 +7,7 @@
 generate_mat(fcs, directory, gating_method, dummy, id, verbose = FALSE)
 }
 \arguments{
-\item{fcs}{diagnFCS object with non-empty slots "clean" and "filt"}
+\item{fcs}{diagnFCS object with non-empty slots "clean" and "fcs$filt"}
 
 \item{directory}{character(1), path to save output to, checked for existence}
 
@@ -27,7 +27,7 @@ Generate a matrix from flow cytometry data
 }
 \details{
 Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
-provided in the slot "clean" and "filt". The function fails if "clean" is
+provided in the slot "clean" and "fcs$filt". The function fails if "clean" is
 empty and is designed to be used in conjunction with \code{\link[=preprocess]{preprocess()}}
 and \code{\link[=gate]{gate()}}. The matrix is saved in a slot named "mat".
 

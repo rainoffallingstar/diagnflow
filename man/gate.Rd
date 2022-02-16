@@ -4,7 +4,15 @@
 \alias{gate}
 \title{Wrapper for various flow cytometry gating functions}
 \usage{
-gate(fcs, directory, id, ...)
+gate(
+  fcs,
+  directory,
+  id,
+  verbose = TRUE,
+  gating_method = NULL,
+  alpha = NULL,
+  ...
+)
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
@@ -12,6 +20,12 @@ gate(fcs, directory, id, ...)
 \item{directory}{character(1), path to save output to, checked for existence}
 
 \item{id}{Folder name of output folder, folder generated if not existent}
+
+\item{verbose}{Print error messages?}
+
+\item{gating_method}{Gating Function}
+
+\item{alpha}{Gating parameters as a named list, e.g. gate = 0.95}
 
 \item{...}{Parameters for used gating function}
 }
@@ -22,7 +36,7 @@ diagnFCS object
 Wrapper for various flow cytometry gating functions
 }
 \details{
-Gated subpopulations are saved in slot "filt".
+Gated subpopulations are saved in slot "fcs$filt".
 
 The folder specified in id can be identical to the one specified in
 \code{\link[=preprocess]{preprocess()}}, which might be a good idea to keep a clear folder

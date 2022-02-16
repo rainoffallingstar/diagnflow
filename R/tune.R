@@ -129,9 +129,11 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
     stringr::str_subset("^(QC_|id)", negate = TRUE) %>%
     # Column starts one of the QC_methods
     stringr::str_subset(
-      paste0("^(",
-             paste0(QC_methods, collapse = "|"),
-             ")")
+      paste0(
+        "^(",
+        paste0(QC_methods, collapse = "|"),
+        ")"
+      )
     )
 
 
@@ -139,21 +141,22 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
   #                        own_functions = FALSE, verbose = TRUE)
   future_apply(
     dplyr::distinct(gri,
-                    .data$id_preproc,
-                    .keep_all = TRUE
+      .data$id_preproc,
+      .keep_all = TRUE
     ),
     1, function(ro) {
       do.call(
         preprocess,
-        list("fcs" = fcs,
-             "directory" = directory,
-             "id" = ro["id_preproc"],
-             "QC_methods" = QC_methods,
-             ro[dotdotdot]
+        list(
+          "fcs" = fcs,
+          "directory" = directory,
+          "id" = ro["id_preproc"],
+          "QC_methods" = QC_methods,
+          ro[dotdotdot]
         )
       )
     },
-    future.seed=TRUE
+    future.seed = TRUE
   ) %>%
     as.list() %>%
     return()

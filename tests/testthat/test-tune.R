@@ -37,7 +37,7 @@ test_that("the hyperparameter grid is created correctly", {
       dplyr::group_by(preproc) %>%
       dplyr::mutate(id_preproc2 = id[1]) %>%
       dplyr::distinct(id_preproc2,
-                      .keep_all = TRUE
+        .keep_all = TRUE
       ) %>%
       dplyr::ungroup() %>%
       dplyr::pull(id_preproc2),
@@ -47,15 +47,21 @@ test_that("the hyperparameter grid is created correctly", {
 
 test_that("evaluate_grid generates an diagnFCS object", {
   # inelegant, probably wouldn't run on CRAN
-  future::plan(strategy = list("sequential",
-                               "multisession"),
-               workers = 15)
+  future::plan(
+    strategy = list(
+      "sequential",
+      "multisession"
+    ),
+    workers = 15
+  )
   # Expecting the output to be a list is temporary
   # TODO basic performance checks for generated performance metrics
   expect_s3_class(
     {
-      (evaluate_grid(fcs, "/g/huber/users/mammen/proj/diagnFlow/data-raw/test",
-                    gri[1,]) %>% suppressWarnings())[[1]]
+      (evaluate_grid(
+        fcs, "/g/huber/users/mammen/proj/diagnFlow/data-raw/test",
+        gri[1, ]
+      ) %>% suppressWarnings())[[1]]
     },
     "diagnFCS"
   )
