@@ -68,6 +68,7 @@ multidim_bin <- function(outp_factors, dims = 2) {
   # 1) 0.056s, 2) 0.069s, 3) 0.14s, 4) 1.1s, 5) 29.22s 6) >>120s
   # Important as we'll loop this quite heavily,
   # 1 < dims < 5 probably the sweet spot
+  . <- NULL # to prevent "Undefined global functions or variables: ."
   do.call(expand.grid, rep(list(colnames(outp_factors)), dims)) %>%
     t() %>% tibble::as_tibble(
       .name_repair = ~ vctrs::vec_as_names(
@@ -77,8 +78,7 @@ multidim_bin <- function(outp_factors, dims = 2) {
       .name_repair = ~ vctrs::vec_as_names(
         ..., repair = "unique", quiet = TRUE)) %>%
     dplyr::distinct() %>%
-    dplyr::filter(.data,
-                  apply(.data, 1, function(ro) length(unique(ro))) == ncol(.data)) %>%
+    dplyr::filter(., apply(., 1, function(ro) length(unique(ro))) == ncol(.)) %>%
     # ------------------------------------------
   apply(1, function(coln){
     tmp <- outp_factors[,coln]
