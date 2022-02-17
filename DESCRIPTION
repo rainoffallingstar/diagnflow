@@ -16,11 +16,13 @@ RoxygenNote: 7.1.2
 Imports: 
     digest,
     dplyr,
+    e1071,
     flowClust,
     flowCore,
     flowStats,
     future,
     future.apply,
+    glmnet,
     glue,
     magrittr,
     MASS,

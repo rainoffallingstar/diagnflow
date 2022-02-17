@@ -6,6 +6,27 @@
   )
 }
 
+#' diagnFlow
+#'
+#' Apply multi-tube flow cytometry data to classification tasks in a hyperparameter tuning setup
+#'
+#' @docType package
+#' @name diagnFlow
+#'
+#' @import flowCore
+#' @import methods
+#' @import openCyto
+#'
+#' @importFrom rlang ":="
+#' @importFrom rlang .data
+#' @importFrom future %<-%
+#' @importFrom future.apply future_apply
+#' @importFrom future.apply future_lapply
+#' @importFrom future.apply future_sapply
+#' @importFrom future.apply future_mapply
+NULL
+
+
 #' Pipe operator
 #'
 #' See \code{magrittr::\link[magrittr:pipe]{\%>\%}} for details.
@@ -21,17 +42,4 @@
 #' @return The result of calling `rhs(lhs)`.
 #'
 #'
-NULL
-
-
-#' @import flowCore
-#' @import methods
-#' @import openCyto
-#' @importFrom rlang ":="
-#' @importFrom rlang .data
-#' @importFrom future %<-%
-#' @importFrom future.apply future_apply
-#' @importFrom future.apply future_lapply
-#' @importFrom future.apply future_sapply
-#' @importFrom future.apply future_mapply
 NULL

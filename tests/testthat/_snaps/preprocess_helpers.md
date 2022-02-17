@@ -19,27 +19,16 @@
 
     Code
       use_binning(ff, dims = 2)
-    Message <simpleMessage>
-      New names:
-      * `` -> ...1
-      * `` -> ...2
-      * `` -> ...3
-      * `` -> ...4
-      * `` -> ...5
-      * ...
-      New names:
-      * `` -> ...1
-      * `` -> ...2
     Output
       # A tibble: 1 x 2,800
-           ``    ``    ``    ``    ``    ``    ``    ``    ``    ``    ``    ``    ``
-        <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
-      1   263     3   143    26    12     2     1     2   524     7    47    37    65
-      # ... with 2,787 more variables: `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>,
-      #   `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>,
-      #   `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>,
-      #   `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>,
-      #   `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>,
-      #   `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>,
-      #   `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, `` <dbl>, ...
+        `FSC-H_SSC-H_4_2` `FSC-H_SSC-H_5_2` `FSC-H_SSC-H_5_3` `FSC-H_SSC-H_4_3`
+                    <dbl>             <dbl>             <dbl>             <dbl>
+      1              2863              1030               829               663
+      # ... with 2,796 more variables: `FSC-H_SSC-H_3_2` <dbl>,
+      #   `FSC-H_SSC-H_10_10` <dbl>, `FSC-H_SSC-H_3_1` <dbl>,
+      #   `FSC-H_SSC-H_4_1` <dbl>, `FSC-H_SSC-H_2_2` <dbl>, `FSC-H_SSC-H_1_1` <dbl>,
+      #   `FSC-H_SSC-H_2_1` <dbl>, `FSC-H_SSC-H_1_2` <dbl>, `FSC-H_SSC-H_6_3` <dbl>,
+      #   `FSC-H_SSC-H_8_4` <dbl>, `FSC-H_SSC-H_7_4` <dbl>, `FSC-H_SSC-H_7_3` <dbl>,
+      #   `FSC-H_SSC-H_10_8` <dbl>, `FSC-H_SSC-H_7_6` <dbl>, `FSC-H_SSC-H_8_6` <dbl>,
+      #   `FSC-H_SSC-H_5_4` <dbl>, `FSC-H_SSC-H_3_3` <dbl>, ...
 

@@ -4,26 +4,29 @@
 \alias{use_binning}
 \title{Bin a flow frame}
 \usage{
-use_binning(ff, bins = 10, cut_edges = FALSE, quantile = c(0.05, 0.95))
+use_binning(
+  ff,
+  dims = 1,
+  bins = 10,
+  cut_edges = FALSE,
+  quantile = c(0.05, 0.95)
+)
 }
 \arguments{
+\item{ff}{Input \link[flowCore:flowFrame-class]{flowCore::flowFrame}}
+
+\item{dims}{Do simple or n-dimenionsal binning}
+
 \item{bins}{Number of bins}
 
 \item{cut_edges}{Discard part of the lowest and highest values to handle
 outliers using \code{\link[stats:quantile]{stats::quantile()}}}
 
 \item{quantile}{Passed to \code{\link[stats:quantile]{stats::quantile()}} if cut_edges = TRUE}
-
-\item{flowframe}{Input}
 }
 \value{
-A numeric matrix
+A numeric tibble row
 }
 \description{
 Bin a flow frame
-}
-\examples{
-\dontrun{
-use_binning(ff, bins = 100)
-}
 }

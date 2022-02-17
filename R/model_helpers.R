@@ -1,0 +1,60 @@
+#' Wrapper for modelling functions
+#'
+#' Wraps function like [glmnet::cv.glmnet()] to provide generic access in a
+#' hyperparameter tuning setup
+#'
+#' @param X Matrix
+#' @param y Factor Vector with two possible values
+#' @param ... Ignored as of now
+#'
+#' @return \describe{A named list:
+#' \item{model}{predictive model that predicts y' from the output of the wrapped function and X'}
+#' \item{object}{output of the wrapped function, e.g. object of class [cv.glmnet]}}
+#'
+#' @name model_
+NULL
+#> NULL
+#' @describeIn model_ A wrapper for [glmnet::cv.glmnet()]
+#'
+#' @param family Passed to [glmnet::cv.glmnet()]
+#' @param alpha Passed to [glmnet::cv.glmnet()]
+#' @param standardize Passed to [glmnet::cv.glmnet()]
+#' @param type.measure Passed to [glmnet::cv.glmnet()]
+#' @param nfolds Passed to [glmnet::cv.glmnet()]
+#'
+#' @export
+model_glmnet <- function(X, y, ...,
+                         family = "binomial", alpha = 1,
+                         standardize = TRUE,
+                         type.measure = "class", nfolds = 10){
+  mod <- glmnet::cv.glmnet(X, y,
+                           family = family, alpha = alpha,
+                           standardize = standardize,
+                           type.measure = type.measure, nfolds = nfolds)
+  return(list(model =
+                function(model_output, newX, s = "lambda.min"){
+                  predict(model_output,
+                          newx = newX, s = s)},
+              object = mod))
+}
+#' @param scale Passed to [e1071::svm()]
+#' @param type Passed to [e1071::svm()]
+#' @param kernel Passed to [e1071::svm()]
+#' @param cost Passed to [e1071::svm()], to be tuned
+#' @param gamma Passed to [e1071::svm()], to be tuned
+#'
+#' @describeIn model_ A wrapper for [e1071::svm()]
+#' @export
+model_e1071 <- function(X, y, ..., scale = TRUE,
+                        type = "C-classification",
+                        kernel = "radial", cost = 100,
+                        gamma = 1){
+  mod <- e1071::svm(X, y, scale = scale,
+             type = type, kernel = kernel,
+             cost = cost, gamma = gamma)
+  return(list(model =
+                function(model_output, newX){
+                  predict(model_output,
+                          newdata = newX)},
+              object = mod))
+}
