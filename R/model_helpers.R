@@ -5,7 +5,7 @@
 #'
 #' @param X Matrix
 #' @param y Factor Vector with two possible values
-#' @param ... Ignored as of now
+#' @param ... Passed to wrapped function
 #'
 #' @return \describe{A named list:
 #' \item{model}{predictive model that predicts y' from the output of the wrapped function and X'}
@@ -23,14 +23,16 @@ NULL
 #' @param nfolds Passed to [glmnet::cv.glmnet()]
 #'
 #' @export
-model_glmnet <- function(X, y, ...,
+model_glmnet <- function(X, y,
                          family = "binomial", alpha = 1,
                          standardize = TRUE,
-                         type.measure = "class", nfolds = 10){
+                         type.measure = "class", nfolds = 10,
+                         ...){
   mod <- glmnet::cv.glmnet(X, y,
                            family = family, alpha = alpha,
                            standardize = standardize,
-                           type.measure = type.measure, nfolds = nfolds)
+                           type.measure = type.measure, nfolds = nfolds,
+                           ...)
   return(list(model =
                 function(model_output, newX, s = "lambda.min"){
                   predict(model_output,
@@ -45,13 +47,14 @@ model_glmnet <- function(X, y, ...,
 #'
 #' @describeIn model_ A wrapper for [e1071::svm()]
 #' @export
-model_e1071 <- function(X, y, ..., scale = TRUE,
+model_e1071 <- function(X, y, scale = TRUE,
                         type = "C-classification",
                         kernel = "radial", cost = 100,
-                        gamma = 1){
+                        gamma = 1, ...){
   mod <- e1071::svm(X, y, scale = scale,
                     type = type, kernel = kernel,
-                    cost = cost, gamma = gamma)
+                    cost = cost, gamma = gamma,
+                    ...)
   return(list(model =
                 function(model_output, newX){
                   predict(model_output,
@@ -59,4 +62,24 @@ model_e1071 <- function(X, y, ..., scale = TRUE,
                     as.factor() %>%
                     unname()},
               object = mod))
+}
+#' @param size Passed to [nnet::nnet()], to be tuned
+#' @param softmax Passed to [nnet::nnet()]
+#' @param maxit Passed to [nnet::nnet()]
+#'
+#' @describeIn model_ A wrapper for [nnet::nnet()]
+#' @export
+model_nnet <- function(X, y, size = 10, softmax = TRUE, maxit = 1000, ...){
+  # TODO: Instead use keras and model pre-trained with flow cytometry data
+  # (e.g. https://doi.org/10.1073/pnas.2003026117)
+  mod <- nnet::nnet(X, nnet::class.ind(y),
+                    size = size,
+                    softmax = softmax,
+                    maxit = maxit, ...)
+  return(list(model = function(model_output, newX){
+    predict(model_output, newX, type = "class") %>%
+      as.factor()
+  },
+  object = mod))
+  # if(net)
 }
