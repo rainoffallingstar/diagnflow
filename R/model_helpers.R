@@ -50,8 +50,8 @@ model_e1071 <- function(X, y, ..., scale = TRUE,
                         kernel = "radial", cost = 100,
                         gamma = 1){
   mod <- e1071::svm(X, y, scale = scale,
-             type = type, kernel = kernel,
-             cost = cost, gamma = gamma)
+                    type = type, kernel = kernel,
+                    cost = cost, gamma = gamma)
   return(list(model =
                 function(model_output, newX){
                   predict(model_output,

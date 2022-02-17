@@ -24,6 +24,7 @@
 #' @importFrom future.apply future_lapply
 #' @importFrom future.apply future_sapply
 #' @importFrom future.apply future_mapply
+#' @importFrom stats predict
 NULL
 
 

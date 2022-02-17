@@ -77,8 +77,8 @@ multidim_bin <- function(outp_factors, dims = 2) {
       .name_repair = ~ vctrs::vec_as_names(
         ..., repair = "unique", quiet = TRUE)) %>%
     dplyr::distinct() %>%
-    dplyr::filter(.,
-                  apply(., 1, function(ro) length(unique(ro))) == ncol(.)) %>%
+    dplyr::filter(.data,
+                  apply(.data, 1, function(ro) length(unique(ro))) == ncol(.data)) %>%
     # ------------------------------------------
   apply(1, function(coln){
     tmp <- outp_factors[,coln]
@@ -91,10 +91,10 @@ multidim_bin <- function(outp_factors, dims = 2) {
       tibble::as_tibble()
     emptybins <- tmp %>%
       lapply(levels) %>%
-      rlang::exec(expand.grid, .) %>%
+      rlang::exec(expand.grid, .data) %>%
       apply(1, paste, collapse = "_") %>%
       tibble::as_tibble_col(column_name = "key") %>%
-      dplyr::filter(!key %in% fullbins$key) %>%
+      dplyr::filter(!.data$key %in% fullbins$key) %>%
       dplyr::mutate(count = 0)
     bins <- dplyr::bind_rows(fullbins, emptybins)
     stopifnot(length(bins$key) == length(unique(bins$key)))

@@ -56,8 +56,7 @@ model_e1071(
 \item{gamma}{Passed to \code{\link[e1071:svm]{e1071::svm()}}, to be tuned}
 }
 \value{
-A named list:
-\describe{
+\describe{A named list:
 \item{model}{predictive model that predicts y' from the output of the wrapped function and X'}
 \item{object}{output of the wrapped function, e.g. object of class \link{cv.glmnet}}}
 }
