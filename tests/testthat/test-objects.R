@@ -11,13 +11,14 @@ fcs_dlbclYN_metadata <-
 test_that("new_diagnFCS generates a valid diagnFCS object", {
   expect_s3_class(
     diagnFCS(fcs_dlbclYN, fcs_dlbclYN_metadata) %>%
-      expect_warning(
-        paste(
-          "In one presumed control tube antibodies are noted for 1 of 110",
-          "samples. All antibody names for this tube are set to NA."
-        )
-      ),
-    "diagnFCS"
+      suppressWarnings()
+    # expect_warning(
+    #   paste(
+    #     "In one presumed control tube antibodies are noted for 1 of 110",
+    #     "samples. All antibody names for this tube are set to NA."
+    #   )
+    # )
+    , "diagnFCS"
   )
   # TODO Test out error conditions in validate_diagnFCS
 })

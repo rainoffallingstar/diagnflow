@@ -55,6 +55,8 @@ model_e1071 <- function(X, y, ..., scale = TRUE,
   return(list(model =
                 function(model_output, newX){
                   predict(model_output,
-                          newdata = newX)},
+                          newdata = newX) %>%
+                    as.factor() %>%
+                    unname()},
               object = mod))
 }

@@ -17,9 +17,11 @@ use_binning <- function(ff,
   # Value Handling
   stopifnot(class(ff) == "flowFrame")
   stopifnot(is.numeric(dims))
-  dims <- as.integer(dims)
-  stopifnot(dims > 0)
   stopifnot(is.numeric(bins))
+  dims <- as.integer(dims)
+  dims <- as.integer(bins)
+  stopifnot(dims > 0)
+  stopifnot(bins > 1)
   stopifnot(is.logical(cut_edges))
   stopifnot(is.numeric(quantile))
   stopifnot(length(quantile) == 2)
@@ -38,7 +40,7 @@ use_binning <- function(ff,
   outp_factors <- outp %>%
     dplyr::mutate(dplyr::across(.fns = ~ cut(.x, bins,
                                              ordered_result = TRUE,
-                                             labels = 1:10)))
+                                             labels = 1:bins)))
 
   # 1d: Tally columns, 2d: Tally all combinations of two columns
   if (dims == 1) {
@@ -68,7 +70,7 @@ multidim_bin <- function(outp_factors, dims = 2) {
   # 1) 0.056s, 2) 0.069s, 3) 0.14s, 4) 1.1s, 5) 29.22s 6) >>120s
   # Important as we'll loop this quite heavily,
   # 1 < dims < 5 probably the sweet spot
-  . <- NULL # to prevent "Undefined global functions or variables: ."
+  . <- "Oh well"
   do.call(expand.grid, rep(list(colnames(outp_factors)), dims)) %>%
     t() %>% tibble::as_tibble(
       .name_repair = ~ vctrs::vec_as_names(
@@ -78,7 +80,8 @@ multidim_bin <- function(outp_factors, dims = 2) {
       .name_repair = ~ vctrs::vec_as_names(
         ..., repair = "unique", quiet = TRUE)) %>%
     dplyr::distinct() %>%
-    dplyr::filter(., apply(., 1, function(ro) length(unique(ro))) == ncol(.)) %>%
+    dplyr::filter(., apply(., 1,
+                           function(ro) length(unique(ro))) == ncol(.)) %>%
     # ------------------------------------------
   apply(1, function(coln){
     tmp <- outp_factors[,coln]
@@ -91,10 +94,10 @@ multidim_bin <- function(outp_factors, dims = 2) {
       tibble::as_tibble()
     emptybins <- tmp %>%
       lapply(levels) %>%
-      rlang::exec(expand.grid, .data) %>%
+      rlang::exec(expand.grid, .) %>%
       apply(1, paste, collapse = "_") %>%
       tibble::as_tibble_col(column_name = "key") %>%
-      dplyr::filter(!.data$key %in% fullbins$key) %>%
+      dplyr::filter(!(.data$key %in% fullbins$key)) %>%
       dplyr::mutate(count = 0)
     bins <- dplyr::bind_rows(fullbins, emptybins)
     stopifnot(length(bins$key) == length(unique(bins$key)))

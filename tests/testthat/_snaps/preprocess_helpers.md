@@ -30,5 +30,5 @@
       #   `FSC-H_SSC-H_2_1` <dbl>, `FSC-H_SSC-H_1_2` <dbl>, `FSC-H_SSC-H_6_3` <dbl>,
       #   `FSC-H_SSC-H_8_4` <dbl>, `FSC-H_SSC-H_7_4` <dbl>, `FSC-H_SSC-H_7_3` <dbl>,
       #   `FSC-H_SSC-H_10_8` <dbl>, `FSC-H_SSC-H_7_6` <dbl>, `FSC-H_SSC-H_8_6` <dbl>,
-      #   `FSC-H_SSC-H_5_4` <dbl>, `FSC-H_SSC-H_3_3` <dbl>, ...
+      #   `FSC-H_SSC-H_3_3` <dbl>, `FSC-H_SSC-H_5_4` <dbl>, ...
 

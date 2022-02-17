@@ -1,3 +1,3 @@
-test_that("model_lasso() works as intended", {
+test_that("model() works as intended", {
   # ...
 })
