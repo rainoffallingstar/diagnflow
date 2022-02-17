@@ -33,5 +33,6 @@ options(bitmapType = "cairo")
 
 
 source("renv/activate.R")
-.libPaths(c(.libPaths()[[1]], R_USER_LIB_PATH, .libPaths()[[2]]))
+.libPaths(c(.libPaths()[[1]], R_USER_LIB_PATH#, .libPaths()[[2]]
+))
 rm(match, r_version, R_LIB_ROOT, R_USER_LIB_PATH, USERNAME)
