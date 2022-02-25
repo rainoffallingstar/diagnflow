@@ -29,6 +29,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
       tibs <- fsApply(tube, function(elem) {
         # Choose channels of interest: FSC.A, SSC.A and
         # channels with a non-NA description
+        # TODO replace hard-coded choice by parameter in apply2ff
         name2desc <- pData(tmp$clean$tube1[[1]]@parameters)[,c("name", "desc")]
         elem <- elem[,name2desc$name %in% c("FSC.A", "SSC.A") |
                        !is.na(name2desc$desc)]
@@ -43,29 +44,10 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 
         # Run function fu
         rlang::exec(.fn = fu, elem, !!!args)
-      })
-      # TODO Port this infrastructure to generate_mat or add if(method ==
-      # "binning") to not change the generic character of apply2ff
-      sapply(tibs, colnames) %>%
-        as.character() %>%
-        unique() %>%
-        lapply(function(colnam){
-          lapply(tibs, function(mat){
-            mat[,colnames(mat) %>% stringr::str_detect(paste0("^", colnam))]
-          }) %>%
-            dplyr::bind_cols(
-              .name_repair = ~ vctrs::vec_as_names(
-                ..., repair = "minimal", quiet = TRUE)) %>%
-            rowMeans() %>%
-            tibble::as_tibble() %>%
-            dplyr::rename(!!colnam := value)
-        }) %>%
-        dplyr::bind_cols()
-    },
-    future.seed = TRUE
-  ) %>%
-    dplyr::bind_rows()
-  return(mat)
+      }) %>%
+        dplyr::bind_rows()
+    }) %>%
+    dplyr::bind_cols()
 }
 
 #' Bin a flow frame
