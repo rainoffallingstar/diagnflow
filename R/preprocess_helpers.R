@@ -58,7 +58,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     as.character() %>%
     unique() %>%
     lapply(function(colnam){
-      lapply(mat, function(ma) ma[, colnam %in% colnames(ma)]) %>%
+      lapply(mat, function(ma) ma[, colnames(ma) == colnam]) %>%
         dplyr::bind_cols(
           .name_repair = ~ vctrs::vec_as_names(
             ..., repair = "minimal", quiet = TRUE)) %>%
