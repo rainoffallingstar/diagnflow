@@ -69,7 +69,7 @@ model_e1071 <- function(X, y, scale = TRUE,
 #'
 #' @describeIn model_ A wrapper for [nnet::nnet()]
 #' @export
-model_nnet <- function(X, y, size = 10, softmax = TRUE, maxit = 1000, ...){
+model_nnet <- function(X, y, size = 100, softmax = TRUE, maxit = 10000, ...){
   # TODO: Instead use keras and model pre-trained with flow cytometry data
   # (e.g. https://doi.org/10.1073/pnas.2003026117)
   mod <- nnet::nnet(X, nnet::class.ind(y),

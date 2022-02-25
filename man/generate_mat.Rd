@@ -2,20 +2,35 @@
 % Please edit documentation in R/preprocess.R
 \name{generate_mat}
 \alias{generate_mat}
-\title{Generate a matrix from flow cytometry data}
+\title{Generate a matrix from preprocessed flow cytometry data}
 \usage{
-generate_mat(fcs, directory, gating_method, dummy, id, verbose = FALSE)
+generate_mat(
+  fcs,
+  directory,
+  id,
+  use_methods,
+  ...,
+  own_functions = FALSE,
+  dummy = FALSE,
+  verbose = FALSE
+)
 }
 \arguments{
-\item{fcs}{diagnFCS object with non-empty slots "clean" and "fcs$filt"}
+\item{fcs}{diagnFCS object with non-empty slots "clean" and "filt"}
 
 \item{directory}{character(1), path to save output to, checked for existence}
 
-\item{gating_method}{character(1), Choice of "mindens"}
+\item{id}{folder name of output folder, generated if not existent}
+
+\item{use_methods}{character vector of function names, e.g. "binning" for
+\code{\link[=use_binning]{use_binning()}}}
+
+\item{...}{Passed to called methods}
+
+\item{own_functions}{logical(1), Does the user also provide their own
+functions in \link{use_methods}}
 
 \item{dummy}{Logical(1), Generate Dummy-Variables?}
-
-\item{id}{folder name of output folder, generated if not existent}
 
 \item{verbose}{logical(1), Should the function output progress messages}
 }
@@ -23,16 +38,26 @@ generate_mat(fcs, directory, gating_method, dummy, id, verbose = FALSE)
 diagnFCS object
 }
 \description{
-Generate a matrix from flow cytometry data
+Generate a matrix from preprocessed flow cytometry data
 }
 \details{
-Calls upon ..., ... ,... to generate a matrix from the flow cytometry files
-provided in the slot "clean" and "fcs$filt". The function fails if "clean" is
-empty and is designed to be used in conjunction with \code{\link[=preprocess]{preprocess()}}
-and \code{\link[=gate]{gate()}}. The matrix is saved in a slot named "mat".
+Calls upon \code{\link[=use_*]{use_*()}} functions to generate a matrix from the flow
+cytometry files provided in the slot "clean" and "filt". The function fails
+if "clean" is empty and is designed to be used in conjunction with
+\code{\link[=preprocess]{preprocess()}} and possibly \code{\link[=gate]{gate()}}. The matrix is saved in a slot named
+"mat".
+
+If multiple \code{\link[=use_*]{use_*()}} functions are specified in \link{use_methods} the results
+of each function are concatenated using \code{\link[dplyr:bind]{dplyr::bind_cols()}}
 
 The folder specified in id can be identical to the one specified in
-\code{\link[=preprocess]{preprocess()}} and \code{\link[=gate]{gate()}}, which might be a good idea
-to keep a clear folder structure. The wrapper \code{\link[=evaluate_grid]{evaluate_grid()}}
-implements this.
+\code{\link[=preprocess]{preprocess()}} or \code{\link[=gate]{gate()}}, which might be a good idea to keep a clear
+folder structure. The wrapper \code{\link[=evaluate_grid]{evaluate_grid()}} implements this.
+
+The parameters specified in ... should be named according to the
+corresponding QC function as specified in QC_methods in the form of:
+\emph{(Name of used method)}_\emph{(Parameter Name)}.
+As noted in \code{\link[=preprocess]{preprocess()}}, it may be worthwhile to change the expected
+input of ... to a nested named list:
+\verb{names(list) = function_names, names(list[[function_name]] = paramter_names)}
 }

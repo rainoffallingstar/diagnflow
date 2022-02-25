@@ -4,36 +4,37 @@
 \alias{model_}
 \alias{model_glmnet}
 \alias{model_e1071}
+\alias{model_nnet}
 \title{Wrapper for modelling functions}
 \usage{
 model_glmnet(
   X,
   y,
-  ...,
   family = "binomial",
   alpha = 1,
   standardize = TRUE,
   type.measure = "class",
-  nfolds = 10
+  nfolds = 10,
+  ...
 )
 
 model_e1071(
   X,
   y,
-  ...,
   scale = TRUE,
   type = "C-classification",
   kernel = "radial",
   cost = 100,
-  gamma = 1
+  gamma = 1,
+  ...
 )
+
+model_nnet(X, y, size = 100, softmax = TRUE, maxit = 10000, ...)
 }
 \arguments{
 \item{X}{Matrix}
 
 \item{y}{Factor Vector with two possible values}
-
-\item{...}{Ignored as of now}
 
 \item{family}{Passed to \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}}
 
@@ -45,6 +46,8 @@ model_e1071(
 
 \item{nfolds}{Passed to \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}}
 
+\item{...}{Passed to wrapped function}
+
 \item{scale}{Passed to \code{\link[e1071:svm]{e1071::svm()}}}
 
 \item{type}{Passed to \code{\link[e1071:svm]{e1071::svm()}}}
@@ -54,6 +57,12 @@ model_e1071(
 \item{cost}{Passed to \code{\link[e1071:svm]{e1071::svm()}}, to be tuned}
 
 \item{gamma}{Passed to \code{\link[e1071:svm]{e1071::svm()}}, to be tuned}
+
+\item{size}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}, to be tuned}
+
+\item{softmax}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}}
+
+\item{maxit}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}}
 }
 \value{
 \describe{A named list:
@@ -69,5 +78,7 @@ hyperparameter tuning setup
 \item \code{model_glmnet}: A wrapper for \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}
 
 \item \code{model_e1071}: A wrapper for \code{\link[e1071:svm]{e1071::svm()}}
+
+\item \code{model_nnet}: A wrapper for \code{\link[nnet:nnet]{nnet::nnet()}}
 }}
 

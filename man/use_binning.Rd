@@ -15,7 +15,7 @@ use_binning(
 \arguments{
 \item{ff}{Input \link[flowCore:flowFrame-class]{flowCore::flowFrame}}
 
-\item{dims}{Do simple or n-dimenionsal binning}
+\item{dims}{Dimensions of binning, results concatenated if \link{length(dims) > 1}}
 
 \item{bins}{Number of bins}
 

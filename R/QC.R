@@ -38,12 +38,12 @@ apply_QC2ff <- function(fcs, fu,
                         ...,
                         filter_list = NULL,
                         slot_in = "clean",
-                        slot_out = "clean") {
-  # TODO implement verbose = FALSE
+                        slot_out = "clean",
+                        verbose = FALSE) {
   funname <- as.character(substitute(fu))
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
-  message("Applying ", funname)
+  if(verbose) message("Applying ", funname)
   for (i in seq_along(slot_out)) {
     if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
   }
@@ -69,7 +69,7 @@ apply_QC2ff <- function(fcs, fu,
       future.seed = TRUE
     )
   }
-  message("Successfully applied ", funname)
+  if(verbose) message("Successfully applied ", funname)
   return(fcs)
 }
 #' @describeIn apply_QC Apply the function directly to the flowSets in the slot

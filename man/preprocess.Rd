@@ -27,7 +27,7 @@ preprocess(
 function}
 
 \item{own_functions}{logical(1), Does the user also provide their own
-functions?}
+functions in \link{QC_methods}?}
 
 \item{verbose}{logical(1), Should the function output progress messages}
 }

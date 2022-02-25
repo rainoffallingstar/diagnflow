@@ -1,8 +1,66 @@
+#' Functional to directly apply functions
+#'
+#' Directly apply a function to each flowframe of a diagnFCS object. In contrast
+#' to [apply_QC2ff()] [apply2ff()] returns a matrix.
+#'
+#' @returns a numeric matrix
+#'
+#' @param fcs diagnFCS object
+#' @param fu Function that receives a flowFrame and creates a numeric matrix
+#' @param ... Parameters to function 'fu'
+#' @param slot_in slot of fcs to use for
+#' @param verbose logical(1), Should the function print progress messages
+#'
+apply2ff <- function(fcs, fu, ..., slot_in = "clean",
+                     verbose = FALSE){
+  # funname <- as.character(substitute(fu))
+  # # # Use that bit of purrr magic (esp. anonymous functions)
+  # # fu <- purrr::as_mapper(fu)
+  # if(verbose) message("Applying ", funname)
+
+  args <- rlang::list2(...)
+  if(verbose) {
+    message("Passing parameters ")
+    str(args)}
+
+  mat <- future_lapply(
+    fcs[[slot_in]],
+    function(tube) {
+      tibs <- fsApply(tube, function(elem) {
+        rlang::exec(.fn = fu, elem, !!!args)
+      })
+      # TODO Port this infrastructure to generate_mat or add if(method ==
+      # "binning") to not change the generic character of apply2ff
+      sapply(tibs, colnames) %>%
+        as.character() %>%
+        unique() %>%
+        lapply(function(colnam){
+          lapply(tibs, function(mat){
+            mat[,colnames(mat) %>% stringr::str_detect(paste0("^", colnam))]
+          }) %>%
+            dplyr::bind_cols(
+              .name_repair = ~ vctrs::vec_as_names(
+                ..., repair = "minimal", quiet = TRUE)) %>%
+            rowMeans() %>%
+            tibble::as_tibble() %>%
+            dplyr::rename(!!colnam := value)
+        }) %>%
+        dplyr::bind_cols()
+    },
+    future.seed = TRUE
+  ) %>%
+    dplyr::bind_rows()
+  return(mat)
+}
+
 #' Bin a flow frame
+#'
+#' It may be worthwhile to change the input from a flowFrame to a matrix and use
+#' it in conjunction with [fsApply(use.exprs = TRUE)]
 #'
 #' @param ff Input [flowCore::flowFrame]
 #' @param bins Number of bins
-#' @param dims Do simple or n-dimenionsal binning
+#' @param dims Dimensions of binning, results concatenated if [length(dims) > 1]
 #' @param cut_edges Discard part of the lowest and highest values to handle
 #'   outliers using [stats::quantile()]
 #' @param quantile Passed to [stats::quantile()] if cut_edges = TRUE
@@ -19,8 +77,8 @@ use_binning <- function(ff,
   stopifnot(is.numeric(dims))
   stopifnot(is.numeric(bins))
   dims <- as.integer(dims)
-  dims <- as.integer(bins)
-  stopifnot(dims > 0)
+  bins <- as.integer(bins)
+  stopifnot(all(dims > 0))
   stopifnot(bins > 1)
   stopifnot(is.logical(cut_edges))
   stopifnot(is.numeric(quantile))
@@ -29,7 +87,8 @@ use_binning <- function(ff,
 
   # Expression Values
   outp <- exprs(ff) %>%
-    tibble::as_tibble(.name_repair = "minimal")
+    tibble::as_tibble(.name_repair = "minimal") %>%
+    dplyr::select(-"Time")
 
   # Discard outliers
   if (cut_edges == TRUE) {
@@ -43,18 +102,21 @@ use_binning <- function(ff,
                                              labels = 1:bins)))
 
   # 1d: Tally columns, 2d: Tally all combinations of two columns
-  if (dims == 1) {
-    mapply(function(x, y){tapply(x,y,length) %>% list()},
-           outp, outp_factors) %>% unlist() %>%
-      tidyr::replace_na(0) %>%
-      tibble::as_tibble_row(
-        .name_repair = ~ vctrs::vec_as_names(
-          ..., repair = "minimal", quiet = TRUE))
-  } else {
-    # scales heavily with dims
-    # 2) 2s 3) 4.5s 4) 13.5s 5)
-    multidim_bin(outp_factors, dims)
-  }
+  lapply(dims, function(dims){
+    if (dims == 1L) {
+      mapply(function(x, y){tapply(x,y,length) %>% list()},
+             outp, outp_factors) %>% unlist() %>%
+        tidyr::replace_na(0) %>%
+        tibble::as_tibble_row(
+          .name_repair = ~ vctrs::vec_as_names(
+            ..., repair = "minimal", quiet = TRUE))
+    } else {
+      # scales heavily with dims
+      # 2) 2s 3) 4.5s 4) 13.5s 5)
+      multidim_bin(outp_factors, dims)
+    }
+  }) %>%
+    dplyr::bind_cols()
 }
 
 #' Tally all combinations of two columns
@@ -64,13 +126,14 @@ use_binning <- function(ff,
 #' @details
 #' Run time
 #' @return A character vector
+#' @export
 multidim_bin <- function(outp_factors, dims = 2) {
   # -------------------------------------------
   # Runtime of this piece scales heavily with higher dims
   # 1) 0.056s, 2) 0.069s, 3) 0.14s, 4) 1.1s, 5) 29.22s 6) >>120s
   # Important as we'll loop this quite heavily,
   # 1 < dims < 5 probably the sweet spot
-  . <- "Oh well"
+  . <- "To prevent R CMD CHECK note"
   do.call(expand.grid, rep(list(colnames(outp_factors)), dims)) %>%
     t() %>% tibble::as_tibble(
       .name_repair = ~ vctrs::vec_as_names(
@@ -112,4 +175,370 @@ multidim_bin <- function(outp_factors, dims = 2) {
   }) %>%
     dplyr::bind_cols() %>%
     return()
+}
+
+
+#' Generate Test Statistics for a flowFrame
+#'
+#' The function calls upon ecdf_test
+#'
+#' @param fcs [diagnFCS] object
+#' @param methods Choice of kolmsmir, wasserstein, cramervmises
+#' @param verbose Defaults to true
+#'
+#' @return
+#' @export
+mat_test_metrics <- function(fcs, methods = c("kolmsmir", "wasserstein",
+                                              "cramervmises"),
+                             verbose = TRUE){
+  # TODO Change input from diagnFCS object to flowframe and
+  # output from matrix to vector
+
+
+  ## Create test statistics
+  ### Test over all Cells
+
+  ## ----test-bnhl-bin---------------------------------------------------------------------------------------
+  if (verbose) message("Generating Test Statistics for all cells")
+
+  methods <- match.arg(methods, several.ok = TRUE)
+  fcs$test$all <-
+    matrix(
+      nrow = length(fcs$data[[1]]),
+      ncol = (ncol(
+        fcs$data[[1]][[1]]
+      ) * (length(fcs$data) -
+             sum(stringr::str_detect(
+               names(fcs$data), "contr"
+             ))) *
+        length(methods))
+    )
+
+  newcolnames <- list()
+  tubenames <- stringr::str_subset(names(fcs$data), "contr",
+                                   negate = TRUE
+  )
+
+  for (method in seq_along(methods)) {
+    for (tube in seq_along(tubenames)) {
+      for (sample in seq_along(fcs$data[[1]])) {
+        channelnames <- fcs$data[names(fcs$data) %in%
+                                   tubenames[[tube]]][[1]][[sample]] %>%
+          parameters() %>%
+          dplyr::pull("desc") %>%
+          purrr::discard(is.na)
+        for (channel in seq_along(channelnames)) {
+          fcs$test$all[
+            sample,
+            channel + ((tube - 2) *
+                         length(fcs$bin[[1]][[sample]])) +
+              (method - 1) *
+              (length(fcs$bin[[1]][[sample]]) +
+                 (length(fcs$bin) - 2) *
+                 (length(fcs$bin[[1]][[sample]])))
+          ] <-
+            ifelse(!is.na(fcs$lookup_matrix[channel, tube]),
+                   ecdf_test(fcs$bin[[1]][[sample]][[channel]],
+                             fcs$bin[[tube]][[sample]][[channel]],
+                             method = methods[[method]]
+                   ),
+                   NA
+            )
+        }
+      }
+    }
+
+    # Discard NA
+    fcs$test$all[[dataset]] <-
+      fcs$test$all[[dataset]][, !is.na(fcs$test$all[[dataset]][1, ])]
+
+    # Generate new colnames
+    newcolnames[[dataset]] <- fcs$lookup_matrix[[dataset]] %>%
+      dplyr::select(-dplyr::one_of("channel")) %>%
+      purrr::flatten() %>%
+      stringr::str_replace("$", ".ks") # %>%
+    # c(fcs$lookup_matrix[[dataset]] %>%
+    # dplyr::select(-dplyr::one_of("channel"))%>%
+    # purrr::flatten() %>%
+    #   stringr::str_replace("$", ".ws"))
+
+    colnames(fcs$test$all[[dataset]]) <- newcolnames[[dataset]][
+      !is.na(newcolnames[[dataset]])
+    ] %>%
+      make.names() %>%
+      stringr::str_replace("$", ".all") %>%
+      stringr::str_replace("CD45.APC.H7", "CD45")
+
+    fcs$test$all[[dataset]] <- fcs$test$all[[dataset]][, colnames(
+      fcs$test$all[[dataset]]
+    ) %>% unique()]
+  }
+
+  rm(methods, newcolnames, dataset, tube, sample, channel, tubenames)
+
+  fcs$test$all[[1]] <- cbind(
+    fcs$test$all[[1]],
+    abs(fcs$test$all[[1]][, "Lambda.ks.all"] -
+          fcs$test$all[[1]][, "Kappa.ks.all"])
+  )
+  colnames(fcs$test$all[[1]])[dim(fcs$test$all[[1]])[2]] <- "Lambda.Kappa.ks.all"
+
+  # saveRDS(fcs$test$all, file.path(output_dir, "fcs", "test", "all.RDS"))
+  #
+  # fcs$test$all <- readRDS(file.path(output_dir, "fcs", "test", "all.RDS"))
+
+  colnames(fcs$test$all[[1]])
+
+
+
+  ### Test gated Cells (CD19+/CD3+)
+
+  ## ----loop-test-subpopulations----------------------------------------------------------------------------
+  if (verbose) message("Generating Test Statistics for gated populations")
+  methods <- c("kolmsmir")
+  fcs$test$tubes <- matrix(
+    nrow = length(fcs$bin[[1]][[2]]),
+    ncol = (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
+              sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2) *
+      length(methods)
+  )
+
+  for (method in seq_along(methods)) {
+    for (dataset in seq_along(fcs$filt$bin_tubes)) {
+      for (panel in seq_along(fcs$filt$bin_tubes[[dataset]])) {
+        for (sample in seq_along(fcs$filt$bin_tubes[[dataset]][[panel]])) {
+          for (channel in which(!is.na(fcs$lookup_matrix[[1]][, -1][, panel]))) {
+            fcs$test$tubes[
+              sample,
+              which(
+                which(
+                  !is.na(fcs$lookup_matrix[[1]][, -1][, panel])
+                ) %in%
+                  channel
+              ) +
+                (panel - 1) *
+                sum(
+                  !is.na(fcs$lookup_matrix[[1]][, -1][, panel - 1])
+                )
+              +
+                (dataset - 1) *
+                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) +
+                   sum(!is.na(fcs$lookup_matrix[[1]][, 3]))) +
+                (method - 1) *
+                (sum(!is.na(fcs$lookup_matrix[[1]][, 2])) * 2 +
+                   sum(!is.na(fcs$lookup_matrix[[1]][, 3])) * 2)
+            ] <-
+              ecdf_test(fcs$bin[[1]][[1]][[sample]][[channel]],
+                        fcs$filt$bin_tubes[[dataset]][[panel]][[sample]][[channel]],
+                        method = methods[[method]]
+              ) %>%
+              tidyr::replace_na(0)
+          }
+        }
+      }
+    }
+  }
+
+  newcolnames <- fcs$lookup_matrix[[1]] %>%
+    dplyr::select(-dplyr::one_of("channel")) %>%
+    dplyr::mutate(tube1 = stringr::str_replace(.data$tube1, "$", "_CD19")) %>%
+    dplyr::mutate(tube2 = stringr::str_replace(.data$tube2, "$", "_CD3")) %>%
+    purrr::flatten()
+
+  colnames(fcs$test$tubes) <-
+    newcolnames[!is.na(newcolnames)] %>%
+    c(newcolnames[!is.na(newcolnames)] %>%
+        stringr::str_replace("$", "_CD45")) %>%
+    stringr::str_replace("$", ".ks") %>%
+    # c(
+    #   newcolnames[!is.na(newcolnames)] %>%
+    #     c(newcolnames[!is.na(newcolnames)] %>%
+    #         stringr::str_replace("$", "_CD45")) %>%
+    #     stringr::str_replace("$", ".ws")
+    #   ) %>%
+    make.names()
+
+  fcs$test$tubes <-
+    fcs$test$tubes[, !stringr::str_detect(
+      colnames(fcs$test$tubes),
+      ".*(CD3_CD3)|(CD19_CD19)|(CD45_).*"
+    )]
+
+  rm(newcolnames, dataset, panel, sample, channel)
+
+  head(fcs$test$tubes)
+
+
+
+  ## Lab Results
+  ### Explore Available Parameters
+
+  ## ----load-matrix-lab-------------------------------------------------------------------------------------
+  # ...
+
+
+  ## ----NA-management-lab-----------------------------------------------------------------------------------
+  # ...
+
+
+
+  ## Conjoin Parameters to mod$training Matrix
+
+  ## ----conjoin-results-from-looped-workflow----------------------------------------------------------------
+  # Generate Lambda-Kappa-Ratio
+  if (verbose) message("Generate dummy variables")
+  lambda_kappa_diff <- function(x, y) {
+    (x$true - y$true)
+  }
+
+  lambda_kappa_rat <- function(x, y) {
+    log(x$true + 1) - log(y$true + 1)
+  }
+
+  # Create mod$training matrix
+  mod <- list()
+  mod$train$raw <-
+    # metrics for CD19-/Cd3-pos. cells
+    fcs$test$tubes %>%
+    # Count of gated cells
+    cbind(
+      tibble::tibble(
+        CD19.perc = sapply(fcs$filt$amount$cd19, function(x) x$p),
+        CD19_CD45.perc = sapply(fcs$filt$amount$cd45_cd19, function(x) x$p),
+        CD3.perc = sapply(fcs$filt$amount$cd3, function(x) x$p),
+        CD4.perc = sapply(fcs$filt$amount$cd4, function(x) x$p),
+        CD8.perc = sapply(fcs$filt$amount$cd8, function(x) x$p),
+        Kappa.perc = sapply(fcs$filt$amount$kappa, function(x) x$p),
+        Kappa_CD45.perc = sapply(fcs$filt$amount$cd45_kappa, function(x) x$p),
+        Lambda.perc = sapply(fcs$filt$amount$lambda, function(x) x$p),
+        Lambda_CD45.perc = sapply(fcs$filt$amount$cd45_lambda, function(x) x$p),
+        CD45.perc = sapply(fcs$filt$amount$cd45, function(x) x$p),
+        # Dummy Variables
+        # CD4-CD8-Ratio
+        CD4.CD8 = sapply(
+          1:length(fcs$filt$amount$cd4),
+          function(x) {
+            (fcs$filt$amount$cd4[[x]]$true + 1) /
+              (fcs$filt$amount$cd8[[x]]$true + 1)
+          }
+        ),
+        # CD4-CD8-Ratio
+        CD4.CD8.log = sapply(
+          1:length(fcs$filt$amount$cd4),
+          function(x) {
+            log(fcs$filt$amount$cd4[[x]]$true + 1) -
+              log(fcs$filt$amount$cd8[[x]]$true + 1)
+          }
+        ),
+        # Lambda*Kappa (Light Chain Expression)
+        LambdaXKappa = mapply(
+          function(x, y) {
+            x$true * y$true
+          },
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ),
+        # Log Lambda*Kappa (Light Chain Expression)
+        LambdaXKappa.log = mapply(
+          function(x, y) {
+            log(x$true * y$true + 1)
+          },
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ),
+        # Lambda+Kappa (Light Chain Expression)
+        LambdaPKappa = mapply(
+          function(x, y) {
+            x$true + y$true
+          },
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ),
+        # Log Lambda+Kappa (Light Chain Expression)
+        LambdaPKappa.log = mapply(
+          function(x, y) {
+            log(x$true + y$true + 1)
+          },
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ),
+        # Lambda-Kappa-Diff. (Light Chain Restriction)
+        Lambda.Kappa.abs = mapply(
+          lambda_kappa_diff,
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ) %>%
+          abs(),
+        # Lambda-Kappa-Diff. (Light Chain Restriction)
+        Lambda.Kappa.squ = mapply(
+          lambda_kappa_diff,
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ) %>%
+          raise_to_power(2),
+        # Lambda-Kappa-Diff. (Light Chain Restriction)
+        Lambda.Kappa.log = mapply(
+          lambda_kappa_diff,
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ) %>%
+          raise_to_power(2) %>%
+          add(1) %>%
+          log(),
+        # Lambda-Kappa-Rat. (Light Chain Restriction)
+        Lambda.Kappa.rat.abs = mapply(
+          lambda_kappa_rat,
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ) %>%
+          abs(),
+        # Lambda-Kappa-Rat. (Light Chain Restriction)
+        Lambda.Kappa.rat.squ = mapply(
+          lambda_kappa_rat,
+          fcs$filt$amount$kappa,
+          fcs$filt$amount$lambda
+        ) %>%
+          raise_to_power(2),
+        # Lambda-Kappa-Ratio
+        Lambda.Kappa_CD45.abs = mapply(
+          lambda_kappa_diff,
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
+        ) %>%
+          abs(),
+        # Lambda-Kappa-Ratio
+        Lambda.Kappa_CD45.squ = mapply(
+          lambda_kappa_diff,
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
+        ) %>%
+          raise_to_power(2),
+        # Lambda-Kappa-Ratio
+        Lambda.Kappa_CD45.log = mapply(
+          lambda_kappa_diff,
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
+        ) %>%
+          raise_to_power(2) %>%
+          add(1) %>%
+          log(),
+        # Lambda-Kappa-Rat. (Light Chain Restriction)
+        Lambda.Kappa_CD45.rat.abs = mapply(
+          lambda_kappa_rat,
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
+        ) %>%
+          abs(),
+        # Lambda-Kappa-Rat. (Light Chain Restriction)
+        Lambda.Kappa_CD45.rat.squ = mapply(
+          lambda_kappa_rat,
+          fcs$filt$amount$cd45_kappa,
+          fcs$filt$amount$cd45_lambda
+        ) %>%
+          raise_to_power(2)
+      )
+    ) %>%
+    as.matrix() %>%
+    # metrics over all cells
+    cbind(fcs$test$all[[1]][])
 }

@@ -1,5 +1,5 @@
 test_that("model_glmnet() works", {
-  X <- matrix(c(1:50, 100:51) + rnorm(100), nrow = 50)
+  X <- matrix(c(1:50, 100:51) + 0.1*rnorm(100), nrow = 50)
   y <- rep(0, 25) %>%
     c(rep(1, 25)) %>%
     as.factor()
@@ -9,7 +9,7 @@ test_that("model_glmnet() works", {
 })
 
 test_that("model_e1071() works", {
-  X <- matrix(c(1:50, 100:51) + rnorm(100), nrow = 50)
+  X <- matrix(c(1:50, 100:51) + 0.1*rnorm(100), nrow = 50)
   y <- rep(0, 25) %>%
     c(rep(1, 25)) %>%
     as.factor()
@@ -19,7 +19,7 @@ test_that("model_e1071() works", {
 
 
 test_that("model_nnet() works", {
-  X <- matrix(c(1:50, 100:51) + rnorm(100), nrow = 50)
+  X <- matrix(c(1:50, 100:51) + 0.1*rnorm(100), nrow = 50)
   y <- rep(0, 25) %>%
     c(rep(1, 25)) %>%
     as.factor()

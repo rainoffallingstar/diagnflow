@@ -27,6 +27,7 @@ Imports:
     magrittr,
     MASS,
     methods,
+    nnet,
     openCyto,
     purrr,
     rlang,

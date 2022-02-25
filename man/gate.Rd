@@ -36,7 +36,7 @@ diagnFCS object
 Wrapper for various flow cytometry gating functions
 }
 \details{
-Gated subpopulations are saved in slot "fcs$filt".
+Gated subpopulations are saved in slot "filt".
 
 The folder specified in id can be identical to the one specified in
 \code{\link[=preprocess]{preprocess()}}, which might be a good idea to keep a clear folder
