@@ -573,22 +573,13 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
       )
     }
   }) %>%
+    # TODO Manage multiple methods by appending the method to the column names
     dplyr::bind_cols()
 
   saveRDS(mat, file.path(output_dir, "mod", "train", "raw.RDS"))
   if (verbose) message("Done!")
   if(verbose) message("Generated columns: ",
                       mat %>% colnames())
-
-  mat <- colnames(mat) %>%
-    stringr::str_extract("^[^\\d]*") %>%
-    unique() %>%
-    lapply(function(colnam){
-      mat[,colnames(mat) %>% stringr::str_detect(paste0("^", colnam))] %>%
-        as.numeric() %>%
-        rowMeans()
-    }) %>%
-    dplyr::bind_cols()
 
   return(mat)
 }

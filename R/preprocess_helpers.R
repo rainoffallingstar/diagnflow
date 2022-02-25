@@ -50,13 +50,25 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
       }) %>%
         dplyr::bind_rows()
 
-      # TODO Average redundant columns, namely FSC.A, SSC.A
-      # colnames(tibs)
-
       return(tibs)
+    })
+
+  # Average redundant columns
+  outp <- sapply(mat, colnames) %>%
+    as.character() %>%
+    unique() %>%
+    lapply(function(colnam){
+      lapply(mat, function(ma) ma[, colnam %in% colnames(ma)]) %>%
+        dplyr::bind_cols(
+          .name_repair = ~ vctrs::vec_as_names(
+            ..., repair = "minimal", quiet = TRUE)) %>%
+        rowMeans() %>%
+        tibble::as_tibble() %>%
+        dplyr::rename(!!colnam := value)
     }) %>%
     dplyr::bind_cols()
-  return(mat)
+
+  return(outp)
 }
 
 #' Bin a flow frame
