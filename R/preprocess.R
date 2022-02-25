@@ -567,9 +567,6 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
     if (length(use_param_list[[meth]]) == 0) {
       apply2ff(fcs = fcs, fu = paste0("use_", meth))
     } else {
-      # if(verbose) {
-      #   message("Passed parameters: ")
-      #   str(use_param_list[[meth]])}
       apply2ff(fcs = fcs, fu = paste0("use_", meth),
                !!!use_param_list[[meth]],
                verbose = verbose

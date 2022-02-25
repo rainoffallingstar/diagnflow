@@ -23,13 +23,16 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     message("Passing parameters ")
     str(args)}
 
-  mat <- future_lapply(
+  # use_ function is not found when using future_lapply
+  # May be related to https://github.com/HenrikBengtsson/future/issues/139
+  mat <- lapply(
     fcs[[slot_in]],
     function(tube) {
       tibs <- fsApply(tube, function(elem) {
         # Choose channels of interest: FSC.A, SSC.A and
         # channels with a non-NA description
-        # TODO replace hard-coded choice by parameter in apply2ff
+        # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
+        # apply2ff
         name2desc <- pData(tmp$clean$tube1[[1]]@parameters)[,c("name", "desc")]
         elem <- elem[,name2desc$name %in% c("FSC.A", "SSC.A") |
                        !is.na(name2desc$desc)]
@@ -46,8 +49,14 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         rlang::exec(.fn = fu, elem, !!!args)
       }) %>%
         dplyr::bind_rows()
+
+      # TODO Average redundant columns, namely FSC.A, SSC.A
+      # colnames(tibs)
+
+      return(tibs)
     }) %>%
     dplyr::bind_cols()
+  return(mat)
 }
 
 #' Bin a flow frame
