@@ -579,7 +579,8 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
   saveRDS(mat, file.path(output_dir, "mod", "train", "raw.RDS"))
   if (verbose) message("Done!")
   if(verbose) message("Generated columns: ",
-                      mat %>% colnames())
+                     paste('"', mat %>% colnames(), '"'
+                           collapse = '", "'))
 
   return(mat)
 }
