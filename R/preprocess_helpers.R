@@ -27,6 +27,21 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     fcs[[slot_in]],
     function(tube) {
       tibs <- fsApply(tube, function(elem) {
+        # Choose channels of interest: FSC.A, SSC.A and
+        # channels with a non-NA description
+        name2desc <- pData(tmp$clean$tube1[[1]]@parameters)[,c("name", "desc")]
+        elem <- elem[,name2desc$name %in% c("FSC.A", "SSC.A") |
+                       !is.na(name2desc$desc)]
+
+        # Rename channels with non-NA description
+        for(i in seq_along(colnames(elem))){
+          if(!colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")){
+            colnames(elem)[[i]] <-
+              name2desc$desc[name2desc$name == colnames(elem)[[i]]]
+          }
+        }
+
+        # Run function fu
         rlang::exec(.fn = fu, elem, !!!args)
       })
       # TODO Port this infrastructure to generate_mat or add if(method ==
@@ -87,8 +102,7 @@ use_binning <- function(ff,
 
   # Expression Values
   outp <- exprs(ff) %>%
-    tibble::as_tibble(.name_repair = "minimal") %>%
-    dplyr::select(-"Time")
+    tibble::as_tibble(.name_repair = "minimal")
 
   # Discard outliers
   if (cut_edges == TRUE) {
