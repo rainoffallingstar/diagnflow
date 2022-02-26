@@ -85,6 +85,7 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
   # Generate Hyperparameter Grid
   if (is.null(gri)) {
     gri <- create_grid(
+      # TODO instead load standard grid from inst/extdata
       QC_doub = c(TRUE, FALSE),
       QC_doub2 = c(TRUE, FALSE),
       doub_cutoff = c(0.5, 0.8, 0.9),

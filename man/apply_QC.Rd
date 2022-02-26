@@ -12,7 +12,8 @@ apply_QC2ff(
   ...,
   filter_list = NULL,
   slot_in = "clean",
-  slot_out = "clean"
+  slot_out = "clean",
+  verbose = FALSE
 )
 
 apply_QC2fs(fcs, fu, ..., slot_in = "clean", slot_out = "clean")

@@ -47,11 +47,11 @@ if "clean" is empty and is designed to be used in conjunction with
 \code{\link[=preprocess]{preprocess()}} and possibly \code{\link[=gate]{gate()}}. The matrix is saved in a slot named
 "mat".
 
-If multiple \code{\link[=use_*]{use_*()}} functions are specified in \link{use_methods} the results
+If multiple \code{\link[=use_*]{use_*()}} functions are specified in \link{use_methods}, the results
 of each function are concatenated using \code{\link[dplyr:bind]{dplyr::bind_cols()}}
 
 The folder specified in id can be identical to the one specified in
-\code{\link[=preprocess]{preprocess()}} or \code{\link[=gate]{gate()}}, which might be a good idea to keep a clear
+\code{\link[=preprocess]{preprocess()}} or \code{\link[=gate]{gate()}} which might be a good idea to keep a clear
 folder structure. The wrapper \code{\link[=evaluate_grid]{evaluate_grid()}} implements this.
 
 The parameters specified in ... should be named according to the
@@ -59,5 +59,5 @@ corresponding QC function as specified in QC_methods in the form of:
 \emph{(Name of used method)}_\emph{(Parameter Name)}.
 As noted in \code{\link[=preprocess]{preprocess()}}, it may be worthwhile to change the expected
 input of ... to a nested named list:
-\verb{names(list) = function_names, names(list[[function_name]] = paramter_names)}
+\verb{names(list) = function_names, names(list[[function_name]] = parameter_names)}
 }

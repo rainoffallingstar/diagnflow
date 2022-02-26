@@ -2,8 +2,7 @@
 % Please edit documentation in R/gating.R
 \name{create_antibody_matrix}
 \alias{create_antibody_matrix}
-\title{Create lookup matrix for antibodies used in each tube
-For convenience in the downstream workflow. Also serves as a quality control.}
+\title{Create lookup matrix for antibodies used in each tube}
 \usage{
 create_antibody_matrix(data, regex = "^\\\\$P\\\\d+S$")
 }
@@ -16,7 +15,6 @@ create_antibody_matrix(data, regex = "^\\\\$P\\\\d+S$")
 Character Matrix
 }
 \description{
-Create lookup matrix for antibodies used in each tube
 For convenience in the downstream workflow. Also serves as a quality control.
 }
 \details{

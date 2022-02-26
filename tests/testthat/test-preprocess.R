@@ -4,17 +4,14 @@ fcs <- readRDS(
 
 test_that("preprocess() produces a S3 object of type diagnFCS", {
   # system("rm -rf /g/huber/users/mammen/proj/diagnFlow/data-raw/test")
-  expect_s3_class({
-    message("-------------------------------")
+  expect_snapshot({
     tmp <- preprocess(
       fcs = fcs, directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-      id = "test", "comp")
-    message("-------------------------------")
+      id = "test", "comp", verbose = FALSE)
     tib <- generate_mat(
       fcs = tmp, directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
       id = "test", use_methods = "binning",
-      binning_dims = 1, binning_bins = 10, verbose = TRUE)
-    message("-------------------------------")
-    return(tib)
-  }, "diagnFCS")
+      binning_dims = 1, binning_bins = 10, verbose = FALSE)
+    tib
+  })
 })

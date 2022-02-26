@@ -3,7 +3,7 @@ fcs <- readRDS(
 )
 
 gri <- create_grid(
-  QC_doub = c(TRUE, FALSE),
+  QC_comp = TRUE,
   QC_doub2 = c(TRUE, FALSE),
   doub_cutoff = c(0.5, 0.8, 0.9),
   doub2_prediction_level = c(0.8, 0.9, 0.99),

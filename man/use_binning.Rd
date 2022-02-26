@@ -28,5 +28,6 @@ outliers using \code{\link[stats:quantile]{stats::quantile()}}}
 A numeric tibble row
 }
 \description{
-Bin a flow frame
+It may be worthwhile to change the input from a flowFrame to a matrix and use
+it in conjunction with \link{fsApply(use.exprs = TRUE)}
 }

@@ -11,7 +11,7 @@ preprocess(
   QC_methods,
   ...,
   own_functions = FALSE,
-  verbose = TRUE
+  verbose = FALSE
 )
 }
 \arguments{
