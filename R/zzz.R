@@ -48,7 +48,7 @@ NULL
 #' Examplary hyperparameter grid evaluating the use of binning as the feature
 #' extraction step
 #'
-#' @format A data frame with 24 rows and 18 variables: \describe{
-#'   \item{Parameters passed to preprocess(), generate_mat() and model()}
-#'   {generated using expand.grid} ... }
+#' @format A data frame with 24 rows and 18 variables containing the
+#' parameters passed to [preprocess()], [generate_mat()] and [model()]
+#' generated using [expand.grid()]
 "binning_grid"

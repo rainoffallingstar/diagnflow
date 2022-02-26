@@ -180,7 +180,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #'
 generate_mat <- function(fcs, directory, id, use_methods, ...,
                          own_functions = FALSE,
-                         dummy = FALSE, verbose = FALSE) {
+                         verbose = FALSE) {
 
   # Create directory for downstream output
   output_dir <- file.path(directory, id)
@@ -238,7 +238,7 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
   names(use_param_list) <- use_methods
 
   # Apply functions
-  mat <- lapply(use_methods, function(meth){
+  fcs$mod$train$raw <- lapply(use_methods, function(meth){
     if (verbose) message("Applying method: ", meth)
 
     if (length(use_param_list[[meth]]) == 0) {
@@ -253,8 +253,34 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
     # TODO Manage multiple methods by appending the method to the column names
     dplyr::bind_cols()
 
-  saveRDS(mat, file.path(output_dir, "mod", "train", "raw.RDS"))
+  saveRDS(fcs$mod$train$raw, file.path(output_dir, "mod", "train", "raw.RDS"))
   if (verbose) message("Done!")
 
-  return(mat)
+  return(fcs)
+}
+
+#' Transform the matrix generated in generate_mat
+#'
+#' @param fcs A diagnFCS object with the matrix raw in the slot $mod$train
+#' @param directory character(1), path to save output to, checked for existence
+#' @param id folder name of output folder, generated if not existent
+#' @param transform_methods character vector of function names that receive and
+#'   output a matrix, may be a formula
+#' @param ... Passed to called methods
+#' @param dummy Logical(1), Generate Dummy-Variables?
+#' @param own_functions logical(1), Does the user also provide their own
+#'   functions in [use_methods]
+#' @param verbose logical(1), Should the function output progress messages
+#'
+#' @return A diagnFCS object with the matrix clean in the slot $mod$train
+#' @export
+transform_mat <- function(fcs, directory = NULL, id = NULL,
+                          transform_methods = NULL,
+                          ...,
+                          dummy = FALSE,
+                          own_functions = FALSE,
+                          verbose = FALSE){
+  # TODO apply transform_methods if it appears necessary downstream
+  fcs$mod$train$clean <- fcs$mod$train$raw
+  return(fcs)
 }

@@ -2,28 +2,13 @@
 
     Code
       tmp <- preprocess(fcs = fcs, directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-        id = "test", "comp")
+        id = "test", "comp", verbose = FALSE) %>% generate_mat(directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+        id = "test", use_methods = "binning", binning_dims = 1, binning_bins = 10,
+        verbose = FALSE) %>% transform_mat()
     Message <simpleMessage>
-      Only using functions defined in diagnFlow
-      Chosen QC methods: "comp"
       Reading in previously saved cleaned data
     Code
-      tib <- generate_mat(fcs = tmp, directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-        id = "test", use_methods = "binning", binning_dims = 1, binning_bins = 10,
-        verbose = TRUE)
-    Message <simpleMessage>
-      Only using functions defined in diagnFlow
-      Chosen feature extraction methods: "binning"
-      Applying method: binning
-      Passing parameters 
-    Output
-      List of 2
-       $ dims: num 1
-       $ bins: num 10
-    Message <simpleMessage>
-      Done!
-    Code
-      tib
+      tmp$mod$train$raw
     Output
       # A tibble: 110 x 240
          FSC.A.1 FSC.A.2 FSC.A.3 FSC.A.4 FSC.A.5 FSC.A.6 FSC.A.7 FSC.A.8 FSC.A.9

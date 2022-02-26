@@ -6,9 +6,9 @@
 \title{Examplary hyperparameter grid evaluating the use of binning as the feature
 extraction step}
 \format{
-A data frame with 24 rows and 18 variables: \describe{
-\item{Parameters passed to preprocess(), generate_mat() and model()}
-{generated using expand.grid} ... }
+A data frame with 24 rows and 18 variables containing the
+parameters passed to \code{\link[=preprocess]{preprocess()}}, \code{\link[=generate_mat]{generate_mat()}} and \code{\link[=model]{model()}}
+generated using \code{\link[=expand.grid]{expand.grid()}}
 }
 \usage{
 binning_grid
