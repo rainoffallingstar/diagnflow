@@ -33,7 +33,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         # channels with a non-NA description
         # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
         # apply2ff
-        name2desc <- pData(tmp$clean$tube1[[1]]@parameters)[,c("name", "desc")]
+        name2desc <- pData(elem@parameters)[,c("name", "desc")]
         elem <- elem[,name2desc$name %in% c("FSC.A", "SSC.A") |
                        !is.na(name2desc$desc)]
 
@@ -55,6 +55,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 
   # Average redundant columns
   outp <- sapply(mat, colnames) %>%
+    unlist() %>%
     as.character() %>%
     unique() %>%
     lapply(function(colnam){
