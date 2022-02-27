@@ -53,7 +53,7 @@ apply_QC2ff <- function(fcs, fu,
       fcs[[slot_in]],
       function(tube) {
         fsApply(tube, function(elem) {
-          fu(elem, ...)
+          fu(elem, ..., verbose = verbose)
         })
       },
       future.seed = TRUE
