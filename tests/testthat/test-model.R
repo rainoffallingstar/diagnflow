@@ -1,3 +1,14 @@
+tmp <- preprocess(
+  fcs = fcs, directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+  id = "test", "comp", verbose = FALSE) %>%
+  generate_mat(
+    directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+    id = "test", use_methods = "binning",
+    binning_dims = 1, binning_bins = 10, verbose = FALSE) %>%
+  transform_mat()
+
 test_that("model() works as intended", {
-  # ...
+  outp <- model(fcs = tmp,
+                directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+                id = "test", "glmnet", verbose = TRUE)
 })

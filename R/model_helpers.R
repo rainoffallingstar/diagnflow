@@ -28,7 +28,7 @@ model_glmnet <- function(X, y,
                          standardize = TRUE,
                          type.measure = "class", nfolds = 10,
                          ...){
-  mod <- glmnet::cv.glmnet(X, y,
+  mod <- glmnet::cv.glmnet(as.matrix(X), as.factor(y),
                            family = family, alpha = alpha,
                            standardize = standardize,
                            type.measure = type.measure, nfolds = nfolds,
@@ -82,4 +82,37 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE, maxit = 10000, ...){
   },
   object = mod))
   # if(net)
+}
+
+
+#'Find the optimal cutoff for a model with a continous output using an
+#'equivalent of the Youden Index
+#'
+#'To be implemented, e.g. for model_glmnet, controlled by a parameter to
+#'model_glmnet of the form optimize_cutoff = TRUE
+#'
+#'@param X Training Matrix
+#'@param y Training Ground Truth
+#'@param mod Model as generated in mod_ function
+#'
+#'@return A model that incorporates the cutoff
+#'@export
+optimize_cutoff <- function(X, y, mod){
+  cv_prob_roc <- do.call(mod,
+                         X) %>% as.double()
+
+  cv_roc <- ROCR::performance(
+    ROCR::prediction(cv_prob_roc,
+               y),
+    "sens", x.measure = "spec")
+
+  cv_cutoff <- cv_roc@alpha.values[[1]][
+    which.max(cv_roc@x.values[[1]] +
+                cv_roc@y.values[[1]])]
+
+  cv_predict <- ifelse(cv_prob > cv_cutoff, 1, 0)
+
+  cv_test <- (cv_predict == y)
+
+  return(cv_test)
 }

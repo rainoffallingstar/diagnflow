@@ -100,7 +100,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
   # fcs$filt <- list()
   if (length(QC_methods) != 0) {
     if (!file.exists(file.path(output_dir, "clean.RDS"))) {
-      message("No previously saved cleaned data found")
+      if(verbose) message("No previously saved cleaned data found")
       fcs$clean <- fcs$data
 
       if (verbose) message("Applying QC measures")

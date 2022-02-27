@@ -5,7 +5,8 @@
 #' @param id folder name of output folder, generated if not existent
 #' @param model_methods character vector of function names that receive and
 #'   output a matrix, may be a formula
-#' @param ... Passed to called methods
+#' @param ... Passed to called methods, will be -in contrast to [preprocess()]
+#'   and [generate_mat]- directly passed to the model_ function
 #' @param cv_repeats Number of cross-validation repeats
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in use_methods
@@ -20,6 +21,7 @@ model <- function(fcs, directory, id, model_methods, ...,
   # TODO Which columns of the tibble in the slot metadat constitute what?
   # -> Either implement parameters for this or impose specific column names in
   # [diagnFCS()]
+
   # Create directory for downstream output
   output_dir <- file.path(directory, id)
   if (!dir.exists(output_dir)) dir.create(output_dir)
@@ -31,7 +33,8 @@ model <- function(fcs, directory, id, model_methods, ...,
     ))
     dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
   }
-  # use_ functions should exist
+
+  # model function should exist
   if (!own_functions) {
     if (verbose) message("Only using functions defined in diagnFlow")
     model_methods <- match.arg(
@@ -46,36 +49,91 @@ model <- function(fcs, directory, id, model_methods, ...,
       several.ok = FALSE
     )
   } else {
-    if (verbose) message("Using user-defined functions")
+    if (verbose) message("Using user-defined function")
     # Checking that these function at least exist
-    stopifnot(all(sapply(paste0("use_", model_methods), exists,
-                         mode = "function"
+    stopifnot((exists(paste0("use_", model_methods),
+                      mode = "function"
     )))
   }
-
   if (verbose) {
     message(
-      "Chosen feature extraction methods: ", '"',
-      paste(model_methods, collapse = '", "'), '"'
+      "Chosen model: ", '"',
+      (model_methods), '"'
     )
   }
 
   # Passed parameters
   # Evaluate and store ... arguments
   model_parameters <- rlang::list2(...)
-  # better solved in evaluate_grid
-  # TODO resolve redundant structure
-  model_param_list <- lapply(model_methods, function(nam) {
-    params <- model_parameters[
-      stringr::str_detect(names(model_parameters), paste0("^", nam))
-    ]
-    # Value Handling for length(params) == 0 necessary?
-    names(params) <- stringr::str_replace(
-      names(params),
-      paste0("^", nam, "_"),
-      ""
-    )
-    return(params)
-  })
-  names(model_param_list) <- model_methods
+
+  # Check missiness in NA
+  tmp_NA <- sapply(fcs$mod$train$clean, function(co) {
+    co %>%
+      is.na() %>%
+      sum()
+  }) != 0
+  if(verbose){
+    message('Columns with NA values: "',
+    paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
+           collapse = '", "'), '"')
+  }
+  stopifnot(all(!tmp_NA))
+  rm(tmp_NA)
+
+  fcs$mod$cv$output <-
+    future_lapply(1:1000, future.seed=453,
+                  function(seed){
+                    # Construct k-folds
+                    set.seed(seed)
+                    foldno <- sample(rep(seq(10),
+                                         length = nrow(fcs$mod$train$clean)))
+
+                    set.seed(seed)
+                    cv_model <- lapply(seq(10), function(i){
+                      rlang::exec(paste0("model_", model_methods),
+                                  X = fcs$mod$train$clean[foldno != i,],
+                                  y = fcs$metadata$dlbclYN[foldno != i],
+                                  !!!model_parameters)
+                    })
+
+                    cv_predict <- lapply(seq(10), function(i){
+                      rlang::exec(
+                        ~cv_model[[i]]$model(
+                          model_output = cv_model[[i]]$object,
+                          newX = fcs$mod$train$clean[foldno == i,])
+                      ) %>%
+                        as.factor()
+                    })
+
+                    cv_test <-
+                      lapply(seq(10),
+                             function(i){
+                               cv_predict[[i]] ==
+                                 fcs$metadata$dlbclYN[foldno == i,]})
+
+                    cv_ident_false <- lapply(seq(10), function(i){
+                      index <- rep(FALSE, length(fcs$metadata$dlbclYN))
+                      index[foldno == i] <- !cv_test[[i]]
+                      fcs$metadata[[1]]$value[index]}) %>% unlist()
+
+                    return(
+                      list(
+                        "foldno" = foldno,
+                        "model" = cv_model,
+                        "predict" = cv_predict,
+                        "test" = cv_test,
+                        "ident_false" = cv_ident_false
+                      ))
+                  })
+
+  if(!dir.exists(file.path(output_dir, "mod", "cv"))){
+    if(verbose) message(paste("Creating folder",
+                              file.path(output_dir, "mod", "cv")))
+    dir.create(file.path(output_dir, "mod", "cv"), recursive = TRUE)
+  }
+  if(verbose) message("Saving output from CV")
+  saveRDS(fcs$mod$cv$output, file.path(output_dir, "mod", "cv",
+                                       "output.RDS"))
+
+  return(fcs)
 }
