@@ -45,9 +45,10 @@ apply_QC2ff <- function(fcs, fu,
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
   if(verbose) message("Applying ", funname)
-  for (i in seq_along(slot_out)) {
-    if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
-  }
+  # Goal of this part is unclear to me months later
+  # for (i in seq_along(slot_out)) {
+  #   if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
+  # }
   if (is.null(filter_list)) {
     fcs[[slot_out]] <- future_lapply(
       fcs[[slot_in]],
@@ -62,7 +63,7 @@ apply_QC2ff <- function(fcs, fu,
     fcs[[slot_out]] <- future_mapply(
       function(tubes, filts) {
         mapply(function(tube, filt) {
-          fu(tube, filt)
+          fu(tube, filt, verbose = verbose)
         }, tubes, filts) %>%
           flowSet()
       }, fcs[[slot_in]],
@@ -78,18 +79,19 @@ apply_QC2ff <- function(fcs, fu,
 apply_QC2fs <- function(fcs, fu,
                         ...,
                         slot_in = "clean",
-                        slot_out = "clean") {
+                        slot_out = "clean",
+                        verbose = FALSE) {
   funname <- as.character(substitute(fu))
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
-  message("Applying ", funname)
+  if(verbose) message("Applying ", funname)
   fcs[[slot_out]] <- future_lapply(
     fcs[[slot_in]],
     function(tube) {
-      fu(tube, ...)
+      fu(tube, ..., verbose = verbose)
     }
   )
-  message("Successfully applied ", funname)
+  if(verbose) message("Successfully applied ", funname)
   return(fcs)
 }
 
@@ -128,17 +130,19 @@ create_QCfilt <- function(fcs, fu,
 #' @param fcs diagnFSC object
 #' @param slot_in Slot with data to compensate
 #' @param slot_out Slot to write compensated data to
+#' @param verbose Should the function print progress messages?
 #'
 #' @return a diagnFSC object
 #' @export
 #'
 QC_comp <- function(fcs,
                     slot_in = "data",
-                    slot_out = "clean") {
+                    slot_out = "clean",
+                    verbose = FALSE) {
   fcs <- apply_QC2ff(fcs, ~ compensate(.x, .x@description$SPILL),
-    slot_in = slot_in, slot_out = slot_out
+    slot_in = slot_in, slot_out = slot_out, verbose = verbose
   )
-  message("Data compensated")
+  if(verbose) message("Data compensated")
   return(fcs)
 }
 
