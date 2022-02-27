@@ -11,7 +11,6 @@ generate_mat(
   use_methods,
   ...,
   own_functions = FALSE,
-  dummy = FALSE,
   verbose = FALSE
 )
 }
@@ -28,9 +27,7 @@ generate_mat(
 \item{...}{Passed to called methods}
 
 \item{own_functions}{logical(1), Does the user also provide their own
-functions in \link{use_methods}}
-
-\item{dummy}{Logical(1), Generate Dummy-Variables?}
+functions in use_methods}
 
 \item{verbose}{logical(1), Should the function output progress messages}
 }
@@ -41,13 +38,13 @@ diagnFCS object
 Generate a matrix from preprocessed flow cytometry data
 }
 \details{
-Calls upon \code{\link[=use_*]{use_*()}} functions to generate a matrix from the flow
+Calls upon use_* functions to generate a matrix from the flow
 cytometry files provided in the slot "clean" and "filt". The function fails
 if "clean" is empty and is designed to be used in conjunction with
 \code{\link[=preprocess]{preprocess()}} and possibly \code{\link[=gate]{gate()}}. The matrix is saved in a slot named
 "mat".
 
-If multiple \code{\link[=use_*]{use_*()}} functions are specified in \link{use_methods}, the results
+If multiple use_* functions are specified in use_methods, the results
 of each function are concatenated using \code{\link[dplyr:bind]{dplyr::bind_cols()}}
 
 The folder specified in id can be identical to the one specified in

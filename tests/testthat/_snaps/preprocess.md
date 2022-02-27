@@ -1,4 +1,4 @@
-# preprocess() produces a S3 object of type diagnFCS
+# the preprocess - generate_mat - transform_mat produces the expected matrix
 
     Code
       tmp <- preprocess(fcs = fcs, directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
@@ -8,7 +8,7 @@
     Message <simpleMessage>
       Reading in previously saved cleaned data
     Code
-      tmp$mod$train$raw
+      tmp$mod$train$clean
     Output
       # A tibble: 110 x 240
          FSC.A.1 FSC.A.2 FSC.A.3 FSC.A.4 FSC.A.5 FSC.A.6 FSC.A.7 FSC.A.8 FSC.A.9

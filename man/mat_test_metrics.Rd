@@ -18,7 +18,7 @@ mat_test_metrics(
 \item{verbose}{Defaults to true}
 }
 \value{
-
+A character vector
 }
 \description{
 The function calls upon ecdf_test

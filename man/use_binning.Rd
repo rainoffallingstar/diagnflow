@@ -15,7 +15,7 @@ use_binning(
 \arguments{
 \item{ff}{Input \link[flowCore:flowFrame-class]{flowCore::flowFrame}}
 
-\item{dims}{Dimensions of binning, results concatenated if \link{length(dims) > 1}}
+\item{dims}{Dimensions of binning, results concatenated if \code{length(dims) > 1}}
 
 \item{bins}{Number of bins}
 
@@ -29,5 +29,5 @@ A numeric tibble row
 }
 \description{
 It may be worthwhile to change the input from a flowFrame to a matrix and use
-it in conjunction with \link{fsApply(use.exprs = TRUE)}
+it in conjunction with \code{fsApply(use.exprs = TRUE)}
 }

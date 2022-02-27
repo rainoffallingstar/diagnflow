@@ -21,7 +21,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   args <- rlang::list2(...)
   if(verbose) {
     message("Passing parameters ")
-    str(args)}
+    utils::str(args)}
 
   # use_ function is not found when using future_lapply
   # May be related to https://github.com/HenrikBengtsson/future/issues/139
@@ -65,7 +65,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
             ..., repair = "minimal", quiet = TRUE)) %>%
         rowMeans() %>%
         tibble::as_tibble() %>%
-        dplyr::rename(!!colnam := value)
+        dplyr::rename(!!colnam := .data$value)
     }) %>%
     dplyr::bind_cols()
 
@@ -75,11 +75,11 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 #' Bin a flow frame
 #'
 #' It may be worthwhile to change the input from a flowFrame to a matrix and use
-#' it in conjunction with [fsApply(use.exprs = TRUE)]
+#' it in conjunction with `fsApply(use.exprs = TRUE)`
 #'
 #' @param ff Input [flowCore::flowFrame]
 #' @param bins Number of bins
-#' @param dims Dimensions of binning, results concatenated if [length(dims) > 1]
+#' @param dims Dimensions of binning, results concatenated if `length(dims) > 1`
 #' @param cut_edges Discard part of the lowest and highest values to handle
 #'   outliers using [stats::quantile()]
 #' @param quantile Passed to [stats::quantile()] if cut_edges = TRUE
@@ -204,7 +204,7 @@ multidim_bin <- function(outp_factors, dims = 2) {
 #' @param methods Choice of kolmsmir, wasserstein, cramervmises
 #' @param verbose Defaults to true
 #'
-#' @return
+#' @return A character vector
 #' @export
 mat_test_metrics <- function(fcs, methods = c("kolmsmir", "wasserstein",
                                               "cramervmises"),

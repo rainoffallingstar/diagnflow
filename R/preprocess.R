@@ -7,7 +7,7 @@
 #' @param ... Named Parameters for QC functions named after the corresponding
 #'   function
 #' @param own_functions logical(1), Does the user also provide their own
-#' functions in [QC_methods]?
+#' functions in QC_methods?
 #' @param verbose logical(1), Should the function output progress messages
 #'
 #' @details The function appends each element of the character to the character
@@ -150,17 +150,16 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #'   [use_binning()]
 #' @param ... Passed to called methods
 #' @param own_functions logical(1), Does the user also provide their own
-#'   functions in [use_methods]
-#' @param dummy Logical(1), Generate Dummy-Variables?
+#'   functions in use_methods
 #' @param verbose logical(1), Should the function output progress messages
 #'
-#' @details Calls upon [use_*()] functions to generate a matrix from the flow
+#' @details Calls upon use_* functions to generate a matrix from the flow
 #'   cytometry files provided in the slot "clean" and "filt". The function fails
 #'   if "clean" is empty and is designed to be used in conjunction with
 #'   [preprocess()] and possibly [gate()]. The matrix is saved in a slot named
 #'   "mat".
 #'
-#'   If multiple [use_*()] functions are specified in [use_methods], the results
+#'   If multiple use_* functions are specified in use_methods, the results
 #'   of each function are concatenated using [dplyr::bind_cols()]
 #'
 #'   The folder specified in id can be identical to the one specified in
@@ -269,7 +268,7 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
 #' @param ... Passed to called methods
 #' @param dummy Logical(1), Generate Dummy-Variables?
 #' @param own_functions logical(1), Does the user also provide their own
-#'   functions in [use_methods]
+#'   functions in use_methods
 #' @param verbose logical(1), Should the function output progress messages
 #'
 #' @return A diagnFCS object with the matrix clean in the slot $mod$train
@@ -282,5 +281,6 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
                           verbose = FALSE){
   # TODO apply transform_methods if it appears necessary downstream
   fcs$mod$train$clean <- fcs$mod$train$raw
+  # TODO saveRDS
   return(fcs)
 }

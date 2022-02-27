@@ -31,6 +31,8 @@ apply_QC2fs(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
 \item{slot_in}{Slot to apply the data to}
 
 \item{slot_out}{Slot to save the transformed data in}
+
+\item{verbose}{Should the function print progress messages?}
 }
 \value{
 diagnFCS object

@@ -9,6 +9,7 @@
 #' @param ... Parameters to function 'fu'
 #' @param slot_in Slot to apply the data to
 #' @param slot_out Slot to save the transformed data in
+#' @param verbose Should the function print progress messages?
 #'
 #' @details
 #' The QC_* wrapper functions belong to three distinct categories

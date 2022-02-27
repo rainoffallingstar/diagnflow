@@ -1,7 +1,15 @@
 #' Wrapper function running [model_()] functions in a cross-validation step
 #'
 #' @param fcs A diagnFCS object
+#' @param directory character(1), path to save output to, checked for existence
+#' @param id folder name of output folder, generated if not existent
+#' @param model_methods character vector of function names that receive and
+#'   output a matrix, may be a formula
+#' @param ... Passed to called methods
 #' @param cv_repeats Number of cross-validation repeats
+#' @param own_functions logical(1), Does the user also provide their own
+#'   functions in use_methods
+#' @param verbose logical(1), Should the function output progress messages
 #'
 #' @return A diagnFCS object
 #' @export
@@ -26,17 +34,21 @@ model <- function(fcs, directory, id, model_methods, ...,
   # use_ functions should exist
   if (!own_functions) {
     if (verbose) message("Only using functions defined in diagnFlow")
-    use_methods <- match.arg(
-      use_methods, c(
-        # Currently only use_binning implemented
-        "binning"
+    model_methods <- match.arg(
+      model_methods, c(
+        "glmnet",
+        "e1071",
+        "nnet"
       ),
-      several.ok = TRUE
+      # In difference to generate_mat multiple methods make no sense here
+      # Ensembles will be evaluated in tune()
+      # after all hyperparameters are tuned
+      several.ok = FALSE
     )
   } else {
     if (verbose) message("Using user-defined functions")
     # Checking that these function at least exist
-    stopifnot(all(sapply(paste0("use_", use_methods), exists,
+    stopifnot(all(sapply(paste0("use_", model_methods), exists,
                          mode = "function"
     )))
   }
@@ -44,18 +56,18 @@ model <- function(fcs, directory, id, model_methods, ...,
   if (verbose) {
     message(
       "Chosen feature extraction methods: ", '"',
-      paste(use_methods, collapse = '", "'), '"'
+      paste(model_methods, collapse = '", "'), '"'
     )
   }
 
   # Passed parameters
   # Evaluate and store ... arguments
-  use_parameters <- rlang::list2(...)
+  model_parameters <- rlang::list2(...)
   # better solved in evaluate_grid
   # TODO resolve redundant structure
-  use_param_list <- lapply(use_methods, function(nam) {
-    params <- use_parameters[
-      stringr::str_detect(names(use_parameters), paste0("^", nam))
+  model_param_list <- lapply(model_methods, function(nam) {
+    params <- model_parameters[
+      stringr::str_detect(names(model_parameters), paste0("^", nam))
     ]
     # Value Handling for length(params) == 0 necessary?
     names(params) <- stringr::str_replace(
@@ -65,5 +77,5 @@ model <- function(fcs, directory, id, model_methods, ...,
     )
     return(params)
   })
-  names(use_param_list) <- use_methods
+  names(model_param_list) <- model_methods
 }
