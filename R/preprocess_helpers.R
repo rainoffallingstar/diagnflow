@@ -61,7 +61,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         for(i in seq_along(colnames(elem))){
           if(!colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")){
             colnames(elem)[[i]] <-
-              name2desc$desc[name2desc$name == colnames(elem)[[i]]]
+              desc[names(desc) == colnames(elem)[[i]]]
           }
         }
 
