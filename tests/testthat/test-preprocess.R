@@ -18,13 +18,17 @@ test_that(
   "the generate_mat - transform_mat produces the expected matrix",
   {
     # system("rm -rf /g/huber/users/mammen/proj/diagnFlow/data-raw/test")
-    expect_snapshot({
+    expect_equal({
       tmp <- generate_mat(
         fcs = fcs,
         directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
         id = "test", use_methods = "binning",
         binning_dims = dim, binning_bins = bin, verbose = FALSE) %>%
         transform_mat()
-      tmp$mod$train$clean
-    })
+      tmp$mod$train$clean %>%
+        as.matrix() %>%
+        as.numeric()
+    },
+    matrix(2048, nrow = 110, ncol = 48) %>%
+      as.numeric())
   })
