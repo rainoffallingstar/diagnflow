@@ -9,6 +9,10 @@ fcs <- readRDS(
   transform_mat()
 
 test_that("model() works as intended", {
+  future::plan(
+    strategy = "multicore",
+    workers = 15
+  )
   outp <- model(fcs = fcs,
                 directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
                 id = "test", "glmnet", verbose = TRUE)

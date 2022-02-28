@@ -74,47 +74,61 @@ model <- function(fcs, directory, id, model_methods, ...,
   }) != 0
   if(verbose){
     message('Columns with NA values: "',
-    paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
-           collapse = '", "'), '"')
+            paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
+                   collapse = '", "'), '"')
   }
   stopifnot(all(!tmp_NA))
   rm(tmp_NA)
 
   fcs$mod$cv$output <-
-    future_lapply(1:1000, future.seed=453,
+    future_lapply(1:cv_repeats, future.seed=453,
                   function(seed){
-                    # Construct k-folds
+                    if(verbose) message("Construct k-folds")
                     set.seed(seed)
                     foldno <- sample(rep(seq(10),
                                          length = nrow(fcs$mod$train$clean)))
 
+                    if(verbose) message("Create models")
                     set.seed(seed)
                     cv_model <- lapply(seq(10), function(i){
-                      rlang::exec(paste0("model_", model_methods),
-                                  X = fcs$mod$train$clean[foldno != i,],
-                                  y = fcs$metadata$dlbclYN[foldno != i],
-                                  !!!model_parameters)
+                      if(length(model_parameters) == 0){
+                        rlang::exec(paste0("model_", model_methods),
+                                    X = fcs$mod$train$clean[foldno != i,],
+                                    y = fcs$metadata$dlbclYN[foldno != i],
+                                    verbose = verbose)
+                      }else{
+                        rlang::exec(paste0("model_", model_methods),
+                                    X = fcs$mod$train$clean[foldno != i,],
+                                    y = fcs$metadata$dlbclYN[foldno != i],
+                                    !!!model_parameters,
+                                    verbose = verbose)
+                      }
                     })
 
+                    if(verbose) message("Apply generated models")
                     cv_predict <- lapply(seq(10), function(i){
                       rlang::exec(
-                        ~cv_model[[i]]$model(
-                          model_output = cv_model[[i]]$object,
-                          newX = fcs$mod$train$clean[foldno == i,])
+                        function(model_output, newX) {
+                          cv_model[[i]]$model(model_output, newX)
+                        },
+                        model_output = cv_model[[i]]$object,
+                        newX = fcs$mod$train$clean[foldno == i,]
                       ) %>%
                         as.factor()
                     })
 
+                    if(verbose) message("Compare to ground truth")
                     cv_test <-
                       lapply(seq(10),
                              function(i){
                                cv_predict[[i]] ==
-                                 fcs$metadata$dlbclYN[foldno == i,]})
+                                 fcs$metadata$dlbclYN[foldno == i]})
 
+                    if(verbose) message("Subset misidentified samples")
                     cv_ident_false <- lapply(seq(10), function(i){
                       index <- rep(FALSE, length(fcs$metadata$dlbclYN))
                       index[foldno == i] <- !cv_test[[i]]
-                      fcs$metadata[[1]]$value[index]}) %>% unlist()
+                      fcs$metadata[[1]][index]}) %>% unlist()
 
                     return(
                       list(

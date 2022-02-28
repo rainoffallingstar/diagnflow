@@ -6,6 +6,7 @@
 #' @param X Matrix
 #' @param y Factor Vector with two possible values
 #' @param ... Passed to wrapped function
+#' @param verbose logical(1), Should the function output progress messages
 #'
 #' @return \describe{A named list:
 #' \item{model}{predictive model that predicts y' from the output of the wrapped function and X'}
@@ -27,7 +28,8 @@ model_glmnet <- function(X, y,
                          family = "binomial", alpha = 1,
                          standardize = TRUE,
                          type.measure = "class", nfolds = 10,
-                         ...){
+                         ..., verbose = FALSE){
+  if(verbose) message("Fit glmnet model")
   mod <- glmnet::cv.glmnet(as.matrix(X), as.factor(y),
                            family = family, alpha = alpha,
                            standardize = standardize,
@@ -36,7 +38,7 @@ model_glmnet <- function(X, y,
   return(list(model =
                 function(model_output, newX, s = "lambda.min"){
                   predict(model_output,
-                          newx = newX, s = s)},
+                          newx = as.matrix(newX), s = s)},
               object = mod))
 }
 #' @param scale Passed to [e1071::svm()]
