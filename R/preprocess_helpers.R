@@ -28,14 +28,34 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   mat <- lapply(
     fcs[[slot_in]],
     function(tube) {
+      # Choose channels of interest here to identify singular samples that have
+      # wrong channel names
+
+      # Make sure the channel names align
+      stopifnot(1 == nrow(fsApply(tube, function(elem){
+        pData(elem@parameters)$name}) %>%
+          vctrs::vec_count()))
+
+      # Get descriptions and count unique combinations
+      descs <- fsApply(tube, function(elem){
+        pData(elem@parameters)$desc}) %>%
+        vctrs::vec_count()
+      if(verbose & nrow(descs) > 1) {
+        message("Channel descriptions not homogeneous!")
+      }
+
+      # Choose most common combo
+      desc <- descs[1,][[1]] %>%
+        as.character()
+      names(desc) <- pData(tube[[1]]@parameters)$name
+
       tibs <- fsApply(tube, function(elem) {
         # Choose channels of interest: FSC.A, SSC.A and
         # channels with a non-NA description
         # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
         # apply2ff
-        name2desc <- pData(elem@parameters)[,c("name", "desc")]
-        elem <- elem[,name2desc$name %in% c("FSC.A", "SSC.A") |
-                       !is.na(name2desc$desc)]
+        elem <- elem[,names(desc) %in% c("FSC.A", "SSC.A") |
+                       !is.na(desc)]
 
         # Rename channels with non-NA description
         for(i in seq_along(colnames(elem))){
@@ -46,7 +66,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         }
 
         # Run function fu
-        rlang::exec(.fn = fu, elem, !!!args)
+        outp <- rlang::exec(.fn = fu, elem, !!!args)
       }) %>%
         dplyr::bind_rows()
 
