@@ -66,7 +66,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         }
 
         # Run function fu
-        outp <- rlang::exec(.fn = fu, elem, !!!args)
+        outp <- rlang::exec(.fn = fu, elem, !!!args, verbose = verbose)
       }) %>%
         dplyr::bind_rows()
 
@@ -103,6 +103,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 #' @param cut_edges Discard part of the lowest and highest values to handle
 #'   outliers using [stats::quantile()]
 #' @param quantile Passed to [stats::quantile()] if cut_edges = TRUE
+#' @param verbose logical(1), Should the function print progress messages
 #'
 #' @return A numeric tibble row
 #' @export
@@ -110,7 +111,8 @@ use_binning <- function(ff,
                         dims = 1,
                         bins = 10,
                         cut_edges = FALSE,
-                        quantile = c(0.05, 0.95)) {
+                        quantile = c(0.05, 0.95),
+                        verbose = FALSE) {
   # Value Handling
   stopifnot(class(ff) == "flowFrame")
   stopifnot(is.numeric(dims))
@@ -151,7 +153,17 @@ use_binning <- function(ff,
     } else {
       # scales heavily with dims
       # 2) 2s 3) 4.5s 4) 13.5s 5)
-      multidim_bin(outp_factors, dims)
+      if(verbose) {message("Calling multidim_bin with: ")
+        message("outp_factors: ",
+                utils::capture.output(str(outp_factors)))
+        message("Columns of outp_factors: ",
+                (colnames(outp_factors)))
+        message("dims: ",
+                utils::capture.output(str(dims)))
+        message("verbose: ",
+                utils::capture.output(str(verbose)))}
+      if(ncol(outp_factors) < dims) return(NULL)
+      multidim_bin(outp_factors, dims, verbose = verbose)
     }
   }) %>%
     dplyr::bind_cols()
@@ -161,18 +173,20 @@ use_binning <- function(ff,
 #'
 #' @param outp_factors Bins as a tibble with factor columns
 #' @param dims Numeric > 1, number of columns to combine at once
+#' @param verbose logical(1), Should the function print progress messages
+#'
 #' @details
 #' Run time
 #' @return A character vector
 #' @export
-multidim_bin <- function(outp_factors, dims = 2) {
+multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
   # -------------------------------------------
   # Runtime of this piece scales heavily with higher dims
   # 1) 0.056s, 2) 0.069s, 3) 0.14s, 4) 1.1s, 5) 29.22s 6) >>120s
   # Important as we'll loop this quite heavily,
   # 1 < dims < 5 probably the sweet spot
   . <- "To prevent R CMD CHECK note"
-  do.call(expand.grid, rep(list(colnames(outp_factors)), dims)) %>%
+  combos <- do.call(expand.grid, rep(list(colnames(outp_factors)), dims)) %>%
     t() %>% tibble::as_tibble(
       .name_repair = ~ vctrs::vec_as_names(
         ..., repair = "unique", quiet = TRUE)) %>%
@@ -182,9 +196,12 @@ multidim_bin <- function(outp_factors, dims = 2) {
         ..., repair = "unique", quiet = TRUE)) %>%
     dplyr::distinct() %>%
     dplyr::filter(., apply(., 1,
-                           function(ro) length(unique(ro))) == ncol(.)) %>%
-    # ------------------------------------------
-  apply(1, function(coln){
+                           function(ro) length(unique(ro))) == ncol(.))
+  if(verbose) message("combos: ",
+                      capture.output(str(combos)))
+  # ------------------------------------------
+  apply(combos, 1, function(coln){
+    if(verbose) message("coln: ", capture.output(str(coln)))
     tmp <- outp_factors[,coln]
     fullbins <- tmp %>%
       # apply faster than rowwise mutate: 36.091s -> 0.094s

@@ -23,7 +23,7 @@ test_that(
         fcs = fcs,
         directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
         id = "test", use_methods = "binning",
-        binning_dims = dim, binning_bins = bin, verbose = FALSE) %>%
+        binning_dims = dim, binning_bins = bin, verbose = TRUE) %>%
         transform_mat()
       tmp$mod$train$clean %>%
         as.matrix() %>%

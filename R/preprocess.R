@@ -241,7 +241,8 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
     if (verbose) message("Applying method: ", meth)
 
     if (length(use_param_list[[meth]]) == 0) {
-      apply2ff(fcs = fcs, fu = paste0("use_", meth))
+      apply2ff(fcs = fcs, fu = paste0("use_", meth),
+               verbose = verbose)
     } else {
       apply2ff(fcs = fcs, fu = paste0("use_", meth),
                !!!use_param_list[[meth]],

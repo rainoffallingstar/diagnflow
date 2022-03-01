@@ -1,22 +1,23 @@
-system("rm -rf /g/huber/users/mammen/proj/diagnFlow/data-raw/test")
-fcs <- readRDS(
-  "/g/huber/users/mammen/proj/diagnFlow/data-raw/diagnFCS_dlbclYN.RDS"
-) %>% preprocess(directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-                 id = "test", "comp", verbose = TRUE) %>%
-  generate_mat(
-    directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-    id = "test", use_methods = "binning",
-    binning_dims = 2, binning_bins = 100, verbose = TRUE) %>%
-  transform_mat()
-
-test_that("model() works as intended with our data", {
-  future::plan(
-    strategy = "multicore",
-    workers = 15
-  )
-  outp <- model(fcs = fcs,
-                directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-                id = "test", "glmnet", verbose = TRUE)
+# fcs <- readRDS(
+#   "/g/huber/users/mammen/proj/diagnFlow/data-raw/diagnFCS_dlbclYN.RDS"
+# )
+# fcs <- preprocess(fcs = fcs,
+#                   directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+#                  id = "test", "comp", verbose = TRUE)
+# fcs <- generate_mat(fcs = fcs,
+#     directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+#     id = "test", use_methods = "binning",
+#     binning_dims = 1:3, binning_bins = 10, verbose = TRUE) %>%
+#   transform_mat()
+#
+# test_that("model() works as intended with our data", {
+#   future::plan(
+#     strategy = "multicore",
+#     workers = 15
+#   )
+#   outp <- model(fcs = fcs,
+#                 directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+#                 id = "test", "glmnet", verbose = TRUE)
 cv_output <- readRDS(file.path("/g/huber/users/mammen/proj/diagnFlow/data-raw",
                                "test", "mod", "cv", "output.RDS"))
 pred <- ROCR::prediction(
