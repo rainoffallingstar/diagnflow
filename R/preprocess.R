@@ -107,11 +107,11 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
       for (command in QC_methods) {
         if (length(QC_param_list[[command]]) == 0) {
           fcs <- rlang::exec(paste0("QC_", command),
-                             fcs = fcs
+                             fcs = fcs, verbose = verbose
           )
         } else {
           fcs <- rlang::exec(paste0("QC_", command),
-                             fcs = fcs,
+                             fcs = fcs, verbose = verbose,
                              !!!QC_param_list[[command]]
           )
         }
@@ -129,7 +129,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 
       saveRDS(fcs$filt$obj, file.path(output_dir, "filt", "obj.RDS"))
     } else {
-      message("Reading in previously saved cleaned data")
+      if(verbose) message("Reading in previously saved cleaned data")
       fcs$clean <- readRDS(file.path(output_dir, "clean.RDS"))
       fcs$filt$obj <- readRDS(file.path(output_dir, "filt", "obj.RDS"))
     }

@@ -4,7 +4,7 @@
 #' hyperparameter tuning setup
 #'
 #' @param X Matrix
-#' @param y Factor Vector with two possible values
+#' @param y Numeric Vector, 0 or 1
 #' @param ... Passed to wrapped function
 #' @param verbose logical(1), Should the function output progress messages
 #'
@@ -38,7 +38,9 @@ model_glmnet <- function(X, y,
   return(list(model =
                 function(model_output, newX, s = "lambda.min"){
                   predict(model_output,
-                          newx = as.matrix(newX), s = s)},
+                          newx = as.matrix(newX), s = s,
+                          type = "class") %>%
+                    as.numeric()},
               object = mod))
 }
 #' @param scale Passed to [e1071::svm()]
@@ -61,7 +63,7 @@ model_e1071 <- function(X, y, scale = TRUE,
                 function(model_output, newX){
                   predict(model_output,
                           newdata = newX) %>%
-                    as.factor() %>%
+                    as.numeric() %>%
                     unname()},
               object = mod))
 }
@@ -80,7 +82,7 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE, maxit = 10000, ...){
                     maxit = maxit, ...)
   return(list(model = function(model_output, newX){
     predict(model_output, newX, type = "class") %>%
-      as.factor()
+      as.numeric()
   },
   object = mod))
   # if(net)

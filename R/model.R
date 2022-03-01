@@ -113,14 +113,25 @@ model <- function(fcs, directory, id, model_methods, ...,
                         },
                         model_output = cv_model[[i]]$object,
                         newX = fcs$mod$train$clean[foldno == i,]
-                      ) %>%
-                        as.factor()
+                      ) # %>%
+                      # as.factor()
                     })
 
                     if(verbose) message("Compare to ground truth")
                     cv_test <-
                       lapply(seq(10),
                              function(i){
+                               if(verbose) {
+                                 message("------------------")
+                                 message(
+                                   "cv_predict: ",
+                                   utils::capture.output(str(cv_predict[[i]])))
+                                 message(
+                                   "Ground Truth: ",
+                                   utils::capture.output(
+                                     str(fcs$metadata$dlbclYN[foldno == i])))
+                                 message("------------------")
+                               }
                                cv_predict[[i]] ==
                                  fcs$metadata$dlbclYN[foldno == i]})
 
