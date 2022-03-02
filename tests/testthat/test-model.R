@@ -1,40 +1,29 @@
+# test_that("model() works as intended with our data", {
+# devtools::load_all(".")
 # fcs <- readRDS(
 #   "/g/huber/users/mammen/proj/diagnFlow/data-raw/diagnFCS_dlbclYN.RDS"
 # )
 # fcs <- preprocess(fcs = fcs,
 #                   directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-#                  id = "test", "comp", verbose = TRUE)
+#                   id = "test", "comp", verbose = TRUE)
 # fcs <- generate_mat(fcs = fcs,
-#     directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-#     id = "test", use_methods = "binning",
-#     binning_dims = 1:3, binning_bins = 10, verbose = TRUE) %>%
+#                     directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+#                     id = "test", use_methods = "binning",
+#                     binning_dims = 1, binning_bins = 100, verbose = TRUE) %>%
 #   transform_mat()
+# future::plan(
+#   strategy = "multicore",
+#   workers = 15
+# )
+# fcs <- model(
+#   fcs = fcs,
+#   directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+#   id = "test", "glmnet", verbose = TRUE)
+# summary(score_cv(fcs))
 #
-# test_that("model() works as intended with our data", {
-#   future::plan(
-#     strategy = "multicore",
-#     workers = 15
-#   )
-#   outp <- model(fcs = fcs,
-#                 directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-#                 id = "test", "glmnet", verbose = TRUE)
-cv_output <- readRDS(file.path("/g/huber/users/mammen/proj/diagnFlow/data-raw",
-                               "test", "mod", "cv", "output.RDS"))
-pred <- ROCR::prediction(
-  sapply(cv_output, function(rep) unlist(rep$predict)),
-  matrix(rep(fcs$metadata$dlbclYN, 100), nrow = nrow(fcs$metadata)))
-perf <- tibble::tibble(
-  auc = ROCR::performance(pred, measure = "auc")@y.values %>%
-    unlist(),
-  aucpr = ROCR::performance(pred, measure = "aucpr")@y.values %>%
-    unlist(),
-  sens = ROCR::performance(pred, measure = "sens")@y.values %>%
-    sapply(function(x) x[[2]]),
-  spec = ROCR::performance(pred, measure = "spec")@y.values %>%
-    sapply(function(x) x[[2]]))
-summary(perf)
 # })
 
+# Create test data analogue to test-model_helpers.R
 fcs <- list()
 fcs$mod$train$clean <- matrix(c(1:50, 100:51) + 0.1*rnorm(100), nrow = 50)
 fcs$metadata <- tibble::tibble(

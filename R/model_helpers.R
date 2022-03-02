@@ -35,13 +35,23 @@ model_glmnet <- function(X, y,
                            standardize = standardize,
                            type.measure = type.measure, nfolds = nfolds,
                            ...)
+  cutoff <- predict(mod,
+                    newx = as.matrix(X), s = "lambda.min",
+                    type = "response") %>%
+    as.numeric() %>%
+    optimize_cutoff(as.factor(y))
   return(list(model =
                 function(model_output, newX, s = "lambda.min"){
-                  predict(model_output,
-                          newx = as.matrix(newX), s = s,
-                          type = "class") %>%
-                    as.numeric()},
-              object = mod))
+                  prob <- predict(model_output$object,
+                                  newx = as.matrix(newX), s = s,
+                                  type = "response") %>%
+                    as.numeric()
+                  ifelse(prob >= model_output$cutoff, 1, 0) %>%
+                    return()
+                },
+              object = mod,
+              cutoff = cutoff
+  ))
 }
 #' @param scale Passed to [e1071::svm()]
 #' @param type Passed to [e1071::svm()]
@@ -61,8 +71,9 @@ model_e1071 <- function(X, y, scale = TRUE,
                     ...)
   return(list(model =
                 function(model_output, newX){
-                  predict(model_output,
+                  predict(model_output$object,
                           newdata = newX) %>%
+                    as.character() %>%
                     as.numeric() %>%
                     unname()},
               object = mod))
@@ -81,8 +92,9 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE, maxit = 10000, ...){
                     softmax = softmax,
                     maxit = maxit, ...)
   return(list(model = function(model_output, newX){
-    predict(model_output, newX, type = "class") %>%
-      as.numeric()
+    predict(model_output$object, newX, type = "class") %>%
+      as.numeric() %>%
+      unname()
   },
   object = mod))
   # if(net)
@@ -95,28 +107,18 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE, maxit = 10000, ...){
 #'To be implemented, e.g. for model_glmnet, controlled by a parameter to
 #'model_glmnet of the form optimize_cutoff = TRUE
 #'
-#'@param X Training Matrix
+#'@param mod_output Output of model for training data
 #'@param y Training Ground Truth
-#'@param mod Model as generated in mod_ function
 #'
-#'@return A model that incorporates the cutoff
+#'@return A numeric vector of length 1 between 0 and 1
 #'@export
-optimize_cutoff <- function(X, y, mod){
-  cv_prob_roc <- do.call(mod,
-                         X) %>% as.double()
-
-  cv_roc <- ROCR::performance(
-    ROCR::prediction(cv_prob_roc,
-               y),
+optimize_cutoff <- function(mod_output, y){
+  roc <- ROCR::performance(
+    ROCR::prediction(mod_output, y),
     "sens", x.measure = "spec")
 
-  cv_cutoff <- cv_roc@alpha.values[[1]][
-    which.max(cv_roc@x.values[[1]] +
-                cv_roc@y.values[[1]])]
-
-  cv_predict <- ifelse(cv_prob > cv_cutoff, 1, 0)
-
-  cv_test <- (cv_predict == y)
-
-  return(cv_test)
+  cutoff <- roc@alpha.values[[1]][
+    which.max(roc@x.values[[1]] +
+                roc@y.values[[1]])]
+  return(cutoff)
 }

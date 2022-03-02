@@ -15,7 +15,7 @@ fcs <- readRDS(
   }, slot_in = "data")
 
 test_that(
-  "the generate_mat - transform_mat produces the expected matrix",
+  "generate_mat - transform_mat produces the expected matrix",
   {
     # system("rm -rf /g/huber/users/mammen/proj/diagnFlow/data-raw/test")
     expect_equal({

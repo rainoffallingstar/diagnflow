@@ -16,7 +16,14 @@ apply_QC2ff(
   verbose = FALSE
 )
 
-apply_QC2fs(fcs, fu, ..., slot_in = "clean", slot_out = "clean")
+apply_QC2fs(
+  fcs,
+  fu,
+  ...,
+  slot_in = "clean",
+  slot_out = "clean",
+  verbose = FALSE
+)
 }
 \arguments{
 \item{fcs}{diagnFCS object}

@@ -15,7 +15,8 @@ model_glmnet(
   standardize = TRUE,
   type.measure = "class",
   nfolds = 10,
-  ...
+  ...,
+  verbose = FALSE
 )
 
 model_e1071(
@@ -34,7 +35,7 @@ model_nnet(X, y, size = 100, softmax = TRUE, maxit = 10000, ...)
 \arguments{
 \item{X}{Matrix}
 
-\item{y}{Factor Vector with two possible values}
+\item{y}{Numeric Vector, 0 or 1}
 
 \item{family}{Passed to \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}}
 
@@ -47,6 +48,8 @@ model_nnet(X, y, size = 100, softmax = TRUE, maxit = 10000, ...)
 \item{nfolds}{Passed to \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}}
 
 \item{...}{Passed to wrapped function}
+
+\item{verbose}{logical(1), Should the function output progress messages}
 
 \item{scale}{Passed to \code{\link[e1071:svm]{e1071::svm()}}}
 

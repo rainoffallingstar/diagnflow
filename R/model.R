@@ -111,7 +111,7 @@ model <- function(fcs, directory, id, model_methods, ...,
                         function(model_output, newX) {
                           cv_model[[i]]$model(model_output, newX)
                         },
-                        model_output = cv_model[[i]]$object,
+                        model_output = cv_model[[i]],
                         newX = fcs$mod$train$clean[foldno == i,]
                       ) # %>%
                       # as.factor()
@@ -125,11 +125,11 @@ model <- function(fcs, directory, id, model_methods, ...,
                                  message("------------------")
                                  message(
                                    "cv_predict: ",
-                                   utils::capture.output(str(cv_predict[[i]])))
+                                   utils::capture.output(utils::str(cv_predict[[i]])))
                                  message(
                                    "Ground Truth: ",
                                    utils::capture.output(
-                                     str(fcs$metadata$dlbclYN[foldno == i])))
+                                     utils::str(fcs$metadata$dlbclYN[foldno == i])))
                                  message("------------------")
                                }
                                cv_predict[[i]] ==
@@ -161,4 +161,28 @@ model <- function(fcs, directory, id, model_methods, ...,
                                        "output.RDS"))
 
   return(fcs)
+}
+
+#' Generate test metrics for the models tested in the CV step implemented in
+#' [model()]
+#'
+#' @param fcs A diagnFCS object
+#'
+#' @return A tibble with the columns auc, aucpr, sens and spec and one row for
+#'   every CV repeat
+#' @export
+score_cv <- function(fcs){
+  pred <- ROCR::prediction(
+    sapply(fcs$mod$cv$output, function(rep) unlist(rep$predict)),
+    matrix(rep(fcs$metadata$dlbclYN, 100), nrow = nrow(fcs$metadata)))
+  perf <- tibble::tibble(
+    auc = ROCR::performance(pred, measure = "auc")@y.values %>%
+      unlist(),
+    aucpr = ROCR::performance(pred, measure = "aucpr")@y.values %>%
+      unlist(),
+    sens = ROCR::performance(pred, measure = "sens")@y.values %>%
+      sapply(function(x) x[[2]]),
+    spec = ROCR::performance(pred, measure = "spec")@y.values %>%
+      sapply(function(x) x[[2]]))
+  return(perf)
 }

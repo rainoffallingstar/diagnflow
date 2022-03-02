@@ -21,57 +21,98 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   args <- rlang::list2(...)
   if(verbose) {
     message("Passing parameters ")
-    utils::str(args)}
+    utils::capture.output(utils::str(args))}
+
+  # Choose channels of interest and identify control tubes redundant with
+  # create_antibody_matrix() in gating.R
+  # TODO Refactor gate() / create_antibody_matrix() to allow central implemt.
+  descs <- sapply(fcs[[slot_in]], function(tube) {
+
+    # Get descriptions and count unique combinations
+    desc <- fsApply(tube, function(elem){
+      pData(elem@parameters)$desc}) %>%
+      vctrs::vec_count()
+
+    # Handle heterogeneous channel descriptions
+    if(nrow(desc) > 1) {
+      if(verbose) message("Channel descriptions not homogeneous, ",
+                          "the descriptions of ",
+                          length(tube) - desc[[2]][[1]],
+                          " sample(s) will be adjusted")
+    }
+    desc[1,1] %>%
+      as.character() %>%
+      return()}) %>%
+    as.data.frame()
+
+
+  # Make sure the channel names align over all tubes and samples
+  # TODO Too rough a prerequisite?
+  stopifnot(all(1 ==
+                  sapply(fcs[[slot_in]], function(tube) {
+                    nrow(
+                      fsApply(tube, function(elem){
+                        pData(elem@parameters)$name
+                      }) %>%
+                        vctrs::vec_count()
+                    )
+                  })))
+  rownames(descs) <- pData(fcs[[slot_in]][[1]][[1]]@parameters)$name
+
+  unstained_stained <- apply(descs, 2,
+                             function(co) sum(is.na(co)) == nrow(descs)) %>%
+    tibble::as_tibble_col(column_name = "unstained") %>%
+    dplyr::mutate(tubename = names(descs), .before = "unstained",
+                  control = ifelse(unstained, tubename, NA)) %>%
+    tidyr::fill(control)
 
   # use_ function is not found when using future_lapply
   # May be related to https://github.com/HenrikBengtsson/future/issues/139
-  mat <- lapply(
-    fcs[[slot_in]],
-    function(tube) {
-      # Choose channels of interest here to identify singular samples that have
-      # wrong channel names
-
-      # Make sure the channel names align
-      stopifnot(1 == nrow(fsApply(tube, function(elem){
-        pData(elem@parameters)$name}) %>%
-          vctrs::vec_count()))
-
-      # Get descriptions and count unique combinations
-      descs <- fsApply(tube, function(elem){
-        pData(elem@parameters)$desc}) %>%
-        vctrs::vec_count()
-      if(verbose & nrow(descs) > 1) {
-        message("Channel descriptions not homogeneous!")
-      }
-
-      # Choose most common combo
-      desc <- descs[1,][[1]] %>%
-        as.character()
-      names(desc) <- pData(tube[[1]]@parameters)$name
-
-      tibs <- fsApply(tube, function(elem) {
+  mat <- mapply(
+    function(tube, contr, desc, namdescs) {
+      tibs <- mapply(function(elem, elem2) {
         # Choose channels of interest: FSC.A, SSC.A and
         # channels with a non-NA description
         # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
         # apply2ff
-        elem <- elem[,names(desc) %in% c("FSC.A", "SSC.A") |
+        elem <- elem[,namdescs %in% c("FSC.A", "SSC.A") |
                        !is.na(desc)]
+        elem2 <- elem2[,namdescs %in% c("FSC.A", "SSC.A") |
+                         !is.na(desc)]
 
         # Rename channels with non-NA description
         for(i in seq_along(colnames(elem))){
           if(!colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")){
             colnames(elem)[[i]] <-
-              desc[names(desc) == colnames(elem)[[i]]]
+              desc[namdescs == colnames(elem)[[i]]]
           }
         }
 
         # Run function fu
-        outp <- rlang::exec(.fn = fu, elem, !!!args, verbose = verbose)
-      }) %>%
+        outp <- rlang::exec(.fn = fu, elem, elem2,
+                            !!!args, verbose = verbose)
+      },
+      flowSet_to_list(tube),
+      flowSet_to_list(contr),
+      # list output
+      SIMPLIFY = FALSE) %>%
         dplyr::bind_rows()
 
       return(tibs)
-    })
+    },
+    # stained tubes
+    fcs[[slot_in]][!unstained_stained$unstained],
+    # respective control tubes
+    fcs[[slot_in]][unstained_stained[!unstained_stained$unstained,]$control],
+    # Channel descriptions
+    as.list(descs)[!unstained_stained$unstained],
+    # Constants
+    MoreArgs = list(
+      namdescs = rownames(descs)
+    ),
+    # list output
+    SIMPLIFY = FALSE
+  )
 
   # Average redundant columns
   outp <- sapply(mat, colnames) %>%
@@ -97,7 +138,8 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 #' It may be worthwhile to change the input from a flowFrame to a matrix and use
 #' it in conjunction with `fsApply(use.exprs = TRUE)`
 #'
-#' @param ff Input [flowCore::flowFrame]
+#' @param ff Stained [flowCore::flowFrame]
+#' @param ff2 Unstained [flowCore::flowFrame]
 #' @param bins Number of bins
 #' @param dims Dimensions of binning, results concatenated if `length(dims) > 1`
 #' @param cut_edges Discard part of the lowest and highest values to handle
@@ -107,7 +149,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 #'
 #' @return A numeric tibble row
 #' @export
-use_binning <- function(ff,
+use_binning <- function(ff, ff2,
                         dims = 1,
                         bins = 10,
                         cut_edges = FALSE,
@@ -155,13 +197,13 @@ use_binning <- function(ff,
       # 2) 2s 3) 4.5s 4) 13.5s 5)
       if(verbose) {message("Calling multidim_bin with: ")
         message("outp_factors: ",
-                utils::capture.output(str(outp_factors)))
+                utils::capture.output(utils::str(outp_factors)))
         message("Columns of outp_factors: ",
                 (colnames(outp_factors)))
         message("dims: ",
-                utils::capture.output(str(dims)))
+                utils::capture.output(utils::str(dims)))
         message("verbose: ",
-                utils::capture.output(str(verbose)))}
+                utils::capture.output(utils::str(verbose)))}
       if(ncol(outp_factors) < dims) return(NULL)
       multidim_bin(outp_factors, dims, verbose = verbose)
     }
@@ -198,10 +240,10 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
     dplyr::filter(., apply(., 1,
                            function(ro) length(unique(ro))) == ncol(.))
   if(verbose) message("combos: ",
-                      capture.output(str(combos)))
+                      utils::capture.output(utils::str(combos)))
   # ------------------------------------------
   apply(combos, 1, function(coln){
-    if(verbose) message("coln: ", capture.output(str(coln)))
+    if(verbose) message("coln: ", utils::capture.output(utils::str(coln)))
     tmp <- outp_factors[,coln]
     fullbins <- tmp %>%
       # apply faster than rowwise mutate: 36.091s -> 0.094s
@@ -243,11 +285,11 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
 #'
 #' @return A character vector
 #' @export
-mat_test_metrics <- function(fcs, methods = c("kolmsmir", "wasserstein",
-                                              "cramervmises"),
-                             verbose = TRUE){
+apply_metrics <- function(fcs, methods = c("kolmsmir", "wasserstein",
+                                           "cramervmises"),
+                          verbose = FALSE){
   # TODO Change input from diagnFCS object to flowframe and
-  # output from matrix to vector
+  # output from matrix to vector and call through apply2ff
 
 
   ## Create test statistics

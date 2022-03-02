@@ -9,7 +9,8 @@ use_binning(
   dims = 1,
   bins = 10,
   cut_edges = FALSE,
-  quantile = c(0.05, 0.95)
+  quantile = c(0.05, 0.95),
+  verbose = FALSE
 )
 }
 \arguments{
@@ -23,6 +24,8 @@ use_binning(
 outliers using \code{\link[stats:quantile]{stats::quantile()}}}
 
 \item{quantile}{Passed to \code{\link[stats:quantile]{stats::quantile()}} if cut_edges = TRUE}
+
+\item{verbose}{logical(1), Should the function print progress messages}
 }
 \value{
 A numeric tibble row

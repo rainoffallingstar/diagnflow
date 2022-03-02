@@ -25,7 +25,8 @@ model(
 \item{model_methods}{character vector of function names that receive and
 output a matrix, may be a formula}
 
-\item{...}{Passed to called methods}
+\item{...}{Passed to called methods, will be -in contrast to \code{\link[=preprocess]{preprocess()}}
+and \link{generate_mat}- directly passed to the model_ function}
 
 \item{cv_repeats}{Number of cross-validation repeats}
 

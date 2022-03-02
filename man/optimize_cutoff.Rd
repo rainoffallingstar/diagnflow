@@ -5,17 +5,15 @@
 \title{Find the optimal cutoff for a model with a continous output using an
 equivalent of the Youden Index}
 \usage{
-optimize_cutoff(X, y, mod)
+optimize_cutoff(mod_output, y)
 }
 \arguments{
-\item{X}{Training Matrix}
+\item{mod_output}{Output of model for training data}
 
 \item{y}{Training Ground Truth}
-
-\item{mod}{Model as generated in mod_ function}
 }
 \value{
-A model that incorporates the cutoff
+A numeric vector of length 1 between 0 and 1
 }
 \description{
 To be implemented, e.g. for model_glmnet, controlled by a parameter to

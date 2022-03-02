@@ -4,7 +4,7 @@
 \alias{QC_comp}
 \title{Compensate a diagnFCS object}
 \usage{
-QC_comp(fcs, slot_in = "data", slot_out = "clean")
+QC_comp(fcs, slot_in = "data", slot_out = "clean", verbose = FALSE)
 }
 \arguments{
 \item{fcs}{diagnFSC object}
@@ -12,6 +12,8 @@ QC_comp(fcs, slot_in = "data", slot_out = "clean")
 \item{slot_in}{Slot with data to compensate}
 
 \item{slot_out}{Slot to write compensated data to}
+
+\item{verbose}{Should the function print progress messages?}
 }
 \value{
 a diagnFSC object

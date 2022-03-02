@@ -4,12 +4,14 @@
 \alias{multidim_bin}
 \title{Tally all combinations of two columns}
 \usage{
-multidim_bin(outp_factors, dims = 2)
+multidim_bin(outp_factors, dims = 2, verbose = FALSE)
 }
 \arguments{
 \item{outp_factors}{Bins as a tibble with factor columns}
 
 \item{dims}{Numeric > 1, number of columns to combine at once}
+
+\item{verbose}{logical(1), Should the function print progress messages}
 }
 \value{
 A character vector
