@@ -63,8 +63,8 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
                              function(co) sum(is.na(co)) == nrow(descs)) %>%
     tibble::as_tibble_col(column_name = "unstained") %>%
     dplyr::mutate(tubename = names(descs), .before = "unstained",
-                  control = ifelse(unstained, tubename, NA)) %>%
-    tidyr::fill(control)
+                  control = ifelse(.data$unstained, .data$tubename, NA)) %>%
+    tidyr::fill(.data$control)
 
   # use_ function is not found when using future_lapply
   # May be related to https://github.com/HenrikBengtsson/future/issues/139
@@ -285,7 +285,7 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
 #'
 #' @return A character vector
 #' @export
-apply_metrics <- function(fcs, methods = c("kolmsmir", "wasserstein",
+use_metrics <- function(fcs, methods = c("kolmsmir", "wasserstein",
                                            "cramervmises"),
                           verbose = FALSE){
   # TODO Change input from diagnFCS object to flowframe and

@@ -6,6 +6,7 @@
 \usage{
 use_binning(
   ff,
+  ff2,
   dims = 1,
   bins = 10,
   cut_edges = FALSE,
@@ -14,7 +15,9 @@ use_binning(
 )
 }
 \arguments{
-\item{ff}{Input \link[flowCore:flowFrame-class]{flowCore::flowFrame}}
+\item{ff}{Stained \link[flowCore:flowFrame-class]{flowCore::flowFrame}}
+
+\item{ff2}{Unstained \link[flowCore:flowFrame-class]{flowCore::flowFrame}}
 
 \item{dims}{Dimensions of binning, results concatenated if \code{length(dims) > 1}}
 
