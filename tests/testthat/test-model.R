@@ -8,8 +8,8 @@
 #                   id = "test", "comp", verbose = TRUE)
 # fcs <- generate_mat(fcs = fcs,
 #                     directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-#                     id = "test", use_methods = "binning",
-#                     binning_dims = 1, binning_bins = 100, verbose = TRUE) %>%
+#                     id = "test", use_methods = "metrics",
+#                     metrics_methods = "ks", verbose = TRUE) %>%
 #   transform_mat()
 # future::plan(
 #   strategy = "multicore",

@@ -66,12 +66,12 @@ cramervmises <- function(unstained, stained) {
 #' @return Vector of Test Metrics
 #' @export
 #'
-ecdf_test <- function(unstained, stained, method = "kolmsmir") {
+ecdf_test <- function(unstained, stained, method = "ks") {
   stopifnot(is.numeric(unstained), is.numeric(stained))
-  method <- match.arg(method, c("kolmsmir", "wasserstein", "cramervmises"))
+  method <- match.arg(method, c("ks", "ws", "cm"))
   switch(method,
-    "kolmsmir" = kolmsmir(unstained, stained),
-    "wasserstein" = wasserstein(unstained, stained),
-    "cramervmises" = cramervmises(unstained, stained)
+    "ks" = kolmsmir(unstained, stained),
+    "ws" = wasserstein(unstained, stained),
+    "cm" = cramervmises(unstained, stained)
   )
 }
