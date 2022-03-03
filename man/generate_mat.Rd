@@ -11,7 +11,8 @@ generate_mat(
   use_methods,
   ...,
   own_functions = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  save = TRUE
 )
 }
 \arguments{

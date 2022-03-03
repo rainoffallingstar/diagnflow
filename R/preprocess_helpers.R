@@ -74,12 +74,14 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   # use_ function is not found when using future_lapply
   # May be related to https://github.com/HenrikBengtsson/future/issues/139
   mat <- mapply(
-    function(tube, contr, desc, namdescs) {
+    function(tube, contr, desc, namdescs, verbose) {
 
       # update progress bar
       setTxtProgressBar(pb, getTxtProgressBar(pb) + 1)
 
-      tibs <- future_mapply(function(elem, elem2) {
+      tibs <- future_mapply(function(elem, elem2,
+                                     desc, namdescs,
+                                     verbose) {
         # Choose channels of interest: FSC.A, SSC.A and
         # channels with a non-NA description
         # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
@@ -103,6 +105,11 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
       },
       flowSet_to_list(tube),
       flowSet_to_list(contr),
+      MoreArgs = list(
+        desc = desc,
+        namdescs = namdescs,
+        verbose = verbose
+      ),
       # list output
       SIMPLIFY = FALSE) %>%
         dplyr::bind_rows()
@@ -117,7 +124,8 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     as.list(descs)[!unstained_stained$unstained],
     # Constants
     MoreArgs = list(
-      namdescs = rownames(descs)
+      namdescs = rownames(descs),
+      verbose = verbose
     ),
     # list output
     SIMPLIFY = FALSE
@@ -131,15 +139,15 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     unlist() %>%
     as.character() %>%
     unique() %>%
-    lapply(function(colnam){
-      lapply(mat, function(ma) ma[, colnames(ma) == colnam]) %>%
+    lapply(function(colnam, matr){
+      lapply(matr, function(ma) ma[, colnames(ma) == colnam]) %>%
         dplyr::bind_cols(
           .name_repair = ~ vctrs::vec_as_names(
             ..., repair = "minimal", quiet = TRUE)) %>%
         rowMeans() %>%
         tibble::as_tibble() %>%
         dplyr::rename(!!colnam := .data$value)
-    }) %>%
+    }, matr = mat) %>%
     dplyr::bind_cols()
 
   # Close Progress Bar

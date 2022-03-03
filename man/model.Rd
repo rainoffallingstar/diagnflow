@@ -12,7 +12,8 @@ model(
   ...,
   cv_repeats = 100,
   own_functions = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  save = TRUE
 )
 }
 \arguments{
@@ -34,6 +35,8 @@ and \link{generate_mat}- directly passed to the model_ function}
 functions in use_methods}
 
 \item{verbose}{logical(1), Should the function output progress messages}
+
+\item{save}{Save result of CV as *.RDS}
 }
 \value{
 A diagnFCS object

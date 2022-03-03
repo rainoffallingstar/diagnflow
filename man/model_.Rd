@@ -5,6 +5,7 @@
 \alias{model_glmnet}
 \alias{model_e1071}
 \alias{model_nnet}
+\alias{model_caret}
 \title{Wrapper for modelling functions}
 \usage{
 model_glmnet(
@@ -27,10 +28,21 @@ model_e1071(
   kernel = "radial",
   cost = 100,
   gamma = 1,
-  ...
+  ...,
+  verbose = FALSE
 )
 
-model_nnet(X, y, size = 100, softmax = TRUE, maxit = 10000, ...)
+model_nnet(
+  X,
+  y,
+  size = 100,
+  softmax = TRUE,
+  maxit = 10000,
+  ...,
+  verbose = FALSE
+)
+
+model_caret(X, y, method, ..., verbose = FALSE)
 }
 \arguments{
 \item{X}{Matrix}
@@ -47,7 +59,7 @@ model_nnet(X, y, size = 100, softmax = TRUE, maxit = 10000, ...)
 
 \item{nfolds}{Passed to \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}}
 
-\item{...}{Passed to wrapped function}
+\item{...}{Passed to \code{\link[caret:train]{caret::train()}}}
 
 \item{verbose}{logical(1), Should the function output progress messages}
 
@@ -66,6 +78,8 @@ model_nnet(X, y, size = 100, softmax = TRUE, maxit = 10000, ...)
 \item{softmax}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}}
 
 \item{maxit}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}}
+
+\item{methodPassed}{to \code{\link[caret:train]{caret::train()}}}
 }
 \value{
 \describe{A named list:
@@ -83,5 +97,7 @@ hyperparameter tuning setup
 \item \code{model_e1071}: A wrapper for \code{\link[e1071:svm]{e1071::svm()}}
 
 \item \code{model_nnet}: A wrapper for \code{\link[nnet:nnet]{nnet::nnet()}}
+
+\item \code{model_caret}: A wrapper for \code{\link[caret:train]{caret::train()}}
 }}
 
