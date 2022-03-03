@@ -20,8 +20,8 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 
   args <- rlang::list2(...)
   if(verbose) {
-    message("Passing parameters ")
-    utils::capture.output(utils::str(args))}
+    message("Passing parameters ",
+    utils::capture.output(utils::str(args)))}
 
   # Choose channels of interest and identify control tubes redundant with
   # create_antibody_matrix() in gating.R
@@ -239,11 +239,8 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
     dplyr::distinct() %>%
     dplyr::filter(., apply(., 1,
                            function(ro) length(unique(ro))) == ncol(.))
-  if(verbose) message("combos: ",
-                      utils::capture.output(utils::str(combos)))
   # ------------------------------------------
-  apply(combos, 1, function(coln){
-    if(verbose) message("coln: ", utils::capture.output(utils::str(coln)))
+  future_apply(combos, 1, function(coln){
     tmp <- outp_factors[,coln]
     fullbins <- tmp %>%
       # apply faster than rowwise mutate: 36.091s -> 0.094s
@@ -292,10 +289,11 @@ use_metrics <- function(ff, ff2,
   methods <- match.arg(methods, several.ok = TRUE)
 
   lapply(methods, function(method){
-    mapply(function(unstained, stained){
+    future_mapply(function(stained, unstained){
       ecdf_test(unstained, stained, method)
-    }, exprs(ff2) %>% as.data.frame() %>% as.list(),
-    exprs(ff) %>% as.data.frame() %>% as.list()) %>%
+    },
+    exprs(ff) %>% as.data.frame() %>% as.list(),
+    exprs(ff2) %>% as.data.frame() %>% as.list()) %>%
       tibble::as_tibble_row() %>%
       dplyr::rename_with(~paste0(method, "_", .x))
   }) %>%

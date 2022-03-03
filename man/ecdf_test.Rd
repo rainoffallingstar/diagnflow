@@ -4,7 +4,7 @@
 \alias{ecdf_test}
 \title{Wrapper for the available test functions}
 \usage{
-ecdf_test(unstained, stained, method = "kolmsmir")
+ecdf_test(unstained, stained, method = "ks")
 }
 \arguments{
 \item{unstained}{Unstained Vector}

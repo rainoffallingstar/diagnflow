@@ -11,13 +11,15 @@
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in use_methods
 #' @param verbose logical(1), Should the function output progress messages
+#' @param save Save result of CV as *.RDS
 #'
 #' @return A diagnFCS object
 #' @export
 model <- function(fcs, directory, id, model_methods, ...,
                   cv_repeats = 100,
                   own_functions = FALSE,
-                  verbose = FALSE) {
+                  verbose = FALSE,
+                  save = TRUE) {
   # TODO Which columns of the tibble in the slot metadat constitute what?
   # -> Either implement parameters for this or impose specific column names in
   # [diagnFCS()]
@@ -41,7 +43,8 @@ model <- function(fcs, directory, id, model_methods, ...,
       model_methods, c(
         "glmnet",
         "e1071",
-        "nnet"
+        "nnet",
+        "caret"
       ),
       # In difference to generate_mat multiple methods make no sense here
       # Ensembles will be evaluated in tune()
@@ -65,6 +68,12 @@ model <- function(fcs, directory, id, model_methods, ...,
   # Passed parameters
   # Evaluate and store ... arguments
   model_parameters <- rlang::list2(...)
+  if (verbose & length(model_parameters) != 0) {
+    message(
+      "Passing parameters to ", model_methods, ': "',
+      utils::capture.output(utils::str(model_parameters)), '"'
+    )
+  }
 
   # Check missiness in NA
   tmp_NA <- sapply(fcs$mod$train$clean, function(co) {
@@ -80,8 +89,8 @@ model <- function(fcs, directory, id, model_methods, ...,
   stopifnot(all(!tmp_NA))
   rm(tmp_NA)
 
-  fcs$mod$cv$output <-
-    future_lapply(1:cv_repeats, future.seed=453,
+  fcs$mod$cv$pred <-
+    future_sapply(1:cv_repeats, future.seed=453,
                   function(seed){
                     if(verbose) message("Construct k-folds")
                     set.seed(seed)
@@ -109,46 +118,20 @@ model <- function(fcs, directory, id, model_methods, ...,
                     cv_predict <- lapply(seq(10), function(i){
                       rlang::exec(
                         function(model_output, newX) {
-                          cv_model[[i]]$model(model_output, newX)
+                          cv_model[[i]]$model(model_output, newX,
+                                              verbose = verbose)
                         },
                         model_output = cv_model[[i]],
                         newX = fcs$mod$train$clean[foldno == i,]
-                      ) # %>%
-                      # as.factor()
+                      )
                     })
 
-                    if(verbose) message("Compare to ground truth")
-                    cv_test <-
-                      lapply(seq(10),
-                             function(i){
-                               if(verbose) {
-                                 message("------------------")
-                                 message(
-                                   "cv_predict: ",
-                                   utils::capture.output(utils::str(cv_predict[[i]])))
-                                 message(
-                                   "Ground Truth: ",
-                                   utils::capture.output(
-                                     utils::str(fcs$metadata$dlbclYN[foldno == i])))
-                                 message("------------------")
-                               }
-                               cv_predict[[i]] ==
-                                 fcs$metadata$dlbclYN[foldno == i]})
+                    pred <- numeric()
+                    for(i in seq(10)){
+                      pred[which(foldno == i)] <- cv_predict[[i]]
+                    }
 
-                    if(verbose) message("Subset misidentified samples")
-                    cv_ident_false <- lapply(seq(10), function(i){
-                      index <- rep(FALSE, length(fcs$metadata$dlbclYN))
-                      index[foldno == i] <- !cv_test[[i]]
-                      fcs$metadata[[1]][index]}) %>% unlist()
-
-                    return(
-                      list(
-                        "foldno" = foldno,
-                        "model" = cv_model,
-                        "predict" = cv_predict,
-                        "test" = cv_test,
-                        "ident_false" = cv_ident_false
-                      ))
+                    return(pred)
                   })
 
   if(!dir.exists(file.path(output_dir, "mod", "cv"))){
@@ -156,9 +139,11 @@ model <- function(fcs, directory, id, model_methods, ...,
                               file.path(output_dir, "mod", "cv")))
     dir.create(file.path(output_dir, "mod", "cv"), recursive = TRUE)
   }
-  if(verbose) message("Saving output from CV")
-  saveRDS(fcs$mod$cv$output, file.path(output_dir, "mod", "cv",
-                                       "output.RDS"))
+  if(save){
+    if(verbose) message("Saving output from CV")
+    saveRDS(fcs$mod$cv$output, file.path(output_dir, "mod", "cv",
+                                         "pred.RDS"))
+  }
 
   return(fcs)
 }
@@ -173,8 +158,9 @@ model <- function(fcs, directory, id, model_methods, ...,
 #' @export
 score_cv <- function(fcs){
   pred <- ROCR::prediction(
-    sapply(fcs$mod$cv$output, function(rep) unlist(rep$predict)),
-    matrix(rep(fcs$metadata$dlbclYN, 100), nrow = nrow(fcs$metadata)))
+    fcs$mod$cv$pred,
+    matrix(rep(fcs$metadata$dlbclYN, ncol(fcs$mod$cv$pred)),
+           nrow = nrow(fcs$metadata)))
   perf <- tibble::tibble(
     auc = ROCR::performance(pred, measure = "auc")@y.values %>%
       unlist(),

@@ -4,12 +4,7 @@
 \alias{use_metrics}
 \title{Generate Test Statistics for a flowFrame}
 \usage{
-use_metrics(
-  ff,
-  ff2,
-  methods = c("kolmsmir", "wasserstein", "cramervmises"),
-  verbose = FALSE
-)
+use_metrics(ff, ff2, methods = c("ks", "ws", "cm"), verbose = FALSE)
 }
 \arguments{
 \item{ff}{Stained \link[flowCore:flowFrame-class]{flowCore::flowFrame}}

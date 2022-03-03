@@ -29,7 +29,6 @@ model_glmnet <- function(X, y,
                          standardize = TRUE,
                          type.measure = "class", nfolds = 10,
                          ..., verbose = FALSE){
-  if(verbose) message("Fit glmnet model")
   mod <- glmnet::cv.glmnet(as.matrix(X), as.factor(y),
                            family = family, alpha = alpha,
                            standardize = standardize,
@@ -41,7 +40,8 @@ model_glmnet <- function(X, y,
     as.numeric() %>%
     optimize_cutoff(as.factor(y))
   return(list(model =
-                function(model_output, newX, s = "lambda.min"){
+                function(model_output, newX, s = "lambda.min",
+                         verbose = FALSE){
                   prob <- predict(model_output$object,
                                   newx = as.matrix(newX), s = s,
                                   type = "response") %>%
@@ -64,15 +64,16 @@ model_glmnet <- function(X, y,
 model_e1071 <- function(X, y, scale = TRUE,
                         type = "C-classification",
                         kernel = "radial", cost = 100,
-                        gamma = 1, ...){
-  mod <- e1071::svm(X, y, scale = scale,
+                        gamma = 1, ..., verbose = FALSE){
+  mod <- e1071::svm(as.matrix(X), as.factor(y), scale = scale,
                     type = type, kernel = kernel,
                     cost = cost, gamma = gamma,
                     ...)
   return(list(model =
-                function(model_output, newX){
-                  predict(model_output$object,
-                          newdata = newX) %>%
+                function(model_output, newX, verbose = FALSE){
+                  pred <- predict(model_output$object,
+                                  newdata = newX)
+                  pred %>%
                     as.character() %>%
                     as.numeric() %>%
                     unname()},
@@ -84,14 +85,15 @@ model_e1071 <- function(X, y, scale = TRUE,
 #'
 #' @describeIn model_ A wrapper for [nnet::nnet()]
 #' @export
-model_nnet <- function(X, y, size = 100, softmax = TRUE, maxit = 10000, ...){
+model_nnet <- function(X, y, size = 100, softmax = TRUE,
+                       maxit = 10000, ..., verbose = FALSE){
   # TODO: Instead use keras and model pre-trained with flow cytometry data
   # (e.g. https://doi.org/10.1073/pnas.2003026117)
-  mod <- nnet::nnet(X, nnet::class.ind(y),
+  mod <- nnet::nnet(as.matrix(X), nnet::class.ind(y),
                     size = size,
                     softmax = softmax,
                     maxit = maxit, ...)
-  return(list(model = function(model_output, newX){
+  return(list(model = function(model_output, newX, verbose = FALSE){
     predict(model_output$object, newX, type = "class") %>%
       as.numeric() %>%
       unname()
@@ -99,7 +101,20 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE, maxit = 10000, ...){
   object = mod))
   # if(net)
 }
-
+#' @param methodPassed to [caret::train()]
+#' @param ... Passed to [caret::train()]
+#'
+#' @describeIn model_ A wrapper for [caret::train()]
+#' @export
+model_caret <- function(X, y, method, ..., verbose = FALSE){
+  mod <- caret::train(as.matrix(X), as.factor(y), method = method, ...)
+  return(list(model = function(model_output, newX, verbose = FALSE){
+    predict(model_output$object, newX) %>%
+      as.character() %>%
+      as.numeric()
+  },
+  object = mod))
+}
 
 #'Find the optimal cutoff for a model with a continous output using an
 #'equivalent of the Youden Index

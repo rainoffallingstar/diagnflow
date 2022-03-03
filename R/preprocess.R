@@ -129,7 +129,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 
       saveRDS(fcs$filt$obj, file.path(output_dir, "filt", "obj.RDS"))
     } else {
-      if(verbose) message("Reading in previously saved cleaned data")
+      if(verbose) message("Reading in previously saved preprocessed data")
       fcs$clean <- readRDS(file.path(output_dir, "clean.RDS"))
       fcs$filt$obj <- readRDS(file.path(output_dir, "filt", "obj.RDS"))
     }
@@ -179,82 +179,97 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #'
 generate_mat <- function(fcs, directory, id, use_methods, ...,
                          own_functions = FALSE,
-                         verbose = FALSE) {
+                         verbose = FALSE,
+                         save = TRUE) {
 
   # Create directory for downstream output
   output_dir <- file.path(directory, id)
   if (!dir.exists(output_dir)) dir.create(output_dir)
 
-  if (!dir.exists(file.path(output_dir, "mod", "train"))) {
-    if(verbose) message(paste(
-      "Creating folder",
-      file.path(output_dir, "mod", "train")
-    ))
-    dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
-  }
-  # use_ functions should exist
-  if (!own_functions) {
-    if (verbose) message("Only using functions defined in diagnFlow")
-    use_methods <- match.arg(
-      use_methods, c(
-        # Currently only use_binning implemented
-        "binning"
-      ),
-      several.ok = TRUE
+  if (file.exists(file.path(output_dir, "mod", "train", "raw.RDS"))){
+    # Load file if exists
+    if(verbose){
+      message("Reading in previously saved matrix")
+    }
+    fcs$mod$train$raw <- readRDS(
+      file.path(output_dir, "mod", "train", "raw.RDS")
     )
   } else {
-    if (verbose) message("Using user-defined functions")
-    # Checking that these function at least exist
-    stopifnot(all(sapply(paste0("use_", use_methods), exists,
-                         mode = "function"
-    )))
-  }
-
-  if (verbose) {
-    message(
-      "Chosen feature extraction methods: ", '"',
-      paste(use_methods, collapse = '", "'), '"'
-    )
-  }
-
-  # Passed parameters
-  # Evaluate and store ... arguments
-  use_parameters <- rlang::list2(...)
-  # better solved in evaluate_grid
-  # TODO resolve redundant structure
-  use_param_list <- lapply(use_methods, function(nam) {
-    params <- use_parameters[
-      stringr::str_detect(names(use_parameters), paste0("^", nam))
-    ]
-    # Value Handling for length(params) == 0 necessary?
-    names(params) <- stringr::str_replace(
-      names(params),
-      paste0("^", nam, "_"),
-      ""
-    )
-    return(params)
-  })
-  names(use_param_list) <- use_methods
-
-  # Apply functions
-  fcs$mod$train$raw <- lapply(use_methods, function(meth){
-    if (verbose) message("Applying method: ", meth)
-
-    if (length(use_param_list[[meth]]) == 0) {
-      apply2ff(fcs = fcs, fu = paste0("use_", meth),
-               verbose = verbose)
+    # Run feature extraction
+    if (!dir.exists(file.path(output_dir, "mod", "train"))) {
+      if(verbose) message(paste(
+        "Creating folder",
+        file.path(output_dir, "mod", "train")
+      ))
+      dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
+    }
+    # use_ functions should exist
+    if (!own_functions) {
+      if (verbose) message("Only using functions defined in diagnFlow")
+      use_methods <- match.arg(
+        use_methods, c(
+          "binning", "metrics"
+        ),
+        several.ok = TRUE
+      )
     } else {
-      apply2ff(fcs = fcs, fu = paste0("use_", meth),
-               !!!use_param_list[[meth]],
-               verbose = verbose
+      if (verbose) message("Using user-defined functions")
+      # Checking that these function at least exist
+      stopifnot(all(sapply(paste0("use_", use_methods), exists,
+                           mode = "function"
+      )))
+    }
+
+    if (verbose) {
+      message(
+        "Chosen feature extraction methods: ", '"',
+        paste(use_methods, collapse = '", "'), '"'
       )
     }
-  }) %>%
-    # TODO Manage multiple methods by appending the method to the column names
-    dplyr::bind_cols()
 
-  saveRDS(fcs$mod$train$raw, file.path(output_dir, "mod", "train", "raw.RDS"))
-  if (verbose) message("Done!")
+    # Passed parameters
+    # Evaluate and store ... arguments
+    use_parameters <- rlang::list2(...)
+    # better solved in evaluate_grid
+    # TODO resolve redundant structure
+    use_param_list <- lapply(use_methods, function(nam) {
+      params <- use_parameters[
+        stringr::str_detect(names(use_parameters), paste0("^", nam))
+      ]
+      # Value Handling for length(params) == 0 necessary?
+      names(params) <- stringr::str_replace(
+        names(params),
+        paste0("^", nam, "_"),
+        ""
+      )
+      return(params)
+    })
+    names(use_param_list) <- use_methods
+
+    # Apply functions
+    fcs$mod$train$raw <- lapply(use_methods, function(meth){
+      if (verbose) message("Applying method: ", meth)
+
+      if (length(use_param_list[[meth]]) == 0) {
+        apply2ff(fcs = fcs, fu = paste0("use_", meth),
+                 verbose = verbose)
+      } else {
+        # if(verbose) {
+        #   message("Passing parameters ")
+        #   utils::capture.output(utils::str(use_param_list[[meth]]))}
+        apply2ff(fcs = fcs, fu = paste0("use_", meth),
+                 !!!use_param_list[[meth]],
+                 verbose = verbose
+        )
+      }
+    }) %>%
+      # TODO Manage multiple methods by appending the method to the column names
+      dplyr::bind_cols()
+
+    if(save){
+      saveRDS(fcs$mod$train$raw,
+              file.path(output_dir, "mod", "train", "raw.RDS"))}
+    if (verbose) message("Matrix with extracted features generated")}
 
   return(fcs)
 }
