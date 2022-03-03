@@ -23,6 +23,8 @@ Imports:
     flowStats,
     future,
     future.apply,
+    ggplot2,
+    ggpubr,
     glmnet,
     glue,
     magrittr,

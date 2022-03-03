@@ -141,14 +141,14 @@ model <- function(fcs, directory, id, model_methods, ...,
   }
   if(save){
     if(verbose) message("Saving output from CV")
-    saveRDS(fcs$mod$cv$output, file.path(output_dir, "mod", "cv",
-                                         "pred.RDS"))
+    saveRDS(fcs$mod$cv$pred, file.path(output_dir, "mod", "cv",
+                                       "pred.RDS"))
   }
 
   return(fcs)
 }
 
-#' Generate test metrics for the models tested in the CV step implemented in
+#' Generate test metrics for the model tested in the CV step implemented in
 #' [model()]
 #'
 #' @param fcs A diagnFCS object
@@ -171,4 +171,60 @@ score_cv <- function(fcs){
     spec = ROCR::performance(pred, measure = "spec")@y.values %>%
       sapply(function(x) x[[2]]))
   return(perf)
+}
+
+#' Generate a figure for the model tested in the CV step implemented in
+#' [model()]
+#'
+#' @param fcs A diagnFCS object
+#' @param directory character(1), path to save output to, checked for existence
+#' @param id folder name of output folder, generated if not existent
+#' @param cv_repeats Numer of repeats in CV
+#'
+#' @return A ggplot that is also printed to pdf
+#' @export
+visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
+  tricky <- fcs$mod$cv$pred %>%
+    rowSums() %>%
+    tibble::as_tibble() %>%
+    dplyr::mutate(ground_truth = fcs$metadata$dlbclYN) %>%
+    as.matrix() %>%
+    vctrs::vec_count() %>%
+    as.matrix() %>%
+    tibble::as_tibble()
+  plot_tricky <- tricky %>%
+    ggplot2::ggplot() +
+    ggplot2::theme_minimal() +
+    ggplot2::geom_col(ggplot2::aes(x = key.value /
+                                     cv_repeats * 100,
+                                   y = count,
+                                   fill = ifelse(key.ground_truth == 1,
+                                                  "DLBCL", "Non-DLBCL"))) +
+    ggplot2::theme(legend.position = "top",
+                   legend.title = ggplot2::element_blank()) +
+    ggplot2::xlab("misclassified in % of all CV runs")
+
+  # TODO more plot from diagnFACS
+  # TODO print to pdf
+
+  return(plot_tricky)
+
+  # # Putting all together
+  # outp <- ggpubr:: ggarrange(plotlist = list(
+  #   ggpubr:: ggarrange(
+  #     plotlist = list(figure$glmnet$zoomed,
+  #                     ggpubr:: ggarrange(plotlist = list(figure$cv_results,
+  #                                                        figure$misclass_diagn),
+  #                                        ncol = 1,
+  #                                        labels = c("b", "c"))),
+  #     nrow = 1,
+  #     labels = c("a", NULL),
+  #     widths = c(3, 1)),
+  #   ggpubr:: ggarrange(plotlist = list(figure$scatterplot_cv_probabs),
+  #                      nrow = 1,
+  #                      labels = c("d"),
+  #                      widths = c(2, 1, 1))),
+  #   ncol = 1,
+  #   heights = c(2, 1))
+  # outp
 }
