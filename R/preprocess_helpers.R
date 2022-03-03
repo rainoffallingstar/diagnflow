@@ -66,11 +66,20 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
                   control = ifelse(.data$unstained, .data$tubename, NA)) %>%
     tidyr::fill(.data$control)
 
+  # Progress Bar
+  pb <- txtProgressBar(min = 0,
+                       max = sum(!unstained_stained$unstained) + 1,
+                       style = 3)
+
   # use_ function is not found when using future_lapply
   # May be related to https://github.com/HenrikBengtsson/future/issues/139
   mat <- mapply(
     function(tube, contr, desc, namdescs) {
-      tibs <- mapply(function(elem, elem2) {
+
+      # update progress bar
+      setTxtProgressBar(pb, getTxtProgressBar(pb) + 1)
+
+      tibs <- future_mapply(function(elem, elem2) {
         # Choose channels of interest: FSC.A, SSC.A and
         # channels with a non-NA description
         # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
@@ -89,7 +98,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         }
 
         # Run function fu
-        outp <- rlang::exec(.fn = fu, elem, elem2,
+        rlang::exec(.fn = fu, elem, elem2,
                             !!!args, verbose = verbose)
       },
       flowSet_to_list(tube),
@@ -114,6 +123,9 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     SIMPLIFY = FALSE
   )
 
+  # update progress bar
+  setTxtProgressBar(pb, getTxtProgressBar(pb) + 1)
+
   # Average redundant columns
   outp <- sapply(mat, colnames) %>%
     unlist() %>%
@@ -129,6 +141,9 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         dplyr::rename(!!colnam := .data$value)
     }) %>%
     dplyr::bind_cols()
+
+  # Close Progress Bar
+  close(pb)
 
   return(outp)
 }
@@ -195,15 +210,6 @@ use_binning <- function(ff, ff2,
     } else {
       # scales heavily with dims
       # 2) 2s 3) 4.5s 4) 13.5s 5)
-      if(verbose) {message("Calling multidim_bin with: ")
-        message("outp_factors: ",
-                utils::capture.output(utils::str(outp_factors)))
-        message("Columns of outp_factors: ",
-                (colnames(outp_factors)))
-        message("dims: ",
-                utils::capture.output(utils::str(dims)))
-        message("verbose: ",
-                utils::capture.output(utils::str(verbose)))}
       if(ncol(outp_factors) < dims) return(NULL)
       multidim_bin(outp_factors, dims, verbose = verbose)
     }
@@ -240,7 +246,7 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
     dplyr::filter(., apply(., 1,
                            function(ro) length(unique(ro))) == ncol(.))
   # ------------------------------------------
-  future_apply(combos, 1, function(coln){
+  apply(combos, 1, function(coln){
     tmp <- outp_factors[,coln]
     fullbins <- tmp %>%
       # apply faster than rowwise mutate: 36.091s -> 0.094s

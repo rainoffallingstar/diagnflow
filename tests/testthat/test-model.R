@@ -1,5 +1,9 @@
 # test_that("model() works as intended with our data", {
 devtools::load_all(".")
+future::plan(
+  strategy = "multicore",
+  workers = 15
+)
 fcs <- readRDS(
   "/g/huber/users/mammen/proj/diagnFlow/data-raw/diagnFCS_dlbclYN.RDS"
 )
@@ -13,10 +17,6 @@ fcs <- generate_mat(fcs = fcs,
                     binning_bins = 10, binning_dims = 2,
                     verbose = TRUE, save = FALSE) %>%
   transform_mat()
-future::plan(
-  strategy = "multicore",
-  workers = 15
-)
 fcs <- model(
   fcs = fcs,
   directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",

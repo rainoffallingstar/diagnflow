@@ -220,7 +220,7 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
       )))
     }
 
-    if (verbose) {
+    if (verbose & length(use_methods) != 1) {
       message(
         "Chosen feature extraction methods: ", '"',
         paste(use_methods, collapse = '", "'), '"'
