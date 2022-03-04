@@ -1,3 +1,19 @@
+#' Load diagnFCS slots as saved in folder structure
+#'
+#' @param fcs diagnFCS object with slots data and metadata
+#' @param directory folder containing clean.RDS and further subfolders
+#'
+#' @return S3 Object of Class diagnFCS
+#' @export
+load_slots <- function(fcs, directory) {
+  files <- list.files(directory, full.names = FALSE, recursive = TRUE)
+  for(file in files){
+    struc <- strsplit(file, "\\.")[[1]][[1]] %>% strsplit("/") %>% unlist()
+    `[[`(fcs, struc) <- readRDS(file.path(directory, file))
+  }
+return(fcs)
+}
+
 #' Create diagnFCS object for downstream use Low level constructor
 #'
 #' @param data  List of uniform flowSets constituting different sample aliquots
