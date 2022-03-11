@@ -101,7 +101,7 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE,
   object = mod))
   # if(net)
 }
-#' @param methodPassed to [caret::train()]
+#' @param method Passed to [caret::train()]
 #' @param ... Passed to [caret::train()]
 #'
 #' @describeIn model_ A wrapper for [caret::train()]

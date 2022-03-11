@@ -31,6 +31,8 @@ generate_mat(
 functions in use_methods}
 
 \item{verbose}{logical(1), Should the function output progress messages}
+
+\item{save}{Save output to directory?}
 }
 \value{
 diagnFCS object

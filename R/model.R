@@ -195,10 +195,10 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
   plot_tricky <- tricky %>%
     ggplot2::ggplot() +
     ggplot2::theme_minimal() +
-    ggplot2::geom_col(ggplot2::aes(x = key.value /
+    ggplot2::geom_col(ggplot2::aes(x = .data$key.value /
                                      cv_repeats * 100,
-                                   y = count,
-                                   fill = ifelse(key.ground_truth == 1,
+                                   y = .data$count,
+                                   fill = ifelse(.data$key.ground_truth == 1,
                                                   "DLBCL", "Non-DLBCL"))) +
     ggplot2::theme(legend.position = "top",
                    legend.title = ggplot2::element_blank()) +

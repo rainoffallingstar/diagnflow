@@ -152,6 +152,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in use_methods
 #' @param verbose logical(1), Should the function output progress messages
+#' @param save Save output to directory?
 #'
 #' @details Calls upon use_* functions to generate a matrix from the flow
 #'   cytometry files provided in the slot "clean" and "filt". The function fails

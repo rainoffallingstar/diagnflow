@@ -79,7 +79,7 @@ model_caret(X, y, method, ..., verbose = FALSE)
 
 \item{maxit}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}}
 
-\item{methodPassed}{to \code{\link[caret:train]{caret::train()}}}
+\item{method}{Passed to \code{\link[caret:train]{caret::train()}}}
 }
 \value{
 \describe{A named list:

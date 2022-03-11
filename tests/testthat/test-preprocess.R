@@ -19,12 +19,18 @@ test_that(
   {
     # system("rm -rf /g/huber/users/mammen/proj/diagnFlow/data-raw/test")
     expect_equal({
+      future::plan(
+        strategy = "multicore",
+        workers = 15
+      )
       tmp <- generate_mat(
         fcs = fcs,
         directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-        id = "test", use_methods = "binning",
-        binning_dims = dim, binning_bins = bin, verbose = TRUE) %>%
+        id = "test2", use_methods = "binning",
+        binning_dims = dim, binning_bins = bin, verbose = TRUE,
+        save = FALSE) %>%
         transform_mat()
+      system("rm -rf /g/huber/users/mammen/proj/diagnFlow/data-raw/test2")
       tmp$mod$train$clean %>%
         as.matrix() %>%
         as.numeric()

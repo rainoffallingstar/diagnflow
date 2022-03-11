@@ -67,7 +67,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     tidyr::fill(.data$control)
 
   # Progress Bar
-  pb <- txtProgressBar(min = 0,
+  pb <- utils::txtProgressBar(min = 0,
                        max = sum(!unstained_stained$unstained) + 1,
                        style = 3)
 
@@ -77,7 +77,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     function(tube, contr, desc, namdescs, verbose) {
 
       # update progress bar
-      setTxtProgressBar(pb, getTxtProgressBar(pb) + 1)
+      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
       tibs <- future_mapply(function(elem, elem2,
                                      desc, namdescs,
@@ -132,7 +132,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   )
 
   # update progress bar
-  setTxtProgressBar(pb, getTxtProgressBar(pb) + 1)
+  utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
   # Average redundant columns
   outp <- sapply(mat, colnames) %>%

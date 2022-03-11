@@ -2,16 +2,21 @@
 #'
 #' @param fcs diagnFCS object with slots data and metadata
 #' @param directory folder containing clean.RDS and further subfolders
+#' @param verbose Verbosity
 #'
 #' @return S3 Object of Class diagnFCS
 #' @export
-load_slots <- function(fcs, directory) {
+load_slots <- function(fcs, directory, verbose = FALSE) {
   files <- list.files(directory, full.names = FALSE, recursive = TRUE)
   for(file in files){
     struc <- strsplit(file, "\\.")[[1]][[1]] %>% strsplit("/") %>% unlist()
+    if(verbose) message(paste(struc, collapse = " > "))
+    for(i in 1:length(struc)){
+      if(is.null(`[[`(fcs, struc[1:i]))) `[[`(fcs, struc[1:i]) <- list()
+    }
     `[[`(fcs, struc) <- readRDS(file.path(directory, file))
   }
-return(fcs)
+  return(fcs)
 }
 
 #' Create diagnFCS object for downstream use Low level constructor

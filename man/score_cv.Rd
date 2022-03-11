@@ -2,7 +2,7 @@
 % Please edit documentation in R/model.R
 \name{score_cv}
 \alias{score_cv}
-\title{Generate test metrics for the models tested in the CV step implemented in
+\title{Generate test metrics for the model tested in the CV step implemented in
 \code{\link[=model]{model()}}}
 \usage{
 score_cv(fcs)
@@ -15,6 +15,6 @@ A tibble with the columns auc, aucpr, sens and spec and one row for
 every CV repeat
 }
 \description{
-Generate test metrics for the models tested in the CV step implemented in
+Generate test metrics for the model tested in the CV step implemented in
 \code{\link[=model]{model()}}
 }
