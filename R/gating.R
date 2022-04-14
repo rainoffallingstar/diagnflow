@@ -268,8 +268,10 @@ gate <- function(fcs, directory, id, verbose = TRUE,
 
   ## QC
   # Check that no empty tubes
+  if(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% is.null()) %>%
+              min() == 0) warning("one tube is NULL")
   stopifnot(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% min()) %>%
-    min() > 0)
+              min() > 0)
 
   ### How many cells are CD19- and CD3-positive?
 
