@@ -56,16 +56,18 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   })
 
   ### ----loop-use-threshold-CD19----------------------------------------------
-  fcs$filt$amount$cd19 <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
-    filter(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]]) %>%
-      summary()
-  })
+  # fcs$filt$amount$cd19 <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
+  #   filter(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]]) %>%
+  #     summary()
+  # })
 
-  fcs$filt$tubes <- lapply(rep("list", 6), new)
-  fcs$filt$tubes[[1]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
+  fcs$filt$tubes <- lapply(rep("list", 8), new)
+
+  fcs$filt$tubes[[1]] <- fcs$clean[[1]]
+  fcs$filt$tubes[[2]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
     Subset(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]])
-  })
-
+  }) %>%
+    as("flowSet")
 
 
   #### Define Quantile for Lambda/Kappa and CD4/CD8
@@ -115,17 +117,17 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter CD19+/Kappa-/Lambda+
 
   ## ----loop-use-threshold-Lambda---------------------------------------------------------------------------
-  fcs$filt$amount$lambda <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
-    filter(
-      fcs$filt$tubes[[1]][[i]],
-      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
-    ) %>%
-      summary()
-  })
+  # fcs$filt$amount$lambda <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
+  #   filter(
+  #     fcs$filt$tubes[[1]][i],
+  #     fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
+  #   ) %>%
+  #     summary()
+  # })
 
-  fcs$filt$pos$lambda <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
+  fcs$filt$pos$lambda <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
     Subset(
-      fcs$filt$tubes[[1]][[i]],
+      fcs$filt$tubes[[2]][i],
       fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
     )
   })
@@ -133,17 +135,17 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter CD19+/Lambda-/Kappa+
 
   ## ----loop-use-threshold-Kappa----------------------------------------------------------------------------
-  fcs$filt$amount$kappa <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
-    filter(
-      fcs$filt$tubes[[1]][[i]],
-      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
-    ) %>%
-      summary()
-  })
+  # fcs$filt$amount$kappa <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
+  #   filter(
+  #     fcs$filt$tubes[[1]][i],
+  #     fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
+  #   ) %>%
+  #     summary()
+  # })
 
-  fcs$filt$pos$kappa <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
+  fcs$filt$pos$kappa <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
     Subset(
-      fcs$filt$tubes[[1]][[i]],
+      fcs$filt$tubes[[2]][i],
       fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
     )
   })
@@ -166,14 +168,15 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter Cells
 
   ## ----loop-use-threshold-CD3------------------------------------------------------------------------------
-  fcs$filt$amount$cd3 <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
-    filter(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]]) %>%
-      summary()
-  })
+  # fcs$filt$amount$cd3 <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
+  #   filter(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]]) %>%
+  #     summary()
+  # })
 
-  fcs$filt$tubes[[2]] <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
+  fcs$filt$tubes[[3]] <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
     Subset(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]])
-  })
+  }) %>%
+    as("flowSet")
 
 
   #### fcs$filter CD4-positive
@@ -208,26 +211,26 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter CD3+/CD8-/CD4+
 
   ## ----loop-use-threshold-CD4------------------------------------------------------------------------------
-  fcs$filt$amount$cd4 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
-    filter(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]]) %>%
-      summary()
-  })
+  # fcs$filt$amount$cd4 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+  #   filter(fcs$filt$tubes[[2]][i], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]]) %>%
+  #     summary()
+  # })
 
-  fcs$filt$pos$cd4 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
-    Subset(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]])
+  fcs$filt$pos$cd4 <- lapply(1:length(fcs$filt$tubes[[3]]), function(i) {
+    Subset(fcs$filt$tubes[[3]][i], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]])
   })
 
 
   #### fcs$filter CD19+/CD4-/CD8+
 
   ## ----loop-use-threshold-CD8------------------------------------------------------------------------------
-  fcs$filt$amount$cd8 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
-    filter(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]]) %>%
-      summary()
-  })
+  # fcs$filt$amount$cd8 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+  #   filter(fcs$filt$tubes[[2]][i], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]]) %>%
+  #     summary()
+  # })
 
-  fcs$filt$pos$cd8 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
-    Subset(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]])
+  fcs$filt$pos$cd8 <- lapply(1:length(fcs$filt$tubes[[3]]), function(i) {
+    Subset(fcs$filt$tubes[[3]][i], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]])
   })
 
   ## Threshold CD19-positive cells in tube 3-6
@@ -249,10 +252,18 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #     summary()
   # })
 
-  for(j in 3:6){
+  fcs$filt$tubes[[4]] <- fcs$clean[[4]]
+
+  for(j in (3:6 + 2)){
     fcs$filt$tubes[[j]] <- lapply(1:length(fcs$filt$obj$cd19_2), function(i) {
       Subset(fcs$clean[[j]][[i]], fcs$filt$obj$cd19_2[[i]])
-    })
+    }) %>%
+      as("flowSet")
+  }
+  names(fcs$filt$tubes) <- colnames(lookup_matrix)
+
+  for(i in 1:length(fcs$filt$tubes)){
+    sampleNames(fcs$filt$tubes[[i]]) <-  sampleNames(fcs$clean[[i]])
   }
 
   ## QC
