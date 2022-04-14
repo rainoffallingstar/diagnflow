@@ -146,6 +146,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #' @param fcs diagnFCS object with non-empty slots "clean" and "filt"
 #' @param directory character(1), path to save output to, checked for existence
 #' @param id folder name of output folder, generated if not existent
+#' @param slot_in slot of fcs with data to use
 #' @param use_methods character vector of function names, e.g. "binning" for
 #'   [use_binning()]
 #' @param ... Passed to called methods
@@ -178,7 +179,8 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #' @export
 #' @importFrom magrittr add subtract multiply_by raise_to_power divide_by
 #'
-generate_mat <- function(fcs, directory, id, use_methods, ...,
+generate_mat <- function(fcs, directory, id, slot_in = "clean",
+                         use_methods, ...,
                          own_functions = FALSE,
                          verbose = FALSE,
                          save = TRUE) {
@@ -253,14 +255,14 @@ generate_mat <- function(fcs, directory, id, use_methods, ...,
 
       if (length(use_param_list[[meth]]) == 0) {
         apply2ff(fcs = fcs, fu = paste0("use_", meth),
-                 verbose = verbose)
+                 verbose = verbose, slot_in = slot_in)
       } else {
         # if(verbose) {
         #   message("Passing parameters ")
         #   utils::capture.output(utils::str(use_param_list[[meth]]))}
         apply2ff(fcs = fcs, fu = paste0("use_", meth),
                  !!!use_param_list[[meth]],
-                 verbose = verbose
+                 verbose = verbose, slot_in = slot_in
         )
       }
     }) %>%

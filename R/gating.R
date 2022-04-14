@@ -1,8 +1,8 @@
 #' Wrapper for various flow cytometry gating functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
-#' @param directory character(1), path to save output to, checked for existence
-#' @param id Folder name of output folder, folder generated if not existent
+#' @param directory character(1), path to save output to, checked for existence, ignored for now
+#' @param id Folder name of output folder, folder generated if not existent, ignored for now
 #' @param verbose Print error messages?
 #' @param gating_method Gating Function
 #' @param alpha Gating parameters as a named list, e.g. gate = 0.95
@@ -36,48 +36,17 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   }
 
 
-  ## Gating
-  ## ----loop-choose-quantile--------------------------------------------------------------------------------
+  # Gating
+  # ----loop-choose-quantile---------------------------------------------------
   fcs$opt$alpha <- alpha$gate
   message("Quantiles used for gating: ", paste(fcs$opt$alpha, collapse = ", "))
 
-  ### CD45
-  #### Threshold CD19-positive cells
-  ## ----loop-threshold-CD45---------------------------------------------------------------------------------
-  if (verbose) message("Gating for CD45")
-  fcs$filt <- list()
-  fcs$filt$obj$cd45 <- fsApply(
-    fcs$clean[[1]][[1]],
-    function(rawd) {
-      thresh(
-        marker = "CD45",
-        tube = 1, alpha_thresh = fcs$opt$alpha,
-        rawdata = rawd
-      )
-    }
-  )
 
+  ## Threshold CD19-positive cells in tube 1
+  if (verbose) message("Gating for CD19 in tube 1")
 
-  #### fcs$filter Cells
-
-  ## ----loop-use-threshold-CD45-----------------------------------------------------------------------------
-  fcs$filt$amount$cd45 <- lapply(1:length(fcs$filt$obj$cd45), function(i) {
-    fcs$filter(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd45[[i]]) %>%
-      summary()
-  })
-
-  fcs$filt$pos$cd45 <- lapply(1:length(fcs$filt$obj$cd45), function(i) {
-    Subset(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd45[[i]])
-  })
-
-
-
-  ### CD19
-  #### Threshold CD19-positive cells
-
-  ## ----loop-threshold-CD19---------------------------------------------------------------------------------
-  if (verbose) message("Gating for CD19")
-  fcs$filt$obj$cd19 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  ### ----loop-threshold-CD19--------------------------------------------------
+  fcs$filt$obj$cd19 <- fsApply(fcs$clean[[1]], function(rawd) {
     thresh(
       marker = "CD19",
       tube = 1,
@@ -86,42 +55,29 @@ gate <- function(fcs, directory, id, verbose = TRUE,
     )
   })
 
-
-  #### fcs$filter Cells
-
-  ## ----loop-use-threshold-CD19-----------------------------------------------------------------------------
+  ### ----loop-use-threshold-CD19----------------------------------------------
   fcs$filt$amount$cd19 <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
-    fcs$filter(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd19[[i]]) %>%
+    filter(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]]) %>%
       summary()
   })
 
-  fcs$filt$tubes$all <- lapply(rep("list", 2), new)
-  fcs$filt$tubes$all[[1]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
-    Subset(fcs$clean[[1]][[2]][[i]], fcs$filt$obj$cd19[[i]])
+  fcs$filt$tubes <- lapply(rep("list", 6), new)
+  fcs$filt$tubes[[1]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
+    Subset(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]])
   })
 
-
-  ## ----loop-use-threshold-CD45posCD19----------------------------------------------------------------------
-  fcs$filt$amount$cd45_cd19 <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
-    fcs$filter(fcs$filt$pos$cd45[[i]], fcs$filt$obj$cd19[[i]]) %>%
-      summary()
-  })
-
-  fcs$filt$tubes$cd45pos <- lapply(rep("list", 2), new)
-  fcs$filt$tubes$cd45pos[[1]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
-    Subset(fcs$filt$pos$cd45[[i]], fcs$filt$obj$cd19[[i]])
-  })
 
 
   #### Define Quantile for Lambda/Kappa and CD4/CD8
 
-  ## ----loop-quantile-kappa/lambda--------------------------------------------------------------------------
+  ## ----loop-quantile-kappa/lambda-------------------------------------------
   # fcs$opt$alpha2 <- c(
-  #   1-10^(-2),
-  #   1-5*10^(-2),
-  #   1-10^(-1)
+    # 1-10^(-2),
+    # 1-5*10^(-2),
+    # 1-10^(-1)
   # )
 
+  # Keeo same alpha for Kappa/Lambda
   fcs$opt$alpha2 <- fcs$opt$alpha
   fcs$opt$alpha2
 
@@ -131,7 +87,7 @@ gate <- function(fcs, directory, id, verbose = TRUE,
 
   ## ----loop-build-threshold-lambda-------------------------------------------------------------------------
   if (verbose) message("Gating for LC")
-  fcs$filt$obj$lambda <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$lambda <- fsApply(fcs$clean[[1]], function(rawd) {
     thresh(
       marker = "Lambda",
       tube = 1,
@@ -145,7 +101,7 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter CD19-positive Kappa-negative
 
   ## ----loop-build-threshold-kappa--------------------------------------------------------------------------
-  fcs$filt$obj$kappa <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$kappa <- fsApply(fcs$clean[[1]], function(rawd) {
     thresh(
       marker = "Kappa",
       tube = 1,
@@ -159,81 +115,45 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter CD19+/Kappa-/Lambda+
 
   ## ----loop-use-threshold-Lambda---------------------------------------------------------------------------
-  fcs$filt$amount$lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
-    fcs$filter(
-      fcs$filt$tubes$all[[1]][[i]],
+  fcs$filt$amount$lambda <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
+    filter(
+      fcs$filt$tubes[[1]][[i]],
       fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
     ) %>%
       summary()
   })
 
-  fcs$filt$pos$lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
+  fcs$filt$pos$lambda <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
     Subset(
-      fcs$filt$tubes$all[[1]][[i]],
+      fcs$filt$tubes[[1]][[i]],
       fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
     )
   })
-
-
-  ## ----loop-use-threshold-CD45pos-Lambda-------------------------------------------------------------------
-  fcs$filt$amount$cd45_lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
-    fcs$filter(
-      fcs$filt$tubes$cd45pos[[1]][[i]],
-      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
-    ) %>%
-      summary()
-  })
-
-  fcs$filt$pos$cd45_lambda <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
-    Subset(
-      fcs$filt$tubes$cd45pos[[1]][[i]],
-      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
-    )
-  })
-
 
   #### fcs$filter CD19+/Lambda-/Kappa+
 
   ## ----loop-use-threshold-Kappa----------------------------------------------------------------------------
-  fcs$filt$amount$kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
-    fcs$filter(
-      fcs$filt$tubes$all[[1]][[i]],
+  fcs$filt$amount$kappa <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
+    filter(
+      fcs$filt$tubes[[1]][[i]],
       fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
     ) %>%
       summary()
   })
 
-  fcs$filt$pos$kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
+  fcs$filt$pos$kappa <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
     Subset(
-      fcs$filt$tubes$all[[1]][[i]],
+      fcs$filt$tubes[[1]][[i]],
       fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
     )
   })
 
 
-  ## ----loop-use-threshold-CD45pos-Kappa--------------------------------------------------------------------
-  fcs$filt$amount$cd45_kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
-    fcs$filter(
-      fcs$filt$tubes$cd45pos[[1]][[i]],
-      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
-    ) %>%
-      summary()
-  })
-
-  fcs$filt$pos$cd45_kappa <- lapply(1:length(fcs$filt$tubes$all[[1]]), function(i) {
-    Subset(
-      fcs$filt$tubes$cd45pos[[1]][[i]],
-      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
-    )
-  })
-
-
-  ### CD3
-  #### Build Thresholds
+  ### CD3 in tube 2
+  if (verbose) message("Gating for CD3 in tube 2")
 
   ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
-  if (verbose) message("Gating for CD3")
-  fcs$filt$obj$cd3 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$cd3 <- fsApply(fcs$clean[[1]], function(rawd) {
     thresh(
       marker = "CD3",
       tube = 2,
@@ -247,12 +167,12 @@ gate <- function(fcs, directory, id, verbose = TRUE,
 
   ## ----loop-use-threshold-CD3------------------------------------------------------------------------------
   fcs$filt$amount$cd3 <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
-    fcs$filter(fcs$clean[[1]][[3]][[i]], fcs$filt$obj$cd3[[i]]) %>%
+    filter(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]]) %>%
       summary()
   })
 
-  fcs$filt$tubes$all[[2]] <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
-    Subset(fcs$clean[[1]][[3]][[i]], fcs$filt$obj$cd3[[i]])
+  fcs$filt$tubes[[2]] <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
+    Subset(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]])
   })
 
 
@@ -260,7 +180,7 @@ gate <- function(fcs, directory, id, verbose = TRUE,
 
   ## ----loop-build-threshold-CD4----------------------------------------------------------------------------
   if (verbose) message("Gating for CD4/CD8")
-  fcs$filt$obj$cd4 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$cd4 <- fsApply(fcs$clean[[1]], function(rawd) {
     thresh(
       marker = "CD4",
       tube = 2,
@@ -274,7 +194,7 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter CD8-positive
 
   ## ----loop-build-threshold-CD8----------------------------------------------------------------------------
-  fcs$filt$obj$cd8 <- fsApply(fcs$clean[[1]][[1]], function(rawd) {
+  fcs$filt$obj$cd8 <- fsApply(fcs$clean[[1]], function(rawd) {
     thresh(
       marker = "CD8",
       tube = 2,
@@ -288,37 +208,62 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #### fcs$filter CD3+/CD8-/CD4+
 
   ## ----loop-use-threshold-CD4------------------------------------------------------------------------------
-  fcs$filt$amount$cd4 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
-    fcs$filter(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]]) %>%
+  fcs$filt$amount$cd4 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+    filter(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]]) %>%
       summary()
   })
 
-  fcs$filt$pos$cd4 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
-    Subset(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]])
+  fcs$filt$pos$cd4 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+    Subset(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]])
   })
 
 
   #### fcs$filter CD19+/CD4-/CD8+
 
   ## ----loop-use-threshold-CD8------------------------------------------------------------------------------
-  fcs$filt$amount$cd8 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
-    fcs$filter(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]]) %>%
+  fcs$filt$amount$cd8 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+    filter(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]]) %>%
       summary()
   })
 
-  fcs$filt$pos$cd8 <- lapply(1:length(fcs$filt$tubes$all[[2]]), function(i) {
-    Subset(fcs$filt$tubes$all[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]])
+  fcs$filt$pos$cd8 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+    Subset(fcs$filt$tubes[[2]][[i]], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]])
   })
 
+  ## Threshold CD19-positive cells in tube 3-6
+  if (verbose) message("Gating for CD19 in tube 3-6")
+
+  ### ----loop-threshold-CD19--------------------------------------------------
+  fcs$filt$obj$cd19_2 <- fsApply(fcs$clean[[4]], function(rawd) {
+    thresh(
+      marker = "CD19",
+      tube = 3,
+      alpha_thresh = fcs$opt$alpha,
+      rawdata = rawd
+    )
+  })
+
+  ### ----loop-use-threshold-CD19----------------------------------------------
+  # fcs$filt$amount$cd19_2 <- future_lapply(1:length(fcs$filt$obj$cd19), function(i) {
+  #   filter(fcs$clean[[2]][[i]], fcs$filt$obj$cd19_2[[i]]) %>%
+  #     summary()
+  # })
+
+  for(j in 3:6){
+    fcs$filt$tubes[[j]] <- lapply(1:length(fcs$filt$obj$cd19_2), function(i) {
+      Subset(fcs$clean[[j]][[i]], fcs$filt$obj$cd19_2[[i]])
+    })
+  }
 
   ## QC
   ### How many cells are CD19- and CD3-positive?
 
   ## ----loop-CD19-pos/CD3-pos-------------------------------------------------------------------------------
-  sapply(1:length(fcs$clean[[1]][[3]]), function(i) {
-    (fcs$filter(fcs$clean[[1]][[3]][[i]], fcs$filt$obj$cd3[[i]] * fcs$filt$obj$cd19[[i]]) %>%
-       summary())$p
-  }) %>% summary()
+  # sapply(1:length(fcs$clean[[3]]), function(i) {
+  #   (filter(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]] * fcs$filt$obj$cd19[[i]]) %>%
+  #      summary())$p
+  # }) %>% summary()
+  return(fcs)
 }
 
 
@@ -467,11 +412,11 @@ create_lookup_matrix <- function(data) {
 #' @return Character Vector
 #' @export
 #'
-lookup_chan <- function(antibody, tube, lookup_matrix) {
+lookup_chan <- function(antibody, tube) {
   stopifnot(is.character(antibody))
-  lookup <- lookup_matrix[lookup_matrix$tube == "fluorophore", ][
-    lookup_matrix[tube, ] == antibody
-  ]
+  stopifnot(is.numeric(tube))
+  lookup <- rownames(lookup_matrix)[
+    which(lookup_matrix[,paste0("tube", tube)] == antibody)]
   if (length(lookup) != 1) {
     return(NA)
   }
@@ -489,13 +434,12 @@ lookup_chan <- function(antibody, tube, lookup_matrix) {
 #' @return rectangleGate
 #' @export
 #'
-thresh <- function(marker, tube,
+thresh <- function(marker, tube, rawdata,
                    alpha_thresh = c(
                      1 - 10^(-3),
                      1 - 5 * 10^(-3),
                      1 - 10^(-2)
-                   ),
-                   rawdata) {
+                   )) {
   # Look up fluorophore for antibody
   chan <- lookup_chan(marker, tube)
 
