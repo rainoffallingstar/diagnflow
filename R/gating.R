@@ -61,7 +61,7 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   #     summary()
   # })
 
-  fcs$filt$tubes <- lapply(rep("list", 8), new)
+  fcs$filt$tubes <- lapply(rep("list", length(fcs$clean)), new)
 
   fcs$filt$tubes[[1]] <- fcs$clean[[1]]
   fcs$filt$tubes[[2]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
@@ -74,9 +74,9 @@ gate <- function(fcs, directory, id, verbose = TRUE,
 
   ## ----loop-quantile-kappa/lambda-------------------------------------------
   # fcs$opt$alpha2 <- c(
-    # 1-10^(-2),
-    # 1-5*10^(-2),
-    # 1-10^(-1)
+  # 1-10^(-2),
+  # 1-5*10^(-2),
+  # 1-10^(-1)
   # )
 
   # Keeo same alpha for Kappa/Lambda
@@ -233,45 +233,48 @@ gate <- function(fcs, directory, id, verbose = TRUE,
     Subset(fcs$filt$tubes[[3]][i], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]])
   })
 
-  ## Threshold CD19-positive cells in tube 3-6
-  if (verbose) message("Gating for CD19 in tube 3-6")
+  if(length(fcs$clean) == 8){
+    ## Threshold CD19-positive cells in tube 3-6
+    if (verbose) message("Gating for CD19 in tube 3-6")
 
-  ### ----loop-threshold-CD19--------------------------------------------------
-  fcs$filt$obj$cd19_2 <- fsApply(fcs$clean[[4]], function(rawd) {
-    thresh(
-      marker = "CD19",
-      tube = 3,
-      alpha_thresh = fcs$opt$alpha,
-      rawdata = rawd
-    )
-  })
+    ### ----loop-threshold-CD19--------------------------------------------------
+    fcs$filt$obj$cd19_2 <- fsApply(fcs$clean[[4]], function(rawd) {
+      thresh(
+        marker = "CD19",
+        tube = 3,
+        alpha_thresh = fcs$opt$alpha,
+        rawdata = rawd
+      )
+    })
 
-  ### ----loop-use-threshold-CD19----------------------------------------------
-  # fcs$filt$amount$cd19_2 <- future_lapply(1:length(fcs$filt$obj$cd19), function(i) {
-  #   filter(fcs$clean[[2]][[i]], fcs$filt$obj$cd19_2[[i]]) %>%
-  #     summary()
-  # })
+    ### ----loop-use-threshold-CD19----------------------------------------------
+    # fcs$filt$amount$cd19_2 <- future_lapply(1:length(fcs$filt$obj$cd19), function(i) {
+    #   filter(fcs$clean[[2]][[i]], fcs$filt$obj$cd19_2[[i]]) %>%
+    #     summary()
+    # })
 
-  fcs$filt$tubes[[4]] <- fcs$clean[[4]]
+    fcs$filt$tubes[[4]] <- fcs$clean[[4]]
 
-  for(j in (3:6 + 2)){
-    fcs$filt$tubes[[j]] <- lapply(1:length(fcs$filt$obj$cd19_2), function(i) {
-      Subset(fcs$clean[[j]][[i]], fcs$filt$obj$cd19_2[[i]])
-    }) %>%
-      as("flowSet")
+    for(j in (3:6 + 2)){
+      fcs$filt$tubes[[j]] <- lapply(1:length(fcs$filt$obj$cd19_2), function(i) {
+        Subset(fcs$clean[[j]][[i]], fcs$filt$obj$cd19_2[[i]])
+      }) %>%
+        as("flowSet")
+    }
+
+    ## QC
+    # Check that no empty tubes
+    if(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% is.null()) %>%
+       min() == 0) warning("one tube is NULL")
+    stopifnot(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% min()) %>%
+                min() > 0)
   }
-  names(fcs$filt$tubes) <- colnames(lookup_matrix)
+
+  names(fcs$filt$tubes) <- colnames(lookup_matrix)[1:length(fcs$filt$tubes)]
 
   for(i in 1:length(fcs$filt$tubes)){
     sampleNames(fcs$filt$tubes[[i]]) <-  sampleNames(fcs$clean[[i]])
   }
-
-  ## QC
-  # Check that no empty tubes
-  if(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% is.null()) %>%
-              min() == 0) warning("one tube is NULL")
-  stopifnot(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% min()) %>%
-              min() > 0)
 
   ### How many cells are CD19- and CD3-positive?
 
@@ -315,8 +318,8 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$") {
         # Maybe unnecessary
         antib <- tibble::as_tibble_row(antib, .name_repair = "unique")
         colnames(antib) <- vctrs::vec_as_names(colnames(antib),
-          repair = "unique",
-          quiet = TRUE
+                                               repair = "unique",
+                                               quiet = TRUE
         )
       }
       return(antib)
@@ -469,8 +472,8 @@ thresh <- function(marker, tube, rawdata,
   # Return FilterObject
   # Using rlang::exec to use quasi-quotation of channel name
   rlang::exec("rectangleGate",
-    filterId = marker,
-    !!chan := c(filt_thresh, Inf)
+              filterId = marker,
+              !!chan := c(filt_thresh, Inf)
   ) %>%
     return()
 }
