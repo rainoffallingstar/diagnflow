@@ -6,8 +6,8 @@
 \usage{
 gate(
   fcs,
-  directory,
-  id,
+  directory = NULL,
+  id = NULL,
   verbose = TRUE,
   gating_method = NULL,
   alpha = NULL,
@@ -18,19 +18,19 @@ gate(
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
 
-\item{directory}{character(1), path to save output to, checked for existence, ignored for now}
+\item{directory}{character(1), path to save output to, checked for existence}
 
-\item{id}{Folder name of output folder, folder generated if not existent, ignored for now}
+\item{id}{Folder name of output folder, folder generated if not existent}
 
 \item{verbose}{Print error messages?}
 
-\item{gating_method}{Gating Function}
+\item{gating_method}{Gating Function, TODO}
 
 \item{alpha}{Gating parameters as a named list, e.g. gate = 0.95}
 
 \item{QC_plots}{Visualize every performed gating step}
 
-\item{...}{Parameters for used gating function}
+\item{...}{Parameters for used gating function, TODO}
 }
 \value{
 diagnFCS object

@@ -10,8 +10,6 @@ lookup_chan(antibody, tube)
 \item{antibody}{Character Vector of length one}
 
 \item{tube}{Tube Number}
-
-\item{lookup_matrix}{Character Matrix as created by create_lookup_matrix}
 }
 \value{
 Character Vector
