@@ -4,7 +4,7 @@
 \alias{lookup_chan}
 \title{Look up fluorophore}
 \usage{
-lookup_chan(antibody, tube, lookup_matrix)
+lookup_chan(antibody, tube)
 }
 \arguments{
 \item{antibody}{Character Vector of length one}

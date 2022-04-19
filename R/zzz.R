@@ -16,6 +16,8 @@
 #' @import flowCore
 #' @import methods
 #' @import openCyto
+#' @import ggplot2
+#' @import ggcyto
 #'
 #' @importFrom rlang ":="
 #' @importFrom rlang .data
@@ -52,3 +54,8 @@ NULL
 #' parameters passed to [preprocess()], [generate_mat()] and [model()]
 #' generated using [expand.grid()]
 "binning_grid"
+
+#' Lookup Table for markers and channels in our dataset
+#'
+#' @format A data frame
+"lookup_matrix"

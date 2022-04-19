@@ -7,8 +7,8 @@
 thresh(
   marker,
   tube,
-  alpha_thresh = c(1 - 10^(-3), 1 - 5 * 10^(-3), 1 - 10^(-2)),
-  rawdata
+  rawdata,
+  alpha_thresh = c(1 - 10^(-3), 1 - 5 * 10^(-3), 1 - 10^(-2))
 )
 }
 \arguments{
@@ -16,9 +16,9 @@ thresh(
 
 \item{tube}{Tube}
 
-\item{alpha_thresh}{Quantiles used}
-
 \item{rawdata}{Unstained flowFrame}
+
+\item{alpha_thresh}{Quantiles used}
 }
 \value{
 rectangleGate

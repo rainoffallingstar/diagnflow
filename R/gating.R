@@ -1,12 +1,13 @@
 #' Wrapper for various flow cytometry gating functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
-#' @param directory character(1), path to save output to, checked for existence, ignored for now
-#' @param id Folder name of output folder, folder generated if not existent, ignored for now
+#' @param directory character(1), path to save output to, checked for existence
+#' @param id Folder name of output folder, folder generated if not existent
 #' @param verbose Print error messages?
-#' @param gating_method Gating Function
+#' @param gating_method Gating Function, TODO
 #' @param alpha Gating parameters as a named list, e.g. gate = 0.95
-#' @param ... Parameters for used gating function
+#' @param QC_plots Visualize every performed gating step
+#' @param ... Parameters for used gating function, TODO
 #'
 #' @details
 #' Gated subpopulations are saved in slot "filt".
@@ -18,14 +19,42 @@
 #' @return diagnFCS object
 #' @export
 #'
-gate <- function(fcs, directory, id, verbose = TRUE,
+gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                  gating_method = NULL, alpha = NULL,
+                 QC_plots = FALSE,
                  ...) {
-  # ... = alpha_gate1, alpha_gate2, alpha_gate3
 
-  # -----------------------------------------
-  # TODO
-  # -----------------------------------------
+  # Checking the output folder
+  # Bare minimum of bad value handling
+  # Directory
+  if(!is.null(directory)){
+    stopifnot(length(directory) == 1)
+    stopifnot(dir.exists(directory))
+    fcs$dir$gate <- path.expand(directory)
+  } else {
+    stopifnot(!is.null(fcs$dir$preprocess))
+    fcs$dir$gate <- fcs$dir$preprocess
+    directory <- fcs$dir$preprocess
+  }
+
+  # ID
+  if(!is.null(id)){
+    if (is.numeric(id)) id <- as.character(id)
+    stopifnot(is.character(id) && length(id) == 1)
+    fcs$id$gate <- id
+  } else {
+    stopifnot(!is.null(fcs$id$preprocess))
+    fcs$id$gate <- fcs$id$preprocess
+    id <- fcs$id$preprocess
+  }
+
+  # Create directory for downstream output
+  output_dir <- file.path(directory, id)
+  if (!dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
+    dir.create(file.path(output_dir, "filt", "QC_plots"), recursive = TRUE)
+  }
+
+  # Gating modality
   if (length(gating_method) != 1 |
       !gating_method[1] %in% c("quantile", "mindens")) {
     stop(paste0(
@@ -39,7 +68,7 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   # Gating
   # ----loop-choose-quantile---------------------------------------------------
   fcs$opt$alpha <- alpha$gate
-  message("Quantiles used for gating: ", paste(fcs$opt$alpha, collapse = ", "))
+  message("Quantiles used for gating: ", paste(sort(fcs$opt$alpha), collapse = ", "))
 
 
   ## Threshold CD19-positive cells in tube 1
@@ -68,6 +97,50 @@ gate <- function(fcs, directory, id, verbose = TRUE,
     Subset(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]])
   }) %>%
     as("flowSet")
+
+  if(QC_plots){
+    if (verbose) message("Plotting QC plots for CD19 in tube 1")
+    # Progress Bar
+    pb <- utils::txtProgressBar(min = 0,
+                                max = length(fcs$clean[[2]]),
+                                style = 3)
+    # Write to pdf
+    pdf(file.path(output_dir, "filt", "QC_plots", "tube1.pdf"),
+        onefile = TRUE)
+    # Loop over samples
+    # plotlist <-  ggcyto::ggcyto(
+    #   fcs$clean[[2]], aes_string("FSC.A", lookup_chan("CD19", 1))) +
+    #   geom_hex(bins = 128)
+    plotlist <- mapply(
+      function(ff, ffname, filt, channel){
+        # update progress bar
+        utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+        # Plot
+        ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
+          geom_hex(bins = 128) +
+          scale_fill_gradientn(colours = gray.colors(9)) +
+          theme_minimal() +
+          geom_hline(yintercept = filt@min) +
+          ggtitle(paste(
+            ffname, "CD19"
+          )) +
+          scale_x_flowJo_biexp() +
+          scale_y_flowJo_biexp()
+      },
+      as(fcs$clean[[2]], "list"),
+      sampleNames(fcs$clean[[2]]),
+      fcs$filt$obj$cd19,
+      lookup_chan("CD19", 1),
+      SIMPLIFY = FALSE)
+    plotlist
+    # do.call(ggpubr::ggarrange,
+    #         list(plotlist = plotlist,
+    #              ncol = 1, nrow = 1)) %>%
+    #   print()
+    dev.off()
+    # Close Progress Bar
+    close(pb)
+  }
 
 
   #### Define Quantile for Lambda/Kappa and CD4/CD8
@@ -178,6 +251,43 @@ gate <- function(fcs, directory, id, verbose = TRUE,
   }) %>%
     as("flowSet")
 
+  if(QC_plots){
+    if (verbose) message("Plotting QC plots for CD3 in tube 2")
+    # Progress Bar
+    pb <- utils::txtProgressBar(min = 0,
+                                max = length(fcs$clean[[3]]),
+                                style = 3)
+    # Write to pdf
+    pdf(file.path(output_dir, "filt", "QC_plots", "tube2.pdf"),
+        onefile = TRUE)
+    # Loop over samples
+    plotlist <- mapply(
+      function(ff, ffname, filt, channel){
+        # update progress bar
+        utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+        # Plot
+        ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
+          geom_hex(bins = 128) +
+          scale_fill_gradientn(colours = gray.colors(9)) +
+          theme_minimal() +
+          geom_hline(yintercept = filt@min) +
+          ggtitle(paste(
+            ffname, "CD3"
+          )) +
+          scale_x_flowJo_biexp() +
+          scale_y_flowJo_biexp()
+      },
+      as(fcs$clean[[3]], "list"),
+      sampleNames(fcs$clean[[3]]),
+      fcs$filt$obj$cd3,
+      lookup_chan("CD3", 2),
+      SIMPLIFY = FALSE)
+    plotlist
+    dev.off()
+    # Close Progress Bar
+    close(pb)
+  }
+
 
   #### fcs$filter CD4-positive
 
@@ -260,6 +370,44 @@ gate <- function(fcs, directory, id, verbose = TRUE,
         Subset(fcs$clean[[j]][[i]], fcs$filt$obj$cd19_2[[i]])
       }) %>%
         as("flowSet")
+
+      if(QC_plots){
+        if (verbose) message("Plotting QC plots for CD19 in tube ", j - 2)
+        # Progress Bar
+        pb <- utils::txtProgressBar(min = 0,
+                                    max = length(fcs$clean[[2]]),
+                                    style = 3)
+        # Write to pdf
+        pdf(file.path(output_dir, "filt", "QC_plots",
+                      paste0("tube", j - 2, ".pdf")),
+            onefile = TRUE)
+        # Loop over samples
+        plotlist <- mapply(
+          function(ff, ffname, filt){
+            # update progress bar
+            utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+            # Plot
+            ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
+              geom_hex(bins = 128) +
+              scale_fill_gradientn(colours = gray.colors(9)) +
+              theme_minimal() +
+              geom_hline(yintercept = filt@min) +
+              ggtitle(paste(
+                ffname, "CD19"
+              )) +
+              scale_x_flowJo_biexp() +
+              scale_y_flowJo_biexp()
+          },
+          as(fcs$clean[[j]], "list"),
+          sampleNames(fcs$clean[[j]]),
+          fcs$filt$obj$cd19_2,
+          lookup_chan("CD19", j),
+          SIMPLIFY = FALSE)
+        plotlist
+        dev.off()
+        # Close Progress Bar
+        close(pb)
+      }
     }
 
     ## QC
@@ -427,7 +575,6 @@ create_lookup_matrix <- function(data) {
 #' Quickly look up a fluorophore for a specified antibody
 #' @param antibody Character Vector of length one
 #' @param tube Tube Number
-#' @param lookup_matrix Character Matrix as created by create_lookup_matrix
 #'
 #' @return Character Vector
 #' @export

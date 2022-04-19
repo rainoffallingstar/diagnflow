@@ -11,21 +11,24 @@ gate(
   verbose = TRUE,
   gating_method = NULL,
   alpha = NULL,
+  QC_plots = FALSE,
   ...
 )
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
 
-\item{directory}{character(1), path to save output to, checked for existence}
+\item{directory}{character(1), path to save output to, checked for existence, ignored for now}
 
-\item{id}{Folder name of output folder, folder generated if not existent}
+\item{id}{Folder name of output folder, folder generated if not existent, ignored for now}
 
 \item{verbose}{Print error messages?}
 
 \item{gating_method}{Gating Function}
 
 \item{alpha}{Gating parameters as a named list, e.g. gate = 0.95}
+
+\item{QC_plots}{Visualize every performed gating step}
 
 \item{...}{Parameters for used gating function}
 }

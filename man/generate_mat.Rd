@@ -8,6 +8,7 @@ generate_mat(
   fcs,
   directory,
   id,
+  slot_in = "clean",
   use_methods,
   ...,
   own_functions = FALSE,
@@ -21,6 +22,8 @@ generate_mat(
 \item{directory}{character(1), path to save output to, checked for existence}
 
 \item{id}{folder name of output folder, generated if not existent}
+
+\item{slot_in}{slot of fcs with data to use}
 
 \item{use_methods}{character vector of function names, e.g. "binning" for
 \code{\link[=use_binning]{use_binning()}}}
