@@ -404,7 +404,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
           as(fcs$clean[[j]], "list"),
           sampleNames(fcs$clean[[j]]),
           fcs$filt$obj$cd19_2,
-          lookup_chan("CD19", j),
+          lookup_chan("CD19", j - 2),
           SIMPLIFY = FALSE)
         for(plo in plotlist) {
           utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)

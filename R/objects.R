@@ -7,7 +7,8 @@
 #' @return S3 Object of Class diagnFCS
 #' @export
 load_slots <- function(fcs, directory, verbose = FALSE) {
-  files <- list.files(directory, full.names = FALSE, recursive = TRUE)
+  files <- list.files(directory, full.names = FALSE, recursive = TRUE) %>%
+    stringr::str_subset("pdf$", negate = TRUE)
   for(file in files){
     struc <- strsplit(file, "\\.")[[1]][[1]] %>% strsplit("/") %>% unlist()
     if(verbose) message(paste(struc, collapse = " > "))

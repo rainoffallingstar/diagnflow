@@ -280,14 +280,14 @@ generate_mat <- function(fcs, directory, id, slot_in = "clean",
 #' Transform the matrix generated in generate_mat
 #'
 #' @param fcs A diagnFCS object with the matrix raw in the slot $mod$train
-#' @param directory character(1), path to save output to, checked for existence
-#' @param id folder name of output folder, generated if not existent
+#' @param directory character(1), path to save output to, checked for existence, TODO
+#' @param id folder name of output folder, generated if not existent, TODO
 #' @param transform_methods character vector of function names that receive and
-#'   output a matrix, may be a formula
-#' @param ... Passed to called methods
+#'   output a matrix, may be a formula, TODO
+#' @param ... Passed to called methods, TODO
 #' @param dummy Logical(1), Generate Dummy-Variables?
 #' @param own_functions logical(1), Does the user also provide their own
-#'   functions in use_methods
+#'   functions in use_methods, TODO
 #' @param verbose logical(1), Should the function output progress messages
 #'
 #' @return A diagnFCS object with the matrix clean in the slot $mod$train
@@ -298,8 +298,10 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
                           dummy = FALSE,
                           own_functions = FALSE,
                           verbose = FALSE){
-  # TODO apply transform_methods if it appears necessary downstream
-  fcs$mod$train$clean <- fcs$mod$train$raw
-  # TODO saveRDS
+  if(dummy) {
+    fcs$mod$train$clean <- fcs$mod$train$raw
+  } else {
+    fcs$mod$train$clean <- fcs$mod$train$raw
+  }
   return(fcs)
 }
