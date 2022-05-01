@@ -11,6 +11,7 @@ transform_mat(
   transform_methods = NULL,
   ...,
   dummy = FALSE,
+  filt = FALSE,
   own_functions = FALSE,
   verbose = FALSE
 )
@@ -18,19 +19,21 @@ transform_mat(
 \arguments{
 \item{fcs}{A diagnFCS object with the matrix raw in the slot $mod$train}
 
-\item{directory}{character(1), path to save output to, checked for existence}
+\item{directory}{character(1), path to save output to, checked for existence, TODO}
 
-\item{id}{folder name of output folder, generated if not existent}
+\item{id}{folder name of output folder, generated if not existent, TODO}
 
 \item{transform_methods}{character vector of function names that receive and
-output a matrix, may be a formula}
+output a matrix, may be a formula, TODO}
 
-\item{...}{Passed to called methods}
+\item{...}{Passed to called methods, TODO}
 
 \item{dummy}{Logical(1), Generate Dummy-Variables?}
 
+\item{filt}{Logical(1), Append parameters generated from \code{\link[=gate]{gate()}}?}
+
 \item{own_functions}{logical(1), Does the user also provide their own
-functions in use_methods}
+functions in use_methods, TODO}
 
 \item{verbose}{logical(1), Should the function output progress messages}
 }

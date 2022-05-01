@@ -285,7 +285,7 @@ generate_mat <- function(fcs, directory, id, slot_in = "clean",
 #' @param transform_methods character vector of function names that receive and
 #'   output a matrix, may be a formula, TODO
 #' @param ... Passed to called methods, TODO
-#' @param dummy Logical(1), Generate Dummy-Variables?
+#' @param filt Logical(1), Append parameters generated from [gate()]?
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in use_methods, TODO
 #' @param verbose logical(1), Should the function output progress messages
@@ -295,13 +295,77 @@ generate_mat <- function(fcs, directory, id, slot_in = "clean",
 transform_mat <- function(fcs, directory = NULL, id = NULL,
                           transform_methods = NULL,
                           ...,
-                          dummy = FALSE,
+                          filt = FALSE,
                           own_functions = FALSE,
                           verbose = FALSE){
-  if(dummy) {
-    fcs$mod$train$clean <- fcs$mod$train$raw
+  if(filt) {
+    if(verbose) message("Creating dummy variables")
+    fcs$mod$train$clean <- fcs$mod$train$raw %>%
+      cbind(tibble::tibble(CD19.perc = sapply(fcs$filt$amount$cd19, function(x) x$p),
+            CD3.perc = sapply(fcs$filt$amount$cd3, function(x) x$p),
+            CD4.perc = sapply(fcs$filt$amount$cd4, function(x) x[[1]]$p),
+            CD8.perc = sapply(fcs$filt$amount$cd8, function(x) x[[1]]$p),
+            Kappa.perc = sapply(fcs$filt$amount$kappa, function(x) x[[1]]$p),
+            Lambda.perc = sapply(fcs$filt$amount$lambda, function(x) x[[1]]$p),
+            # Dummy Variables
+            # CD4-CD8-Ratio
+            CD4.CD8 = sapply(1:length(fcs$filt$amount$cd4),
+                             function(x){
+                               (fcs$filt$amount$cd4[[x]][[1]]$true + 1) /
+                                 (fcs$filt$amount$cd8[[x]][[1]]$true + 1)
+                             }),
+            # CD4-CD8-Ratio
+            CD4.CD8.log = sapply(1:length(fcs$filt$amount$cd4),
+                                 function(x){
+                                   log(fcs$filt$amount$cd4[[x]][[1]]$true + 1) -
+                                     log(fcs$filt$amount$cd8[[x]][[1]]$true + 1)
+                                 }),
+            # Lambda*Kappa (Light Chain Expression)
+            LambdaXKappa = mapply(function(x, y){x[[1]]$true * y[[1]]$true},
+                                  fcs$filt$amount$kappa,
+                                  fcs$filt$amount$lambda),
+            # Log Lambda*Kappa (Light Chain Expression)
+            LambdaXKappa.log = mapply(function(x, y){
+              log(x[[1]]$true * y[[1]]$true + 1)},
+                                      fcs$filt$amount$kappa,
+                                      fcs$filt$amount$lambda),
+            # Lambda+Kappa (Light Chain Expression)
+            LambdaPKappa = mapply(function(x, y){x[[1]]$true + y[[1]]$true},
+                                  fcs$filt$amount$kappa,
+                                  fcs$filt$amount$lambda),
+            # Log Lambda+Kappa (Light Chain Expression)
+            LambdaPKappa.log = mapply(function(x, y){
+              log(x[[1]]$true + y[[1]]$true + 1)},
+                                      fcs$filt$amount$kappa,
+                                      fcs$filt$amount$lambda),
+            # Lambda-Kappa-Diff. (Light Chain Restriction)
+            Lambda.Kappa.abs = mapply(lambda_kappa_diff,
+                                      fcs$filt$amount$kappa,
+                                      fcs$filt$amount$lambda) %>%
+              abs(),
+            # Lambda-Kappa-Diff. (Light Chain Restriction)
+            Lambda.Kappa.squ = mapply(lambda_kappa_diff,
+                                      fcs$filt$amount$kappa,
+                                      fcs$filt$amount$lambda) %>%
+              `^`(2),
+            # Lambda-Kappa-Diff. (Light Chain Restriction)
+            Lambda.Kappa.log = mapply(lambda_kappa_diff,
+                                      fcs$filt$amount$kappa,
+                                      fcs$filt$amount$lambda) %>%
+              `^`(2) %>%
+              `+`(1) %>%
+              log()))
   } else {
     fcs$mod$train$clean <- fcs$mod$train$raw
   }
+
   return(fcs)
+}
+
+lambda_kappa_diff <- function(x, y){
+  (x[[1]]$true - y[[1]]$true)
+}
+
+lambda_kappa_rat <- function(x, y){
+  log(x[[1]]$true + 1) - log(y[[1]]$true + 1)
 }

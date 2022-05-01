@@ -56,7 +56,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   # Gating modality
   if (length(gating_method) != 1 |
-      !gating_method[1] %in% c("quantile", "mindens")) {
+      !gating_method[1] %in% c("quantile", "norm2", "mindens")) {
     stop(paste0(
       "'",
       paste0(gating_method, collapse = "', '"),
@@ -75,27 +75,35 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   if (verbose) message("Gating for CD19 in tube 1")
 
   ### ----loop-threshold-CD19--------------------------------------------------
-  fcs$filt$obj$cd19 <- fsApply(fcs$clean[[1]], function(rawd) {
+  fcs$filt$obj$cd19 <- mapply(function(rawdata, data) {
     thresh(
       marker = "CD19",
       tube = 1,
       alpha_thresh = fcs$opt$alpha,
-      rawdata = rawd
+      gating_method = gating_method,
+      rawdata = rawdata,
+      data = data
     )
-  })
+  },
+  fcs$clean[[1]],
+  fcs$clean[[2]])
 
   ### ----loop-use-threshold-CD19----------------------------------------------
-  # fcs$filt$amount$cd19 <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
-  #   filter(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]]) %>%
-  #     summary()
-  # })
+  fcs$filt$amount$cd19 <- mapply(function(data, filt) {
+    filter(data, filt) %>%
+      summary()
+  },
+  fcs$clean[[2]],
+  fcs$filt$obj$cd19)
 
   fcs$filt$tubes <- lapply(rep("list", length(fcs$clean)), new)
 
   fcs$filt$tubes[[1]] <- fcs$clean[[1]]
-  fcs$filt$tubes[[2]] <- lapply(1:length(fcs$filt$obj$cd19), function(i) {
-    Subset(fcs$clean[[2]][[i]], fcs$filt$obj$cd19[[i]])
-  }) %>%
+  fcs$filt$tubes[[2]] <- mapply(function(data, filt) {
+    Subset(data, filt)
+  },
+  fcs$clean[[2]],
+  fcs$filt$obj$cd19) %>%
     as("flowSet")
 
   if(QC_plots){
@@ -116,21 +124,29 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         # update progress bar
         utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
         # Plot
-        ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
-          geom_hex(bins = 128) +
-          scale_fill_gradientn(colours = gray.colors(9)) +
-          theme_minimal() +
-          geom_vline(xintercept = filt@min) +
-          ggtitle(paste(
-            ffname, "CD19"
-          )) +
-          scale_x_flowjo_biexp()
+        list(ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
+               geom_hex(bins = 128) +
+               scale_fill_gradientn(colours = gray.colors(9)) +
+               theme_minimal() +
+               ggtitle(paste(
+                 ffname, "CD19"
+               )) +
+               scale_x_flowjo_biexp(),
+
+             ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
+               geom_hex(bins = 128) +
+               scale_fill_gradientn(colours = gray.colors(9)) +
+               theme_minimal() +
+               ggtitle(paste(
+                 ffname, "CD19", "Filtered"
+               )) +
+               scale_x_flowjo_biexp())
       },
       as(fcs$clean[[2]], "list"),
       sampleNames(fcs$clean[[2]]),
-      fcs$filt$obj$cd19,
+      as(fcs$filt$tubes[[2]], "list"),
       lookup_chan("CD19", 1),
-      SIMPLIFY = FALSE)
+      SIMPLIFY = FALSE) %>% purrr::flatten()
     for(plo in plotlist) {
       utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
       print(plo)
@@ -164,93 +180,118 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-build-threshold-lambda-------------------------------------------------------------------------
   if (verbose) message("Gating for LC")
-  fcs$filt$obj$lambda <- fsApply(fcs$clean[[1]], function(rawd) {
+  fcs$filt$obj$lambda <- mapply(function(rawdata, data) {
     thresh(
       marker = "Lambda",
       tube = 1,
       alpha_thresh = fcs$opt$alpha2,
-      rawdata = rawd
+      gating_method = gating_method,
+      rawdata = rawdata,
+      data = data
     )
-  })
+  },
+  fcs$clean[[1]],
+  fcs$filt$tubes[[2]])
 
 
 
   #### fcs$filter CD19-positive Kappa-negative
 
   ## ----loop-build-threshold-kappa--------------------------------------------------------------------------
-  fcs$filt$obj$kappa <- fsApply(fcs$clean[[1]], function(rawd) {
+  fcs$filt$obj$kappa <- mapply(function(rawdata, data) {
     thresh(
       marker = "Kappa",
       tube = 1,
       alpha_thresh = fcs$opt$alpha2,
-      rawdata = rawd
+      gating_method = gating_method,
+      rawdata = rawdata,
+      data = data
     )
-  })
+  },
+  fcs$clean[[1]],
+  fcs$filt$tubes[[2]]
+  )
 
 
 
   #### fcs$filter CD19+/Kappa-/Lambda+
 
   ## ----loop-use-threshold-Lambda---------------------------------------------------------------------------
-  # fcs$filt$amount$lambda <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
-  #   filter(
-  #     fcs$filt$tubes[[1]][i],
-  #     fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
-  #   ) %>%
-  #     summary()
-  # })
+  fcs$filt$amount$lambda <- mapply(function(data, filt, filt2) {
+    filter(
+      data,
+      filt & !filt2
+    ) %>%
+      summary()
+  },
+  fcs$filt$tubes[[2]],
+  fcs$filt$obj$lambda,
+  fcs$filt$obj$kappa)
 
-  fcs$filt$pos$lambda <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+  fcs$filt$pos$lambda <- mapply(function(data, filt, filt2) {
     Subset(
-      fcs$filt$tubes[[2]][i],
-      fcs$filt$obj$lambda[[i]] & !fcs$filt$obj$kappa[[i]]
+      data,
+      filt & !filt2
     )
-  })
+  },
+  fcs$filt$tubes[[2]],
+  fcs$filt$obj$lambda,
+  fcs$filt$obj$kappa)
 
   #### fcs$filter CD19+/Lambda-/Kappa+
 
   ## ----loop-use-threshold-Kappa----------------------------------------------------------------------------
-  # fcs$filt$amount$kappa <- lapply(1:length(fcs$filt$tubes[[1]]), function(i) {
-  #   filter(
-  #     fcs$filt$tubes[[1]][i],
-  #     fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
-  #   ) %>%
-  #     summary()
-  # })
+  fcs$filt$amount$kappa <- mapply(function(data, filt, filt2) {
+    filter(
+      data,
+      !filt & filt2
+    ) %>%
+      summary()
+  },
+  fcs$filt$tubes[[2]],
+  fcs$filt$obj$lambda,
+  fcs$filt$obj$kappa)
 
-  fcs$filt$pos$kappa <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
+  fcs$filt$pos$kappa <- mapply(function(data, filt, filt2) {
     Subset(
-      fcs$filt$tubes[[2]][i],
-      fcs$filt$obj$kappa[[i]] & !fcs$filt$obj$lambda[[i]]
+      data,
+      !filt & filt2
     )
-  })
+  },
+  fcs$filt$tubes[[2]],
+  fcs$filt$obj$lambda,
+  fcs$filt$obj$kappa)
 
 
   ### CD3 in tube 2
   if (verbose) message("Gating for CD3 in tube 2")
 
   ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
-  fcs$filt$obj$cd3 <- fsApply(fcs$clean[[1]], function(rawd) {
+  fcs$filt$obj$cd3 <- mapply(function(rawdata, data) {
     thresh(
       marker = "CD3",
       tube = 2,
       alpha_thresh = fcs$opt$alpha,
-      rawdata = rawd
+      gating_method = gating_method,
+      rawdata = rawdata,
+      data = data
     )
-  })
+  },
+  fcs$clean[[1]],
+  fcs$clean[[3]])
 
 
   #### fcs$filter Cells
 
   ## ----loop-use-threshold-CD3------------------------------------------------------------------------------
-  # fcs$filt$amount$cd3 <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
-  #   filter(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]]) %>%
-  #     summary()
-  # })
+  fcs$filt$amount$cd3 <- mapply(function(data, filt) {
+    filter(data, filt) %>%
+      summary()
+  }, fcs$clean[[3]], fcs$filt$obj$cd3)
 
-  fcs$filt$tubes[[3]] <- lapply(1:length(fcs$filt$obj$cd3), function(i) {
-    Subset(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]])
-  }) %>%
+  fcs$filt$tubes[[3]] <- mapply(function(data, filt) {
+    Subset(data, filt)
+  }, fcs$clean[[3]], fcs$filt$obj$cd3) %>%
     as("flowSet")
 
   if(QC_plots){
@@ -268,21 +309,30 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         # update progress bar
         utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
         # Plot
-        ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
-          geom_hex(bins = 128) +
-          scale_fill_gradientn(colours = gray.colors(9)) +
-          theme_minimal() +
-          geom_vline(xintercept = filt@min) +
-          ggtitle(paste(
-            ffname, "CD3"
-          )) +
-          scale_x_flowjo_biexp()
+        list(ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
+               geom_hex(bins = 128) +
+               scale_fill_gradientn(colours = gray.colors(9)) +
+               theme_minimal() +
+               ggtitle(paste(
+                 ffname, "CD3"
+               )) +
+               scale_x_flowjo_biexp(),
+
+
+             ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
+               geom_hex(bins = 128) +
+               scale_fill_gradientn(colours = gray.colors(9)) +
+               theme_minimal() +
+               ggtitle(paste(
+                 ffname, "CD3", "Filtered"
+               )) +
+               scale_x_flowjo_biexp())
       },
       as(fcs$clean[[3]], "list"),
       sampleNames(fcs$clean[[3]]),
-      fcs$filt$obj$cd3,
+      as(fcs$filt$tubes[[3]], "list"),
       lookup_chan("CD3", 2),
-      SIMPLIFY = FALSE)
+      SIMPLIFY = FALSE) %>% purrr::flatten()
     for(plo in plotlist) {
       utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
       print(plo)
@@ -297,69 +347,65 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-build-threshold-CD4----------------------------------------------------------------------------
   if (verbose) message("Gating for CD4/CD8")
-  fcs$filt$obj$cd4 <- fsApply(fcs$clean[[1]], function(rawd) {
+  fcs$filt$obj$cd4 <- mapply(function(rawdata, data) {
     thresh(
       marker = "CD4",
       tube = 2,
       alpha_thresh = fcs$opt$alpha,
-      rawdata = rawd
+      gating_method = gating_method,
+      rawdata = rawdata,
+      data = data
     )
-  })
+  }, fcs$clean[[1]], fcs$filt$tubes[[3]])
 
 
 
   #### fcs$filter CD8-positive
 
   ## ----loop-build-threshold-CD8----------------------------------------------------------------------------
-  fcs$filt$obj$cd8 <- fsApply(fcs$clean[[1]], function(rawd) {
+  fcs$filt$obj$cd8 <- mapply(function(rawdata, data) {
     thresh(
       marker = "CD8",
       tube = 2,
       alpha_thresh = fcs$opt$alpha,
-      rawdata = rawd
+      gating_method = gating_method,
+      rawdata = rawdata,
+      data = data
     )
-  })
+  }, fcs$clean[[1]], fcs$filt$tubes[[3]])
 
 
 
   #### fcs$filter CD3+/CD8-/CD4+
 
   ## ----loop-use-threshold-CD4------------------------------------------------------------------------------
-  # fcs$filt$amount$cd4 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
-  #   filter(fcs$filt$tubes[[2]][i], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]]) %>%
-  #     summary()
-  # })
+  fcs$filt$amount$cd4 <- mapply(function(data, filt, filt2) {
+    filter(data, filt & !filt2) %>%
+      summary()
+  }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
-  fcs$filt$pos$cd4 <- lapply(1:length(fcs$filt$tubes[[3]]), function(i) {
-    Subset(fcs$filt$tubes[[3]][i], fcs$filt$obj$cd4[[i]] & !fcs$filt$obj$cd8[[i]])
-  })
+  fcs$filt$pos$cd4 <- mapply(function(data, filt, filt2) {
+    Subset(data, filt & !filt2)
+  }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
 
   #### fcs$filter CD19+/CD4-/CD8+
 
   ## ----loop-use-threshold-CD8------------------------------------------------------------------------------
-  # fcs$filt$amount$cd8 <- lapply(1:length(fcs$filt$tubes[[2]]), function(i) {
-  #   filter(fcs$filt$tubes[[2]][i], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]]) %>%
-  #     summary()
-  # })
+  fcs$filt$amount$cd8 <- mapply(function(data, filt, filt2) {
+    filter(data, !filt & filt2) %>%
+      summary()
+  }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
-  fcs$filt$pos$cd8 <- lapply(1:length(fcs$filt$tubes[[3]]), function(i) {
-    Subset(fcs$filt$tubes[[3]][i], fcs$filt$obj$cd8[[i]] & !fcs$filt$obj$cd4[[i]])
-  })
+  fcs$filt$pos$cd8 <- mapply(function(data, filt, filt2) {
+    Subset(data, !filt & filt2)
+  }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
   if(length(fcs$clean) == 8){
     ## Threshold CD19-positive cells in tube 3-6
     if (verbose) message("Gating for CD19 in tube 3-6")
 
-    ### ----loop-threshold-CD19--------------------------------------------------
-    fcs$filt$obj$cd19_2 <- fsApply(fcs$clean[[4]], function(rawd) {
-      thresh(
-        marker = "CD19",
-        tube = 3,
-        alpha_thresh = fcs$opt$alpha,
-        rawdata = rawd
-      )
-    })
+
 
     ### ----loop-use-threshold-CD19----------------------------------------------
     # fcs$filt$amount$cd19_2 <- future_lapply(1:length(fcs$filt$obj$cd19), function(i) {
@@ -370,9 +416,21 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     fcs$filt$tubes[[4]] <- fcs$clean[[4]]
 
     for(j in (3:6 + 2)){
-      fcs$filt$tubes[[j]] <- lapply(1:length(fcs$filt$obj$cd19_2), function(i) {
-        Subset(fcs$clean[[j]][[i]], fcs$filt$obj$cd19_2[[i]])
-      }) %>%
+      ### ----loop-threshold-CD19--------------------------------------------------
+      fcs$filt$obj$cd19_2 <- mapply(function(rawdata, data) {
+        thresh(
+          marker = "CD19",
+          tube = j - 2,
+          alpha_thresh = fcs$opt$alpha,
+          gating_method = gating_method,
+          rawdata = rawdata,
+          data = data
+        )
+      }, fcs$clean[[4]], fcs$clean[[j]])
+
+      fcs$filt$tubes[[j]] <- mapply(function(data, filt) {
+        Subset(data, filt)
+      }, fcs$clean[[j]], fcs$filt$obj$cd19_2) %>%
         as("flowSet")
 
       if(QC_plots){
@@ -391,21 +449,29 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
             # update progress bar
             utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
             # Plot
-            ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
-              geom_hex(bins = 128) +
-              scale_fill_gradientn(colours = gray.colors(9)) +
-              theme_minimal() +
-              geom_vline(xintercept = filt@min) +
-              ggtitle(paste(
-                ffname, "CD19"
-              )) +
-              scale_x_flowjo_biexp()
+            list(ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
+                   geom_hex(bins = 128) +
+                   scale_fill_gradientn(colours = gray.colors(9)) +
+                   theme_minimal() +
+                   ggtitle(paste(
+                     ffname, "CD19"
+                   )) +
+                   scale_x_flowjo_biexp(),
+
+                 ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
+                   geom_hex(bins = 128) +
+                   scale_fill_gradientn(colours = gray.colors(9)) +
+                   theme_minimal() +
+                   ggtitle(paste(
+                     ffname, "CD19", "Filtered"
+                   )) +
+                   scale_x_flowjo_biexp())
           },
           as(fcs$clean[[j]], "list"),
           sampleNames(fcs$clean[[j]]),
-          fcs$filt$obj$cd19_2,
+          as(fcs$filt$tubes[[j]], "list"),
           lookup_chan("CD19", j - 2),
-          SIMPLIFY = FALSE)
+          SIMPLIFY = FALSE) %>% purrr::flatten()
         for(plo in plotlist) {
           utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
           print(plo)
@@ -603,11 +669,15 @@ lookup_chan <- function(antibody, tube) {
 #' @param tube Tube
 #' @param alpha_thresh Quantiles used
 #' @param rawdata Unstained flowFrame
+#' @param gating_method Used gating Method
+#' @param data Stained flowFrame, not necessary for gating_method = "quantile"
 #'
-#' @return rectangleGate
+#' @return rectangleGate for gating_method = "quantile"
 #' @export
 #'
-thresh <- function(marker, tube, rawdata,
+thresh <- function(marker, tube,
+                   rawdata, gating_method = "quantile",
+                   data = NULL,
                    alpha_thresh = c(
                      1 - 10^(-3),
                      1 - 5 * 10^(-3),
@@ -617,16 +687,25 @@ thresh <- function(marker, tube, rawdata,
   chan <- lookup_chan(marker, tube)
 
   # Calculate threshold from raw data
-  filt_thresh <-
-    flowCore::exprs(rawdata)[, chan] %>%
-    stats::quantile(probs = alpha_thresh, type = 7) %>%
-    mean()
+  if(gating_method == "quantile"){
+    if(nrow(rawdata) == 0){
+      filt_thresh <- 0
+    } else {
+      filt_thresh <-
+        flowCore::exprs(rawdata)[, chan] %>%
+        stats::quantile(probs = alpha_thresh, type = 7) %>%
+        mean()
+    }
 
-  # Return FilterObject
-  # Using rlang::exec to use quasi-quotation of channel name
-  rlang::exec("rectangleGate",
-              filterId = marker,
-              !!chan := c(filt_thresh, Inf)
-  ) %>%
-    return()
+    # Return FilterObject
+    # Using rlang::exec to use quasi-quotation of channel name
+    rlang::exec("rectangleGate",
+                filterId = marker,
+                !!chan := c(filt_thresh, Inf))
+  } else if(gating_method == "norm2"){
+    flowStats::norm2Filter(chan, "SSC.A", filterId = marker)
+  }  else if(gating_method == "mindens"){
+    # flowStats::curv1Filter(chan, filterId = marker, bwFac=2)
+    flowStats::rangeFilter(chan, filterId = marker, sd = 0) %>% return()
+  }
 }
