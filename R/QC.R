@@ -50,12 +50,12 @@ apply_QC2ff <- function(fcs, fu,
   #   if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
   # }
   if (is.null(filter_list)) {
-    fcs[[slot_out]] <- future_lapply(
+    fcs[[slot_out]] <- lapply(
       fcs[[slot_in]],
       function(tube) {
-        future_lapply(as(tube, "list"), function(elem) {
+       future_mapply(function(elem) {
           fu(elem, ...)
-        }) %>%
+        }, tube, SIMPLIFY = FALSE) %>%
           as("flowSet")
       },
       future.seed = TRUE
@@ -283,9 +283,10 @@ QC_debris <- function(fcs,
 QC_transf <- function(fcs, fun = "mclMultivArcSinh",
                       slot_in = "clean", slot_out = "clean",
                       verbose = FALSE) {
+  if(verbose) message("Transforming data using ", fun)
   apply_QC2ff(fcs, function(tube){
     flowTrans::flowTrans(tube, fun,
-                         colnames(tube), n2f = FALSE,
+                         colnames(tube)[-(1:4)], n2f = FALSE,
                          parameters.only = FALSE)$result},
     slot_in = slot_in, slot_out = slot_out, verbose = verbose)
 
