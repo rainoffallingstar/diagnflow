@@ -8,6 +8,8 @@ thresh(
   marker,
   tube,
   rawdata,
+  gating_method = "quantile",
+  data = NULL,
   alpha_thresh = c(1 - 10^(-3), 1 - 5 * 10^(-3), 1 - 10^(-2))
 )
 }
@@ -18,10 +20,14 @@ thresh(
 
 \item{rawdata}{Unstained flowFrame}
 
+\item{gating_method}{Used gating Method}
+
+\item{data}{Stained flowFrame, not necessary for gating_method = "quantile"}
+
 \item{alpha_thresh}{Quantiles used}
 }
 \value{
-rectangleGate
+rectangleGate for gating_method = "quantile"
 }
 \description{
 To implement: Use basic clustering here.

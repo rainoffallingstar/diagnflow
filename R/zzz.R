@@ -17,7 +17,6 @@
 #' @import methods
 #' @import openCyto
 #' @import ggplot2
-#' @import ggcyto
 #'
 #' @importFrom rlang ":="
 #' @importFrom rlang .data

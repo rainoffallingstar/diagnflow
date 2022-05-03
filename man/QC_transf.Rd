@@ -4,12 +4,24 @@
 \alias{QC_transf}
 \title{Title}
 \usage{
-QC_transf(fcs, alpha_transf = "log")
+QC_transf(
+  fcs,
+  fun = "mclMultivArcSinh",
+  slot_in = "clean",
+  slot_out = "clean",
+  verbose = FALSE
+)
 }
 \arguments{
 \item{fcs}{A diagnFCS object}
 
-\item{alpha_transf}{Transformation}
+\item{fun}{Transformation}
+
+\item{slot_in}{Passed to QC_transf}
+
+\item{slot_out}{Passed to QC_transf}
+
+\item{verbose}{Passed to QC_transf}
 }
 \value{
 A diagnFCS object

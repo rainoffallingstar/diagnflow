@@ -130,8 +130,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                theme_minimal() +
                ggtitle(paste(
                  ffname, "CD19"
-               )) +
-               scale_x_flowjo_biexp(),
+               )),
 
              ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
                geom_hex(bins = 128) +
@@ -139,8 +138,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                theme_minimal() +
                ggtitle(paste(
                  ffname, "CD19", "Filtered"
-               )) +
-               scale_x_flowjo_biexp())
+               )))
       },
       as(fcs$clean[[2]], "list"),
       sampleNames(fcs$clean[[2]]),
@@ -315,8 +313,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                theme_minimal() +
                ggtitle(paste(
                  ffname, "CD3"
-               )) +
-               scale_x_flowjo_biexp(),
+               )),
 
 
              ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
@@ -325,8 +322,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                theme_minimal() +
                ggtitle(paste(
                  ffname, "CD3", "Filtered"
-               )) +
-               scale_x_flowjo_biexp())
+               )))
       },
       as(fcs$clean[[3]], "list"),
       sampleNames(fcs$clean[[3]]),
@@ -455,8 +451,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                    theme_minimal() +
                    ggtitle(paste(
                      ffname, "CD19"
-                   )) +
-                   scale_x_flowjo_biexp(),
+                   )),
 
                  ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
                    geom_hex(bins = 128) +
@@ -464,8 +459,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                    theme_minimal() +
                    ggtitle(paste(
                      ffname, "CD19", "Filtered"
-                   )) +
-                   scale_x_flowjo_biexp())
+                   )))
           },
           as(fcs$clean[[j]], "list"),
           sampleNames(fcs$clean[[j]]),
@@ -706,6 +700,6 @@ thresh <- function(marker, tube,
     flowStats::norm2Filter(chan, "SSC.A", filterId = marker)
   }  else if(gating_method == "mindens"){
     # flowStats::curv1Filter(chan, filterId = marker, bwFac=2)
-    flowStats::rangeFilter(chan, filterId = marker, sd = 0) %>% return()
+    flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
   }
 }

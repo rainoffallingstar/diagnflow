@@ -10,7 +10,6 @@ transform_mat(
   id = NULL,
   transform_methods = NULL,
   ...,
-  dummy = FALSE,
   filt = FALSE,
   own_functions = FALSE,
   verbose = FALSE
@@ -27,8 +26,6 @@ transform_mat(
 output a matrix, may be a formula, TODO}
 
 \item{...}{Passed to called methods, TODO}
-
-\item{dummy}{Logical(1), Generate Dummy-Variables?}
 
 \item{filt}{Logical(1), Append parameters generated from \code{\link[=gate]{gate()}}?}
 

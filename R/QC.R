@@ -53,12 +53,11 @@ apply_QC2ff <- function(fcs, fu,
     fcs[[slot_out]] <- lapply(
       fcs[[slot_in]],
       function(tube) {
-       future_mapply(function(elem) {
+        future_mapply(function(elem) {
           fu(elem, ...)
-        }, tube, SIMPLIFY = FALSE) %>%
+        }, tube, SIMPLIFY = FALSE, future.seed = TRUE) %>%
           as("flowSet")
-      },
-      future.seed = TRUE
+      }
     )
   } else {
     fcs[[slot_out]] <- future_mapply(
@@ -161,7 +160,8 @@ QC_comp <- function(fcs,
 QC_sat <- function(fcs, cutoff = 1e-3,
                    channels = c("FSC.A", "SSC.A"),
                    slot_in = "clean",
-                   slot_out = "clean") {
+                   slot_out = "clean",
+                   verbose = FALSE) {
 
   # Choose channels
   if (length(channels) == 1 && channels == "all_channels") {
@@ -284,115 +284,10 @@ QC_transf <- function(fcs, fun = "mclMultivArcSinh",
                       slot_in = "clean", slot_out = "clean",
                       verbose = FALSE) {
   if(verbose) message("Transforming data using ", fun)
-  apply_QC2ff(fcs, function(tube){
+  fcs <- apply_QC2ff(fcs, function(tube){
     flowTrans::flowTrans(tube, fun,
                          colnames(tube)[-(1:4)], n2f = FALSE,
                          parameters.only = FALSE)$result},
     slot_in = slot_in, slot_out = slot_out, verbose = verbose)
-
-  # Usage
-  # flowTrans::flowTrans(data, alpha_transf,
-  #                      colnames(data), n2f=FALSE,
-  #                      parameters.only=FALSE)
-
-  # TODO Refactoring
-  # if (alpha_transf == "logicle") {
-  #   fcs$data <- lapply(fcs$data, function(tube) {
-  #     transform(tube, transformList(
-  #       fsApply(tube, function(elem) parameters(elem)$name) %>%
-  #         as.data.frame() %>%
-  #         unique() %>%
-  #         as.character() %>%
-  #         subset(.data, !is.na(.data)),
-  #       logicleTransform()
-  #     ))
-  #   })
-  # } else if (alpha_transf == "boxcox") {
-  #   fcs$data <- lapply(fcs$data, function(tube) {
-  #     fsApply(
-  #       tube,
-  #       function(elem) {
-  #         apply(flowCore::exprs(elem), 2, function(co) {
-  #           co[co < 0] <- 0
-  #           co <- co + 0.01
-  #           bo <- MASS::boxcox(co ~ 1)
-  #           flowClust::box(co, bo$x[which.max(bo$y)])
-  #         })
-  #       }
-  #     )
-  #   })
-  # } else if (alpha_transf == "estlogicle") {
-  #   fcs$data <- lapply(fcs$data, function(tube) {
-  #     fsApply(
-  #       tube,
-  #       function(elem) {
-  #         transform(
-  #           elem,
-  #           estimateLogicle(
-  #             elem,
-  #             parameters(elem)$name %>%
-  #               as.character() %>%
-  #               subset(.data, !is.na(.data))
-  #           )
-  #         )
-  #       }
-  #     )
-  #   })
-  # } else if (alpha_transf == "biexp") {
-  #   fcs$data <- lapply(fcs$data, function(tube) {
-  #     transform(tube, transformList(
-  #       fsApply(
-  #         tube, function(elem) {
-  #           {
-  #             parameters(elem)$name
-  #           } %>%
-  #             as.data.frame() %>%
-  #             unique() %>%
-  #             as.character() %>%
-  #             subset(.data, !is.na(.data))
-  #         },
-  #         biexponentialTransform()
-  #       )
-  #     ))
-  #   })
-  # } else {
-  #   fcs$data <- lapply(fcs$data, function(tube) {
-  #     transform(tube, transformList(
-  #       fsApply(tube, function(elem) parameters(elem)$name) %>%
-  #         as.data.frame() %>%
-  #         unique() %>%
-  #         as.character() %>%
-  #         subset(.data, !is.na(.data)),
-  #       alpha_transf
-  #     ))
-  #   })
-  # }
   return(fcs)
-}
-
-#' Title
-#' Ugly, but the best way to transform the gates etc the same way
-#' @param val Numeric Vector
-#' @param transf Transform? Logical
-#' @param transf_meth Transformation Method, Character Vector
-#'
-#' @return Numeric Vector
-#' @export
-#'
-transf_val <- function(val, transf = TRUE,
-                       transf_meth = "logicleTransform") {
-  # TODO Refactoring
-  if (transf) {
-    x <- matrix(val)
-    colnames(x) <- "value"
-    flowFrame(x) %>%
-      transform(transformList(
-        "value",
-        do.call(transf_meth, list())
-      )) %>%
-      flowCore::exprs() %>%
-      as.numeric()
-  } else {
-    val
-  }
 }
