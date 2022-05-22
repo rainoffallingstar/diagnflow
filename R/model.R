@@ -145,6 +145,24 @@ model <- function(fcs, directory, id, model_methods, ...,
                                        "pred.RDS"))
   }
 
+  # Fit same classifier over all samples
+
+  if(length(model_parameters) == 0){
+    fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
+                                 X = fcs$mod$train$clean,
+                                 y = fcs$metadata$dlbclYN,
+                                 verbose = verbose)
+  }else{
+    fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
+                                 X = fcs$mod$train$clean,
+                                 y = fcs$metadata$dlbclYN,
+                                 !!!model_parameters,
+                                 verbose = verbose)}
+  if(save){
+    if(verbose) message("Saving classifier learned over all samples")
+    saveRDS(fcs$mod$model, file.path(output_dir, "mod", "model.RDS"))
+  }
+
   return(fcs)
 }
 
@@ -199,7 +217,7 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
                                      cv_repeats * 100,
                                    y = .data$count,
                                    fill = ifelse(.data$key.ground_truth == 1,
-                                                  "DLBCL", "Non-DLBCL"))) +
+                                                 "DLBCL", "Non-DLBCL"))) +
     ggplot2::theme(legend.position = "top",
                    legend.title = ggplot2::element_blank()) +
     ggplot2::xlab("misclassified in % of all CV runs")
@@ -227,4 +245,141 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
   #   ncol = 1,
   #   heights = c(2, 1))
   # outp
+}
+
+visualize_glmnet <- function(fcs){
+  ## ----prepare-model-for-ggplot2---------------------------------------------------------------------------
+  # compare:
+  # https://stackoverflow.com/a/48979711
+  # https://stackoverflow.com/a/52845499
+  # https://stackoverflow.com/a/8197703
+  # shared under CC BY-SA 3.0
+  # https://creativecommons.org/licenses/by-sa/3.0/
+
+  # Subtract column-wise means from matrix
+  centered <- apply(fcs$mod$train$raw, 1,
+                    function(x) x - colMeans(fcs$mod$train$raw)) %>%
+    t()
+
+  # Calculate standard deviation using centered matrix
+  mat_sd <- sqrt(colSums(centered^2) / dim(centered)[1])
+
+  fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
+    apply(2, function(x){x * mat_sd}) %>%
+    as.data.frame()
+
+  fcs$mod$plot$mat$coef <- fcs$mod$model$object$glmnet.fit$beta@Dimnames[[1]]
+  fcs$mod$plot$mat <- tidyr::pivot_longer(fcs$mod$plot$mat, -coef)
+
+  fcs$mod$plot$mat <- tibble::tibble("name" = fcs$mod$plot$mat$name %>% unique(),
+                             "lambda" = fcs$mod$model$object$glmnet.fit$lambda) %>%
+    # rename() %>%
+    dplyr::left_join(fcs$mod$plot$mat, ., by = "name", copy = TRUE)
+
+  fcs$mod$plot$mat$lambda <- sapply(fcs$mod$plot$mat$lambda, as.numeric)
+
+  ## ----color-linetype--------------------------------------------------------------------------------------
+  fcs$mod$plot$color_linetype = tibble::tibble("colors" = c(
+    "#c89800",
+    "#342cd3",
+    "#77be00",
+    "#9a44f4",
+    "#9fd736",
+    "#6b00a8",
+    "#3ea300",
+    "#e06aff",
+    "#00a644",
+    "#ff62ec",
+    "#d3ca24",
+    "#0263f7",
+    "#949f00",
+    "#002db0",
+    "#9cd767",
+    "#8069ff",
+    "#eac250",
+    "#280678",
+    "#aad37e",
+    "#ba00a2",
+    "#009359",
+    "#c670ff",
+    "#667a00",
+    "#0046b7",
+    "#ff7c1f",
+    "#2e88ff",
+    "#ff3a2c",
+    "#02d4cb",
+    "#ce3e00",
+    "#00abff",
+    "#ff5346",
+    "#39ddbc",
+    "#c9006f",
+    "#68dba8",
+    "#770080",
+    "#285c00",
+    "#ff7ef2",
+    "#004118",
+    "#ff5abf",
+    "#016f5c",
+    "#ff4c7b",
+    "#5ad7e8",
+    "#980005",
+    "#5098ff",
+    "#b36900",
+    "#a08fff",
+    "#5c5c00",
+    "#da8fff",
+    "#2a2e00",
+    "#bca8ff",
+    "#583500",
+    "#0166bd",
+    "#fbb971",
+    "#2f1262",
+    "#ddc38b",
+    "#460250",
+    "#ffa487",
+    "#002e5b",
+    "#ff878a",
+    "#00abc9",
+    "#b20057",
+    "#018a92",
+    "#ff6991",
+    "#004a3a",
+    "#ff97d9",
+    "#6a2700",
+    "#81cfff",
+    "#560014",
+    "#9acde6",
+    "#8f0061",
+    "#007598",
+    "#680044",
+    "#b0c6f9",
+    "#43113c",
+    "#c9b8ff",
+    "#003c63",
+    "#f0b6d2",
+    "#018cd3",
+    "#675473",
+    "#435373"),
+    "ltypes" = c(rep(1:9, 8), 1:8))
+
+  #'
+  ## ----ggplot2-glmnet, fig.width=15, fig.height=10---------------------------------------------------------
+  figure <- list()
+  figure$glmnet$wide <- ggplot(fcs$mod$plot$mat,
+                               aes(x = lambda, y = value,
+                                   linetype = coef,
+                                   group = coef,
+                                   color = coef)) +
+    geom_line() +
+    scale_x_log10() +
+    geom_vline(xintercept = fcs$mod$model$object$lambda.min) +
+    xlab("Lambda (log)") +
+    ylab("Coefficients") +
+    theme_minimal() +
+    scale_color_manual(values = fcs$mod$plot$color_linetype$colors) +
+    scale_linetype_manual(values = fcs$mod$plot$color_linetype$ltypes) +
+    theme(legend.title = element_blank(),
+          legend.direction = "vertical",
+          legend.position = "right")
+  figure$glmnet$wide
 }

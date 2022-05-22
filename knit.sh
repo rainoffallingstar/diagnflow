@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -A huber
 #SBATCH -n 32
-#SBATCH --mem=10000
+#SBATCH --mem=62000
 #SBATCH -t 0-12:00:00           # runtime limit (D-HH:MM:SS)
 #SBATCH -o /g/huber/users/mammen/proj/diagnFlow/knit.out
 #SBATCH -e /g/huber/users/mammen/proj/diagnFlow/knit.err
