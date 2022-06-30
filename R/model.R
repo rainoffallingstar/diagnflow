@@ -257,8 +257,8 @@ visualize_glmnet <- function(fcs){
   # https://creativecommons.org/licenses/by-sa/3.0/
 
   # Subtract column-wise means from matrix
-  centered <- apply(fcs$mod$train$raw, 1,
-                    function(x) x - colMeans(fcs$mod$train$raw)) %>%
+  centered <- apply(fcs$mod$train$clean, 1,
+                    function(x) x - colMeans(fcs$mod$train$clean)) %>%
     t()
 
   # Calculate standard deviation using centered matrix
@@ -272,14 +272,15 @@ visualize_glmnet <- function(fcs){
   fcs$mod$plot$mat <- tidyr::pivot_longer(fcs$mod$plot$mat, -coef)
 
   fcs$mod$plot$mat <- tibble::tibble("name" = fcs$mod$plot$mat$name %>% unique(),
-                             "lambda" = fcs$mod$model$object$glmnet.fit$lambda) %>%
+                                     "lambda" = fcs$mod$model$object$glmnet.fit$lambda) %>%
     # rename() %>%
     dplyr::left_join(fcs$mod$plot$mat, ., by = "name", copy = TRUE)
 
   fcs$mod$plot$mat$lambda <- sapply(fcs$mod$plot$mat$lambda, as.numeric)
 
   ## ----color-linetype--------------------------------------------------------------------------------------
-  fcs$mod$plot$color_linetype = tibble::tibble("colors" = c(
+
+  fcs$mod$plot$colors <- c(
     "#c89800",
     "#342cd3",
     "#77be00",
@@ -359,8 +360,14 @@ visualize_glmnet <- function(fcs){
     "#f0b6d2",
     "#018cd3",
     "#675473",
-    "#435373"),
-    "ltypes" = c(rep(1:9, 8), 1:8))
+    "#435373"
+  )
+
+  names(fcs$mod$plot$colors) <- unique(fcs$mod$plot$mat$coef)
+
+  fcs$mod$plot$ltypes <- c(rep(1:9, 8), 1:8)
+
+  names(fcs$mod$plot$ltypes) <- unique(fcs$mod$plot$mat$coef)
 
   #'
   ## ----ggplot2-glmnet, fig.width=15, fig.height=10---------------------------------------------------------
@@ -376,10 +383,28 @@ visualize_glmnet <- function(fcs){
     xlab("Lambda (log)") +
     ylab("Coefficients") +
     theme_minimal() +
-    scale_color_manual(values = fcs$mod$plot$color_linetype$colors) +
-    scale_linetype_manual(values = fcs$mod$plot$color_linetype$ltypes) +
-    theme(legend.title = element_blank(),
-          legend.direction = "vertical",
-          legend.position = "right")
+    scale_color_manual(
+      values = fcs$mod$plot$colors,
+      breaks = (coef(fcs$mod$model$object,
+                     s = fcs$mod$model$object$lambda.min) %>%
+                  as.matrix() %>%
+                  tibble::as_tibble(rownames = "antibody") %>%
+                  dplyr::filter(s1 != 0, antibody != "(Intercept)") %>%
+                  dplyr::arrange(dplyr::desc(s1)) %>% dplyr::pull(antibody))
+    ) +
+    scale_linetype_manual(
+      values = fcs$mod$plot$ltypes,
+      breaks = (coef(fcs$mod$model$object,
+                     s = fcs$mod$model$object$lambda.min) %>%
+                  as.matrix() %>%
+                  tibble::as_tibble(rownames = "antibody") %>%
+                  dplyr::filter(s1 != 0, antibody != "(Intercept)") %>%
+                  dplyr::arrange(dplyr::desc(s1)) %>% dplyr::pull(antibody))
+    ) +
+    theme(
+      legend.title = element_blank(),
+      legend.direction = "vertical",
+      legend.position = "right"
+    )
   figure$glmnet$wide
 }
