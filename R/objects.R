@@ -7,6 +7,7 @@
 #' @return S3 Object of Class diagnFCS
 #' @export
 load_slots <- function(fcs, directory, verbose = FALSE) {
+  if(verbose) message("Loading from ", directory)
   files <- list.files(directory, full.names = FALSE, recursive = TRUE) %>%
     stringr::str_subset("pdf$", negate = TRUE)
   for(file in files){
