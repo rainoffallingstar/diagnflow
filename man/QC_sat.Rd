@@ -9,7 +9,8 @@ QC_sat(
   cutoff = 0.001,
   channels = c("FSC.A", "SSC.A"),
   slot_in = "clean",
-  slot_out = "clean"
+  slot_out = "clean",
+  verbose = FALSE
 )
 }
 \arguments{

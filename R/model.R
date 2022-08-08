@@ -247,7 +247,25 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
   # outp
 }
 
-visualize_glmnet <- function(fcs){
+#' Visualize glmnet model
+#'
+#' Plot the logistic regression coefficients against the Lasso penalty
+#'
+#' @param fcs diagnFlow file with generated model in slot mod
+#' @param restrictto restrict legend to x values, defaults to NULL
+#'
+#' @return ggplot
+#' @export
+visualize_glmnet <- function(fcs, restrictto = NULL,
+                             standardized = TRUE){
+
+  coefs <- coef(fcs$mod$model$object,
+                s = fcs$mod$model$object$lambda.min) %>%
+    as.matrix() %>%
+    tibble::as_tibble(rownames = "antibody") %>%
+    dplyr::filter(s1 != 0, antibody != "(Intercept)") %>%
+    dplyr::arrange(dplyr::desc(s1))
+
   ## ----prepare-model-for-ggplot2---------------------------------------------------------------------------
   # compare:
   # https://stackoverflow.com/a/48979711
@@ -256,17 +274,27 @@ visualize_glmnet <- function(fcs){
   # shared under CC BY-SA 3.0
   # https://creativecommons.org/licenses/by-sa/3.0/
 
-  # Subtract column-wise means from matrix
-  centered <- apply(fcs$mod$train$clean, 1,
-                    function(x) x - colMeans(fcs$mod$train$clean)) %>%
-    t()
+  if(!standardized){
+    # Subtract column-wise means from matrix
+    centered <- apply(fcs$mod$train$clean, 1,
+                      function(x) x - colMeans(fcs$mod$train$clean)) %>%
+      t()
 
-  # Calculate standard deviation using centered matrix
-  mat_sd <- sqrt(colSums(centered^2) / dim(centered)[1])
+    # Calculate standard deviation using centered matrix
+    mat_sd <- sqrt(colSums(centered^2) / dim(centered)[1])
 
-  fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
-    apply(2, function(x){x * mat_sd}) %>%
-    as.data.frame()
+    fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
+      apply(2, function(x){x * mat_sd}) %>%
+      as.data.frame()
+
+    # Also standardize coefs
+    coefs <- coefs %>%
+      dplyr::mutate(s1 = s1 * mat_sd[antibody])
+  } else {
+    fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
+      as.data.frame()
+  }
+
 
   fcs$mod$plot$mat$coef <- fcs$mod$model$object$glmnet.fit$beta@Dimnames[[1]]
   fcs$mod$plot$mat <- tidyr::pivot_longer(fcs$mod$plot$mat, -coef)
@@ -374,6 +402,11 @@ visualize_glmnet <- function(fcs){
   #'
   ## ----ggplot2-glmnet, fig.width=15, fig.height=10---------------------------------------------------------
   figure <- list()
+
+  if(!is.null(restrictto)) {coefs <-
+    dplyr::slice_max(coefs, abs(s1), n = restrictto) %>%
+    dplyr::arrange(dplyr::desc(s1))}
+
   figure$glmnet$wide <- ggplot(fcs$mod$plot$mat,
                                aes(x = lambda, y = value,
                                    linetype = coef,
@@ -387,21 +420,11 @@ visualize_glmnet <- function(fcs){
     theme_minimal() +
     scale_color_manual(
       values = fcs$mod$plot$colors,
-      breaks = (coef(fcs$mod$model$object,
-                     s = fcs$mod$model$object$lambda.min) %>%
-                  as.matrix() %>%
-                  tibble::as_tibble(rownames = "antibody") %>%
-                  dplyr::filter(s1 != 0, antibody != "(Intercept)") %>%
-                  dplyr::arrange(dplyr::desc(s1)) %>% dplyr::pull(antibody))
+      breaks = coefs %>% dplyr::pull(antibody)
     ) +
     scale_linetype_manual(
       values = fcs$mod$plot$ltypes,
-      breaks = (coef(fcs$mod$model$object,
-                     s = fcs$mod$model$object$lambda.min) %>%
-                  as.matrix() %>%
-                  tibble::as_tibble(rownames = "antibody") %>%
-                  dplyr::filter(s1 != 0, antibody != "(Intercept)") %>%
-                  dplyr::arrange(dplyr::desc(s1)) %>% dplyr::pull(antibody))
+      breaks = coefs %>% dplyr::pull(antibody)
     ) +
     theme(
       legend.title = element_blank(),
