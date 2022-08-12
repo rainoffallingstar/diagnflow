@@ -21,7 +21,8 @@
 #' @import patchwork
 gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                  gating_method = NULL, alpha = NULL,
-                 QC_plots = FALSE,
+                 QC_plots = FALSE, align_scales = FALSE,
+                 y_transform = ggcyto::scale_y_flowjo_biexp,
                  ...) {
 
   # Checking the output folder
@@ -114,7 +115,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                                 style = 3)
     # Write to pdf
     pdf(file.path(output_dir, "filt", "QC_plots", "tube1.pdf"),
-        onefile = TRUE)
+        onefile = TRUE, paper = "a4r", width = 11, height = 8)
     # Loop over samples
     # plotlist <-  ggcyto::ggcyto(
     #   fcs$clean[[2]], aes_string("FSC.A", lookup_chan("CD19", 1))) +
@@ -123,23 +124,49 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
       function(ff, ffname, filtobj, filt, channel){
         # update progress bar
         utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+
+        # Exclude clutter
+        channels <- pData(ff@parameters)$name
+        cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
+                             dimnames=list(c("min", "max"),
+                                           channels))
+        cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
+        clutterfilt <- rectangleGate(cluttermat)
+
         # Plot
-        print(ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
-                geom_hex(bins = 128) +
-                scale_fill_gradientn(colours = gray.colors(9)) +
-                geom_hline(yintercept = filtobj@min) +
-                theme_minimal() +
-                ggtitle(paste(
-                  ffname, "CD19"
-                )) +
-                ggplot(filt, aes_string(x = "FSC.A", y = channel)) +
-                geom_hex(bins = 128) +
-                scale_fill_gradientn(colours = gray.colors(9)) +
-                geom_hline(yintercept = filtobj@min) +
-                theme_minimal() +
-                ggtitle(paste(
-                  ffname, "CD19", "Filtered"
-                )))
+        plot2 <- (ggplot(filt[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
+                    geom_hex(bins = 128) +
+                    # scale_fill_gradientn(colours = gray.colors(9)) +
+                    y_transform() +
+                    geom_hline(yintercept = filtobj@min) +
+                    theme_minimal() +
+                    theme(legend.position = "bottom") +
+                    ggtitle(paste(
+                      ffname, "CD19", "Filtered"
+                    ))) %>%
+          suppressMessages()
+        plot1 <- (ggplot(ff[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
+                    geom_hex(bins = 128) +
+                    # scale_fill_gradientn(colours = gray.colors(9)) +
+                    y_transform() +
+                    geom_hline(yintercept = filtobj@min) +
+                    theme_minimal() +
+                    theme(legend.position = "bottom") +
+                    ggtitle(paste(
+                      ffname, "CD19"
+                    ))) %>%
+          suppressMessages()
+        if(align_scales){
+          plot1 <- (plot1 +
+                      aplot::ylim2(plot2)) %>%
+            suppressMessages()
+          plot2 <- (plot2 +
+                      aplot::ylim2(plot2)) %>%
+            suppressMessages()
+        }
+
+        print(plot1 + plot2) %>%
+          suppressWarnings()
       },
       as(fcs$clean[[1]], "list"),
       sampleNames(fcs$clean[[1]]),
@@ -294,29 +321,54 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                                 style = 3)
     # Write to pdf
     pdf(file.path(output_dir, "filt", "QC_plots", "tube2.pdf"),
-        onefile = TRUE)
+        onefile = TRUE, paper = "a4r", width = 11, height = 8)
     # Loop over samples
     plotlist <- mapply(
       function(ff, ffname, filtobj, filt, channel){
         # update progress bar
         utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+
+        # Exclude clutter
+        channels <- pData(ff@parameters)$name
+        cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
+                             dimnames=list(c("min", "max"),
+                                           channels))
+        cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
+        clutterfilt <- rectangleGate(cluttermat)
         # Plot
-        print(ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
-                geom_hex(bins = 128) +
-                scale_fill_gradientn(colours = gray.colors(9)) +
-                geom_hline(yintercept = filtobj@min) +
-                theme_minimal() +
-                ggtitle(paste(
-                  ffname, "CD3"
-                )) +
-                ggplot(filt, aes_string(x = "FSC.A", y = channel)) +
-                geom_hex(bins = 128) +
-                scale_fill_gradientn(colours = gray.colors(9)) +
-                geom_hline(yintercept = filtobj@min) +
-                theme_minimal() +
-                ggtitle(paste(
-                  ffname, "CD3", "Filtered"
-                )))
+        plot2 <- (ggplot(filt[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
+                    geom_hex(bins = 128) +
+                    # scale_fill_gradientn(colours = gray.colors(9)) +
+                    y_transform() +
+                    geom_hline(yintercept = filtobj@min) +
+                    theme_minimal() +
+                    theme(legend.position = "bottom") +
+                    ggtitle(paste(
+                      ffname, "CD3", "Filtered"
+                    ))) %>%
+          suppressMessages()
+        plot1 <- (ggplot(ff[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
+                    geom_hex(bins = 128) +
+                    # scale_fill_gradientn(colours = gray.colors(9)) +
+                    y_transform() +
+                    geom_hline(yintercept = filtobj@min) +
+                    theme_minimal() +
+                    theme(legend.position = "bottom") +
+                    ggtitle(paste(
+                      ffname, "CD3"
+                    ))) %>%
+          suppressMessages()
+        if(align_scales){
+          plot1 <- (plot1 +
+                      aplot::ylim2(plot2)) %>%
+            suppressMessages()
+          plot2 <- (plot2 +
+                      aplot::ylim2(plot2)) %>%
+            suppressMessages()
+        }
+        print(plot1 + plot2) %>%
+          suppressWarnings() %>%
+          suppressMessages()
       },
       as(fcs$clean[[1]], "list"),
       sampleNames(fcs$clean[[1]]),
@@ -429,29 +481,54 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         # Write to pdf
         pdf(file.path(output_dir, "filt", "QC_plots",
                       paste0("tube", j - 2, ".pdf")),
-            onefile = TRUE)
+            onefile = TRUE, paper = "a4r", width = 11, height = 8)
         # Loop over samples
         plotlist <- mapply(
           function(ff, ffname, filtobj, filt, channel){
             # update progress bar
             utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+
+            # Exclude clutter
+            channels <- pData(ff@parameters)$name
+            cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
+                                 dimnames=list(c("min", "max"),
+                                               channels))
+            cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
+            clutterfilt <- rectangleGate(cluttermat)
             # Plot
-            print(ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
-                    geom_hex(bins = 128) +
-                    scale_fill_gradientn(colours = gray.colors(9)) +
-                    geom_hline(yintercept = filtobj@min) +
-                    theme_minimal() +
-                    ggtitle(paste(
-                      ffname, "CD19"
-                    )) +
-                    ggplot(filt, aes_string(x = "FSC.A", y = channel)) +
-                    geom_hex(bins = 128) +
-                    scale_fill_gradientn(colours = gray.colors(9)) +
-                    geom_hline(yintercept = filtobj@min) +
-                    theme_minimal() +
-                    ggtitle(paste(
-                      ffname, "CD19", "Filtered"
-                    )))
+            plot2 <- (ggplot(filt[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
+                        geom_hex(bins = 128) +
+                        # scale_fill_gradientn(colours = gray.colors(9)) +
+                        y_transform() +
+                        geom_hline(yintercept = filtobj@min) +
+                        theme_minimal() +
+                        theme(legend.position = "bottom") +
+                        ggtitle(paste(
+                          ffname, "CD19", "Filtered"
+                        ))) %>%
+              suppressMessages()
+            plot1 <- (ggplot(ff[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
+                        geom_hex(bins = 128) +
+                        # scale_fill_gradientn(colours = gray.colors(9)) +
+                        y_transform() +
+                        geom_hline(yintercept = filtobj@min) +
+                        theme_minimal() +
+                        theme(legend.position = "bottom") +
+                        ggtitle(paste(
+                          ffname, "CD19"
+                        ))) %>%
+              suppressMessages()
+            if(align_scales){
+              plot1 <- (plot1 +
+                          aplot::ylim2(plot2)) %>%
+                suppressMessages()
+              plot2 <- (plot2 +
+                          aplot::ylim2(plot2)) %>%
+                suppressMessages()
+            }
+            print(plot1 + plot2) %>%
+              suppressWarnings() %>%
+              suppressMessages()
           },
           as(fcs$clean[[4]], "list"),
           sampleNames(fcs$clean[[4]]),

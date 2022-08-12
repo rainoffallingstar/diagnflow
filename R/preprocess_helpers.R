@@ -6,7 +6,7 @@
 #' @returns a numeric matrix
 #'
 #' @param fcs diagnFCS object
-#' @param fu Function that receives a flowFrame and creates a numeric matrix
+#' @param fu Function that receives 1 a flowFrame 2 a second flowFrame or ... and creates a numeric matrix
 #' @param ... Parameters to function 'fu'
 #' @param slot_in slot of fcs to use for
 #' @param verbose logical(1), Should the function print progress messages
