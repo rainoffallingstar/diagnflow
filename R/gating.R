@@ -290,7 +290,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     if (verbose) message("Plotting QC plots for CD3 in tube 2")
     # Progress Bar
     pb <- utils::txtProgressBar(min = 0,
-                                max = length(fcs$clean[[3]]) * 2,
+                                max = length(fcs$clean[[3]]),
                                 style = 3)
     # Write to pdf
     pdf(file.path(output_dir, "filt", "QC_plots", "tube2.pdf"),
