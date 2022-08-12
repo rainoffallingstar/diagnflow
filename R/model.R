@@ -12,11 +12,12 @@
 #'   functions in use_methods
 #' @param verbose logical(1), Should the function output progress messages
 #' @param save Save result of CV as *.RDS
+#' @param folds Number of folds for k-fold CV
 #'
 #' @return A diagnFCS object
 #' @export
 model <- function(fcs, directory, id, model_methods, ...,
-                  cv_repeats = 100,
+                  cv_repeats = 100, folds = 10,
                   own_functions = FALSE,
                   verbose = FALSE,
                   save = TRUE) {
@@ -94,12 +95,12 @@ model <- function(fcs, directory, id, model_methods, ...,
                   function(seed){
                     if(verbose) message("Construct k-folds")
                     set.seed(seed)
-                    foldno <- sample(rep(seq(10),
+                    foldno <- sample(rep(seq(folds),
                                          length = nrow(fcs$mod$train$clean)))
 
                     if(verbose) message("Create models")
                     set.seed(seed)
-                    cv_model <- lapply(seq(10), function(i){
+                    cv_model <- lapply(seq(folds), function(i){
                       if(length(model_parameters) == 0){
                         rlang::exec(paste0("model_", model_methods),
                                     X = fcs$mod$train$clean[foldno != i,],
@@ -115,19 +116,19 @@ model <- function(fcs, directory, id, model_methods, ...,
                     })
 
                     if(verbose) message("Apply generated models")
-                    cv_predict <- lapply(seq(10), function(i){
+                    cv_predict <- lapply(seq(folds), function(i){
                       rlang::exec(
                         function(model_output, newX) {
                           cv_model[[i]]$model(model_output, newX,
-                                              verbose = verbose)
+                                              verbose = verbose)[foldno == i]
                         },
                         model_output = cv_model[[i]],
-                        newX = fcs$mod$train$clean[foldno == i,]
+                        newX = fcs$mod$train$clean
                       )
                     })
 
                     pred <- numeric()
-                    for(i in seq(10)){
+                    for(i in seq(folds)){
                       pred[which(foldno == i)] <- cv_predict[[i]]
                     }
 
@@ -253,13 +254,14 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
 #'
 #' @param fcs diagnFlow file with generated model in slot mod
 #' @param restrictto restrict legend to x values, defaults to NULL
+#' @param standardized Return standarized coefficients? Defaults to TRUE
 #'
 #' @return ggplot
 #' @export
 visualize_glmnet <- function(fcs, restrictto = NULL,
                              standardized = TRUE){
 
-  coefs <- coef(fcs$mod$model$object,
+  coefs <- coef(fcs$mod$model$object$glmnet.fit,
                 s = fcs$mod$model$object$lambda.min) %>%
     as.matrix() %>%
     tibble::as_tibble(rownames = "antibody") %>%
@@ -274,22 +276,22 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
   # shared under CC BY-SA 3.0
   # https://creativecommons.org/licenses/by-sa/3.0/
 
+  # Subtract column-wise means from matrix
+  centered <- apply(fcs$mod$train$clean, 1,
+                    function(x) x - colMeans(fcs$mod$train$clean)) %>%
+    t()
+
+  # Calculate standard deviation using centered matrix
+  mat_sd <- sqrt(colSums(centered^2) / dim(centered)[1])
+
+
   if(!standardized){
-    # Subtract column-wise means from matrix
-    centered <- apply(fcs$mod$train$clean, 1,
-                      function(x) x - colMeans(fcs$mod$train$clean)) %>%
-      t()
-
-    # Calculate standard deviation using centered matrix
-    mat_sd <- sqrt(colSums(centered^2) / dim(centered)[1])
-
     fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
       apply(2, function(x){x * mat_sd}) %>%
       as.data.frame()
-
-    # Also standardize coefs
     coefs <- coefs %>%
-      dplyr::mutate(s1 = s1 * mat_sd[antibody])
+      dplyr::mutate(s1 = s1 * mat_sd[antibody]) %>%
+      dplyr::arrange(dplyr::desc(s1))
   } else {
     fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
       as.data.frame()
@@ -310,88 +312,6 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
 
   fcs$mod$plot$colors <- colorspace::qualitative_hcl(
     n = length(unique(fcs$mod$plot$mat$coef)), palette = "Dark 2")
-  #   c(
-  #   "#c89800",
-  #   "#342cd3",
-  #   "#77be00",
-  #   "#9a44f4",
-  #   "#9fd736",
-  #   "#6b00a8",
-  #   "#3ea300",
-  #   "#e06aff",
-  #   "#00a644",
-  #   "#ff62ec",
-  #   "#d3ca24",
-  #   "#0263f7",
-  #   "#949f00",
-  #   "#002db0",
-  #   "#9cd767",
-  #   "#8069ff",
-  #   "#eac250",
-  #   "#280678",
-  #   "#aad37e",
-  #   "#ba00a2",
-  #   "#009359",
-  #   "#c670ff",
-  #   "#667a00",
-  #   "#0046b7",
-  #   "#ff7c1f",
-  #   "#2e88ff",
-  #   "#ff3a2c",
-  #   "#02d4cb",
-  #   "#ce3e00",
-  #   "#00abff",
-  #   "#ff5346",
-  #   "#39ddbc",
-  #   "#c9006f",
-  #   "#68dba8",
-  #   "#770080",
-  #   "#285c00",
-  #   "#ff7ef2",
-  #   "#004118",
-  #   "#ff5abf",
-  #   "#016f5c",
-  #   "#ff4c7b",
-  #   "#5ad7e8",
-  #   "#980005",
-  #   "#5098ff",
-  #   "#b36900",
-  #   "#a08fff",
-  #   "#5c5c00",
-  #   "#da8fff",
-  #   "#2a2e00",
-  #   "#bca8ff",
-  #   "#583500",
-  #   "#0166bd",
-  #   "#fbb971",
-  #   "#2f1262",
-  #   "#ddc38b",
-  #   "#460250",
-  #   "#ffa487",
-  #   "#002e5b",
-  #   "#ff878a",
-  #   "#00abc9",
-  #   "#b20057",
-  #   "#018a92",
-  #   "#ff6991",
-  #   "#004a3a",
-  #   "#ff97d9",
-  #   "#6a2700",
-  #   "#81cfff",
-  #   "#560014",
-  #   "#9acde6",
-  #   "#8f0061",
-  #   "#007598",
-  #   "#680044",
-  #   "#b0c6f9",
-  #   "#43113c",
-  #   "#c9b8ff",
-  #   "#003c63",
-  #   "#f0b6d2",
-  #   "#018cd3",
-  #   "#675473",
-  #   "#435373"
-  # )[seq_along(fcs$mod$plot$mat$coef)]
 
   names(fcs$mod$plot$colors) <- unique(fcs$mod$plot$mat$coef)
 
@@ -413,8 +333,8 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
                                    group = coef,
                                    color = coef)) +
     geom_line() +
-    scale_x_log10() +
     geom_vline(xintercept = fcs$mod$model$object$lambda.min) +
+    scale_x_log10() +
     xlab("Lambda (log)") +
     ylab("Coefficients") +
     theme_minimal() +
