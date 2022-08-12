@@ -18,7 +18,7 @@
 #'
 #' @return diagnFCS object
 #' @export
-#'
+#' @import patchwork
 gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                  gating_method = NULL, alpha = NULL,
                  QC_plots = FALSE,
@@ -110,7 +110,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     if (verbose) message("Plotting QC plots for CD19 in tube 1")
     # Progress Bar
     pb <- utils::txtProgressBar(min = 0,
-                                max = length(fcs$clean[[2]]) * 2,
+                                max = length(fcs$clean[[2]]),
                                 style = 3)
     # Write to pdf
     pdf(file.path(output_dir, "filt", "QC_plots", "tube1.pdf"),
@@ -120,39 +120,33 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     #   fcs$clean[[2]], aes_string("FSC.A", lookup_chan("CD19", 1))) +
     #   geom_hex(bins = 128)
     plotlist <- mapply(
-      function(ff, ffname, filt, channel){
+      function(ff, ffname, filtobj, filt, channel){
         # update progress bar
         utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
         # Plot
-        list(ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
-               geom_hex(bins = 128) +
-               scale_fill_gradientn(colours = gray.colors(9)) +
-               theme_minimal() +
-               ggtitle(paste(
-                 ffname, "CD19"
-               )),
-
-             ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
-               geom_hex(bins = 128) +
-               scale_fill_gradientn(colours = gray.colors(9)) +
-               theme_minimal() +
-               ggtitle(paste(
-                 ffname, "CD19", "Filtered"
-               )))
+        print(ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
+                geom_hex(bins = 128) +
+                scale_fill_gradientn(colours = gray.colors(9)) +
+                geom_hline(yintercept = filtobj@min) +
+                theme_minimal() +
+                ggtitle(paste(
+                  ffname, "CD19"
+                )) +
+                ggplot(filt, aes_string(x = "FSC.A", y = channel)) +
+                geom_hex(bins = 128) +
+                scale_fill_gradientn(colours = gray.colors(9)) +
+                geom_hline(yintercept = filtobj@min) +
+                theme_minimal() +
+                ggtitle(paste(
+                  ffname, "CD19", "Filtered"
+                )))
       },
-      as(fcs$clean[[2]], "list"),
-      sampleNames(fcs$clean[[2]]),
-      as(fcs$filt$tubes[[2]], "list"),
+      as(fcs$clean[[1]], "list"),
+      sampleNames(fcs$clean[[1]]),
+      fcs$filt$obj$cd19,
+      as(fcs$clean[[2]], "list"), # as(fcs$filt$tubes[[2]], "list"),
       lookup_chan("CD19", 1),
       SIMPLIFY = FALSE) %>% purrr::flatten()
-    for(plo in plotlist) {
-      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-      print(plo)
-    }
-    # do.call(ggpubr::ggarrange,
-    #         list(plotlist = plotlist,
-    #              ncol = 1, nrow = 1)) %>%
-    #   print()
     dev.off()
     # Close Progress Bar
     close(pb)
@@ -303,36 +297,33 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         onefile = TRUE)
     # Loop over samples
     plotlist <- mapply(
-      function(ff, ffname, filt, channel){
+      function(ff, ffname, filtobj, filt, channel){
         # update progress bar
         utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
         # Plot
-        list(ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
-               geom_hex(bins = 128) +
-               scale_fill_gradientn(colours = gray.colors(9)) +
-               theme_minimal() +
-               ggtitle(paste(
-                 ffname, "CD3"
-               )),
-
-
-             ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
-               geom_hex(bins = 128) +
-               scale_fill_gradientn(colours = gray.colors(9)) +
-               theme_minimal() +
-               ggtitle(paste(
-                 ffname, "CD3", "Filtered"
-               )))
+        print(ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
+                geom_hex(bins = 128) +
+                scale_fill_gradientn(colours = gray.colors(9)) +
+                geom_hline(yintercept = filtobj@min) +
+                theme_minimal() +
+                ggtitle(paste(
+                  ffname, "CD3"
+                )) +
+                ggplot(filt, aes_string(x = "FSC.A", y = channel)) +
+                geom_hex(bins = 128) +
+                scale_fill_gradientn(colours = gray.colors(9)) +
+                geom_hline(yintercept = filtobj@min) +
+                theme_minimal() +
+                ggtitle(paste(
+                  ffname, "CD3", "Filtered"
+                )))
       },
+      as(fcs$clean[[1]], "list"),
+      sampleNames(fcs$clean[[1]]),
+      fcs$filt$obj$cd3,
       as(fcs$clean[[3]], "list"),
-      sampleNames(fcs$clean[[3]]),
-      as(fcs$filt$tubes[[3]], "list"),
       lookup_chan("CD3", 2),
       SIMPLIFY = FALSE) %>% purrr::flatten()
-    for(plo in plotlist) {
-      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-      print(plo)
-    }
     dev.off()
     # Close Progress Bar
     close(pb)
@@ -433,7 +424,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         if (verbose) message("Plotting QC plots for CD19 in tube ", j - 2)
         # Progress Bar
         pb <- utils::txtProgressBar(min = 0,
-                                    max = length(fcs$clean[[2]]) * 2,
+                                    max = length(fcs$clean[[2]]),
                                     style = 3)
         # Write to pdf
         pdf(file.path(output_dir, "filt", "QC_plots",
@@ -441,35 +432,33 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
             onefile = TRUE)
         # Loop over samples
         plotlist <- mapply(
-          function(ff, ffname, filt, channel){
+          function(ff, ffname, filtobj, filt, channel){
             # update progress bar
             utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
             # Plot
-            list(ggplot(ff, aes_string(x = channel, y = "FSC.A")) +
-                   geom_hex(bins = 128) +
-                   scale_fill_gradientn(colours = gray.colors(9)) +
-                   theme_minimal() +
-                   ggtitle(paste(
-                     ffname, "CD19"
-                   )),
-
-                 ggplot(filt, aes_string(x = channel, y = "FSC.A")) +
-                   geom_hex(bins = 128) +
-                   scale_fill_gradientn(colours = gray.colors(9)) +
-                   theme_minimal() +
-                   ggtitle(paste(
-                     ffname, "CD19", "Filtered"
-                   )))
+            print(ggplot(ff, aes_string(x = "FSC.A", y = channel)) +
+                    geom_hex(bins = 128) +
+                    scale_fill_gradientn(colours = gray.colors(9)) +
+                    geom_hline(yintercept = filtobj@min) +
+                    theme_minimal() +
+                    ggtitle(paste(
+                      ffname, "CD19"
+                    )) +
+                    ggplot(filt, aes_string(x = "FSC.A", y = channel)) +
+                    geom_hex(bins = 128) +
+                    scale_fill_gradientn(colours = gray.colors(9)) +
+                    geom_hline(yintercept = filtobj@min) +
+                    theme_minimal() +
+                    ggtitle(paste(
+                      ffname, "CD19", "Filtered"
+                    )))
           },
+          as(fcs$clean[[4]], "list"),
+          sampleNames(fcs$clean[[4]]),
+          fcs$filt$obj$cd19_2,
           as(fcs$clean[[j]], "list"),
-          sampleNames(fcs$clean[[j]]),
-          as(fcs$filt$tubes[[j]], "list"),
           lookup_chan("CD19", j - 2),
           SIMPLIFY = FALSE) %>% purrr::flatten()
-        for(plo in plotlist) {
-          utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-          print(plo)
-        }
         dev.off()
         # Close Progress Bar
         close(pb)
