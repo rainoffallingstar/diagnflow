@@ -9,7 +9,7 @@ apply2ff(fcs, fu, ..., slot_in = "clean", verbose = FALSE)
 \arguments{
 \item{fcs}{diagnFCS object}
 
-\item{fu}{Function that receives a flowFrame and creates a numeric matrix}
+\item{fu}{Function that receives 1 a flowFrame 2 a second flowFrame or ... and creates a numeric matrix}
 
 \item{...}{Parameters to function 'fu'}
 

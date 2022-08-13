@@ -11,6 +11,7 @@ model(
   model_methods,
   ...,
   cv_repeats = 100,
+  folds = 10,
   own_functions = FALSE,
   verbose = FALSE,
   save = TRUE
@@ -30,6 +31,8 @@ output a matrix, may be a formula}
 and \link{generate_mat}- directly passed to the model_ function}
 
 \item{cv_repeats}{Number of cross-validation repeats}
+
+\item{folds}{Number of folds for k-fold CV}
 
 \item{own_functions}{logical(1), Does the user also provide their own
 functions in use_methods}

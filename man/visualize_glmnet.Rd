@@ -4,12 +4,14 @@
 \alias{visualize_glmnet}
 \title{Visualize glmnet model}
 \usage{
-visualize_glmnet(fcs, restrictto = NULL, standardize = FALSE)
+visualize_glmnet(fcs, restrictto = NULL, standardized = TRUE)
 }
 \arguments{
 \item{fcs}{diagnFlow file with generated model in slot mod}
 
 \item{restrictto}{restrict legend to x values, defaults to NULL}
+
+\item{standardized}{Return standarized coefficients? Defaults to TRUE}
 }
 \value{
 ggplot

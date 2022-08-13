@@ -9,6 +9,7 @@
 apply_QC2ff(
   fcs,
   fu,
+  return_flowset = TRUE,
   ...,
   filter_list = NULL,
   slot_in = "clean",
@@ -29,6 +30,8 @@ apply_QC2fs(
 \item{fcs}{diagnFCS object}
 
 \item{fu}{Filter-Creating Function}
+
+\item{return_flowset}{Automatically set to TRUE if filter_list is passed}
 
 \item{...}{Parameters to function 'fu'}
 

@@ -6,6 +6,7 @@
 #' @param fu Filter-Creating Function
 #' @param filter_list List of filters as provided by a previous call to
 #'   [apply_QC2ff()]
+#' @param return_flowset Automatically set to TRUE if filter_list is passed
 #' @param ... Parameters to function 'fu'
 #' @param slot_in Slot to apply the data to
 #' @param slot_out Slot to save the transformed data in
@@ -35,7 +36,7 @@
 NULL
 #' @describeIn apply_QC Apply the function separately to all flowFrames
 #' @export
-apply_QC2ff <- function(fcs, fu,
+apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
                         ...,
                         filter_list = NULL,
                         slot_in = "clean",
@@ -45,18 +46,22 @@ apply_QC2ff <- function(fcs, fu,
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
   if(verbose) message("Applying ", funname)
-  # Goal of this part is unclear to me months later
-  # for (i in seq_along(slot_out)) {
-  #   if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
-  # }
+  # Create slot structure
+  for (i in seq_along(slot_out)) {
+    if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
+  }
   if (is.null(filter_list)) {
     fcs[[slot_out]] <- lapply(
       fcs[[slot_in]],
       function(tube) {
-        future_mapply(function(elem) {
+        tmp <- future_mapply(function(elem) {
           fu(elem, ...)
-        }, tube, SIMPLIFY = FALSE, future.seed = TRUE) %>%
-          as("flowSet")
+        }, tube, SIMPLIFY = FALSE, future.seed = TRUE)
+        if(return_flowset) {
+          as(tmp, "flowSet") %>% return()
+        } else {
+          return(tmp)
+        }
       }
     )
   } else {
@@ -115,7 +120,7 @@ create_QCfilt <- function(fcs, fu,
                             stringr::str_replace("QC_", "")) {
   # TODO pass fu with the name substitute(fu)
   apply_QC2ff(fcs, fu, ...,
-              slot_in = slot_in,
+              slot_in = slot_in, return_flowset = FALSE,
               slot_out = c("filt", "obj", filter_name)
   )
 }
@@ -252,18 +257,30 @@ QC_doub2 <- function(fcs,
 
 
 # TODO Fix this, current error: could not find function "exprs"
-QC_debris <- function(fcs,
+QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
                       cutoff = 0.5e5,
                       slot_in = "clean",
-                      slot_out = "clean") {
-  fcs <- create_QCfilt(fcs, gate_mindensity, "FSC.A",
-                       gate_range = c(0, cutoff),
-                       slot_in = slot_in,
-                       filter_name = "debris"
-  )
+                      slot_out = "clean", verbose = TRUE) {
+  if(verbose) message("Create debris filter")
+  if(modality == "openCyto::gate_mindensity2"){
+    fcs <- create_QCfilt(fcs, openCyto::gate_mindensity2, "FSC.A",
+                         gate_range = c(0, cutoff),
+                         verbose = verbose,
+                         slot_in = slot_in,
+                         filter_name = "debris")
+  } else if(modality == "cutoff"){
+    fcs <- create_QCfilt(fcs, flowCore::rectangleGate,
+                         "FSC.A" = cutoff, verbose = verbose,
+                         slot_in = slot_in,
+                         filter_name = "debris")
+  } else {
+    stop("Modality \"",  modality, "\"not implemented")
+  }
 
+  if(verbose) message("Apply debris filter")
   apply_QC2ff(fcs, Subset,
               filter_list = fcs$filt$obj$debris,
+              verbose = verbose,
               slot_in = slot_in,
               slot_out = slot_out
   ) %>%
