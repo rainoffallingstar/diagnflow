@@ -12,5 +12,6 @@ test_that("QC_comp runs without errors", {
 })
 
 test_that("QC_debris runs without errors", {
+  fcs <- QC_comp(fcs, verbose = TRUE)
   expect_s3_class(QC_debris(fcs), "diagnFCS")
 })

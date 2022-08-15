@@ -8,6 +8,7 @@ create_QCfilt(
   fcs,
   fu,
   ...,
+  funname = NULL,
   slot_in = "clean",
   filter_name = as.character(substitute(fu)) \%>\% stringr::str_replace("QC_", "")
 )

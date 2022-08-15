@@ -37,12 +37,12 @@ NULL
 #' @describeIn apply_QC Apply the function separately to all flowFrames
 #' @export
 apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
-                        ...,
+                        ..., funname = NULL,
                         filter_list = NULL,
                         slot_in = "clean",
                         slot_out = "clean",
                         verbose = FALSE) {
-  funname <- as.character(substitute(fu))
+  if(is.null(funname)) funname <- as.character(substitute(fu))
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- purrr::as_mapper(fu)
   if(verbose) message("Applying ", funname)
@@ -114,12 +114,13 @@ apply_QC2fs <- function(fcs, fu,
 #' @return diagnmFCS object
 #' @export
 create_QCfilt <- function(fcs, fu,
-                          ...,
+                          ..., funname = NULL,
                           slot_in = "clean",
                           filter_name = as.character(substitute(fu)) %>%
                             stringr::str_replace("QC_", "")) {
   # TODO pass fu with the name substitute(fu)
-  apply_QC2ff(fcs, fu, ...,
+  if(is.null(funname)) funname <- as.character(substitute(fu))
+  apply_QC2ff(fcs, fu, ..., funname = funname,
               slot_in = slot_in, return_flowset = FALSE,
               slot_out = c("filt", "obj", filter_name)
   )
@@ -164,9 +165,9 @@ QC_comp <- function(fcs,
 #'
 QC_sat <- function(fcs, cutoff = 1e-3,
                    channels = c("FSC.A", "SSC.A"),
-                   slot_in = "clean",
-                   slot_out = "clean",
-                   verbose = FALSE) {
+                   slot_in = "clean", slot_out = "clean",
+                   verbose = FALSE, QC_plots = FALSE, output_dir = NULL,
+                   y_transform = ggcyto::scale_y_flowjo_biexp) {
 
   # Choose channels
   if (length(channels) == 1 && channels == "all_channels") {
@@ -176,7 +177,7 @@ QC_sat <- function(fcs, cutoff = 1e-3,
   }
 
   # Report chosen channels
-  message(paste(
+  if(verbose) message(paste(
     "Removing saturated values from",
     paste(channels, collapse = ", "),
     "with cutoff", cutoff
@@ -194,6 +195,89 @@ QC_sat <- function(fcs, cutoff = 1e-3,
     filterId = "QC_sat",
     saturated_filter
   )
+
+
+  if(QC_plots){
+    if(is.null(output_dir)){
+      stop("output_dir may not be NULL when QC_plots is TRUE.")
+    }
+    if (!dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
+      dir.create(file.path(output_dir, "filt", "QC_plots"), recursive = TRUE)
+    }
+    # Loop over tubes
+    if(verbose) message("Saving QC plots to ",
+                         file.path(output_dir, "filt", "QC_plots"))
+    for(tubeno in seq_along(fcs$clean)) {
+      if(verbose) message("Plotting QC plots for Debris Gating in Tube ", tubeno)
+      # Progress Bar
+      pb <- utils::txtProgressBar(min = 0,
+                                  max = length(fcs$clean[[tubeno]]),
+                                  style = 3)
+      # Write to pdf
+      pdf(file.path(output_dir, "filt", "QC_plots",
+                    paste0("tube", tubeno, ".pdf")),
+          onefile = TRUE, paper = "a4r", width = 11, height = 8)
+      # Create Plot
+      plotlist <- mapply(
+        function(ff, ffname){
+          # update progress bar
+          utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+
+          # Exclude clutter
+          channels <- pData(ff@parameters)$name
+          cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
+                               dimnames=list(c("min", "max"),
+                                             channels))
+          cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
+          clutterfilt <- rectangleGate(cluttermat)
+
+          # Plot
+          # plot <-
+          (ggplot(ff[clutterfilt,],
+                  aes_string(x = "FSC.A", y = "SSC.A")) +
+              geom_hex(bins = 128) +
+              # scale_fill_gradientn(colours = gray.colors(9)) +
+              y_transform() +
+              geom_vline(xintercept = fcs$filt$obj$sat@max[["FSC.A"]]) +
+              geom_hline(yintercept = fcs$filt$obj$sat@max[["SSC.A"]]) +
+              theme_minimal() +
+              theme(legend.position = "bottom") +
+              ggtitle(paste(
+                ffname, "Debris Gating"
+              ))) %>%
+            suppressMessages() %>%
+            print()
+          # plot1 <- (ggplot(filt[clutterfilt,],
+          #                  aes_string(x = "FSC.A", y = "SSC.A")) +
+          #             geom_hex(bins = 128) +
+          #             # scale_fill_gradientn(colours = gray.colors(9)) +
+          #             y_transform() +
+          #             geom_hline(yintercept = filtobj@min) +
+          #             theme_minimal() +
+          #             theme(legend.position = "bottom") +
+          #             ggtitle(paste(
+          #               ffname, "CD19"
+          #             ))) %>%
+          #   suppressMessages()
+          # if(align_scales){
+          #   plot1 <- (plot1 +
+          #               aplot::ylim2(plot2)) %>%
+          #     suppressMessages()
+          #   plot2 <- (plot2 +
+          #               aplot::ylim2(plot2)) %>%
+          #     suppressMessages()
+          # }
+          #
+          # print(plot1 + plot2) %>%
+          #   suppressWarnings()
+        },
+        as(fcs$clean[[tubeno]], "list"),
+        sampleNames(fcs$clean[[tubeno]]),
+        SIMPLIFY = FALSE) %>% purrr::flatten()
+      dev.off()
+      # Close Progress Bar
+      close(pb)}
+  }
 
   # Apply filters and return
   return(apply_QC2fs(fcs, Subset, fcs$filt$obj$sat,
@@ -258,9 +342,10 @@ QC_doub2 <- function(fcs,
 
 # TODO Fix this, current error: could not find function "exprs"
 QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
-                      cutoff = 0.5e5,
-                      slot_in = "clean",
-                      slot_out = "clean", verbose = TRUE) {
+                      cutoff = 0.5e5, slot_in = "clean",
+                      slot_out = "clean", verbose = FALSE,
+                      QC_plots = FALSE, output_dir = NULL,
+                      y_transform = ggcyto::scale_y_flowjo_biexp) {
   if(verbose) message("Create debris filter")
   if(modality == "openCyto::gate_mindensity2"){
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity2, "FSC.A",
@@ -276,6 +361,90 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
   } else {
     stop("Modality \"",  modality, "\"not implemented")
   }
+
+
+  if(QC_plots){
+    if(is.null(output_dir)){
+      stop("output_dir may not be NULL when QC_plots is TRUE.")
+    }
+    if (!dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
+      dir.create(file.path(output_dir, "filt", "QC_plots"), recursive = TRUE)
+    }
+    # Loop over tubes
+    if (verbose) message("Saving QC plots to ",
+                         file.path(output_dir, "filt", "QC_plots"))
+    for(tubeno in seq_along(fcs$clean)) {
+      if (verbose) message("Plotting QC plots for Debris Gating in Tube ", tubeno)
+      # Progress Bar
+      pb <- utils::txtProgressBar(min = 0,
+                                  max = length(fcs$clean[[tubeno]]),
+                                  style = 3)
+      # Write to pdf
+      pdf(file.path(output_dir, "filt", "QC_plots",
+                    paste0(names(fcs$clean)[[tubeno]], ".pdf")),
+          onefile = TRUE, paper = "a4r", width = 11, height = 8)
+      # Create Plot
+      plotlist <- mapply(
+        function(ff, ffname, filtobj){
+          # update progress bar
+          utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+
+          # Exclude clutter
+          channels <- pData(ff@parameters)$name
+          cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
+                               dimnames=list(c("min", "max"),
+                                             channels))
+          cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
+          clutterfilt <- rectangleGate(cluttermat)
+
+          # Plot
+          # plot <-
+          (ggplot(ff[clutterfilt,],
+                  aes_string(x = "FSC.A", y = "SSC.A")) +
+              geom_hex(bins = 128) +
+              # scale_fill_gradientn(colours = gray.colors(9)) +
+              y_transform() +
+              geom_vline(xintercept = filtobj@min) +
+              theme_minimal() +
+              theme(legend.position = "bottom") +
+              ggtitle(paste(
+                ffname, "Debris Gating"
+              ))) %>%
+            suppressMessages() %>%
+            print()
+          # plot1 <- (ggplot(filt[clutterfilt,],
+          #                  aes_string(x = "FSC.A", y = "SSC.A")) +
+          #             geom_hex(bins = 128) +
+          #             # scale_fill_gradientn(colours = gray.colors(9)) +
+          #             y_transform() +
+          #             geom_hline(yintercept = filtobj@min) +
+          #             theme_minimal() +
+          #             theme(legend.position = "bottom") +
+          #             ggtitle(paste(
+          #               ffname, "CD19"
+          #             ))) %>%
+          #   suppressMessages()
+          # if(align_scales){
+          #   plot1 <- (plot1 +
+          #               aplot::ylim2(plot2)) %>%
+          #     suppressMessages()
+          #   plot2 <- (plot2 +
+          #               aplot::ylim2(plot2)) %>%
+          #     suppressMessages()
+          # }
+          #
+          # print(plot1 + plot2) %>%
+          #   suppressWarnings()
+        },
+        as(fcs$clean[[tubeno]], "list"),
+        sampleNames(fcs$clean[[tubeno]]),
+        fcs$filt$obj$debris[[tubeno]],
+        SIMPLIFY = FALSE) %>% purrr::flatten()
+      dev.off()
+      # Close Progress Bar
+      close(pb)}
+  }
+
 
   if(verbose) message("Apply debris filter")
   apply_QC2ff(fcs, Subset,

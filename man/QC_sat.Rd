@@ -10,7 +10,10 @@ QC_sat(
   channels = c("FSC.A", "SSC.A"),
   slot_in = "clean",
   slot_out = "clean",
-  verbose = FALSE
+  verbose = FALSE,
+  QC_plots = FALSE,
+  output_dir = NULL,
+  y_transform = ggcyto::scale_y_flowjo_biexp
 )
 }
 \arguments{

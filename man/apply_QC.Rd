@@ -11,6 +11,7 @@ apply_QC2ff(
   fu,
   return_flowset = TRUE,
   ...,
+  funname = NULL,
   filter_list = NULL,
   slot_in = "clean",
   slot_out = "clean",
