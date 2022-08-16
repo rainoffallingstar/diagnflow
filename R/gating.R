@@ -5,7 +5,9 @@
 #' @param id Folder name of output folder, folder generated if not existent
 #' @param verbose Print error messages?
 #' @param gating_method Gating Function, TODO
-#' @param alpha Gating parameters as a named list, e.g. gate = 0.95
+#' @param quantiles Quantiles used for quantile gating
+#' @param gaterange Passed to methods such as ggcyto::gate_mindensity2
+#' @param alpha Gating parameters as a named list; overwrites quantiles and gaterange
 #' @param QC_plots Visualize every performed gating step
 #' @param ... Parameters for used gating function, TODO
 #'
@@ -20,7 +22,8 @@
 #' @export
 #' @import patchwork
 gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
-                 gating_method = NULL, alpha = NULL,
+                 gating_method = NULL, quantiles = c(0.7, 0.8, 0.9),
+                 gaterange = c(0, 1e3), alpha = NULL,
                  QC_plots = FALSE, align_scales = FALSE,
                  y_transform = ggcyto::scale_y_flowjo_biexp,
                  x_transform = ggcyto::scale_x_flowjo_biexp,
@@ -69,26 +72,53 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   # Gating
   # ----loop-choose-quantile---------------------------------------------------
-  fcs$opt$alpha <- alpha$gate
-  message("Quantiles used for gating: ", paste(sort(fcs$opt$alpha), collapse = ", "))
+  if(!is.null(alpha$gate)){
+    warning("Please use alpha$quantiles instead of alpha$gate.")
+    message("Replacing parameter quantiles", quantiles, "with alpha$gate")
+    quantiles <- alpha$gate
+  } else if(!is.null(alpha$quantiles)){
+    message("Replacing parameter quantiles", quantiles,
+            "with alpha$quantiles")
+    quantiles <- alpha$quantiles
+  }
+  if(!is.null(alpha$gaterange)){
+    message("Replacing parameter gaterange", gaterange,
+            "with alpha$gaterange")
+    gaterange <- alpha$gaterange
+  }
+
+  if(verbose){
+    message("Quantiles used for Quantile Gating: ",
+            paste(sort(quantiles), collapse = ", "))
+    message("Gate Range used for other gating: ",
+            paste(sort(gaterange), collapse = ", "))}
+
 
 
   ## Threshold CD19-positive cells in tube 1
   if (verbose) message("Gating for CD19 in tube 1")
 
   ### ----loop-threshold-CD19--------------------------------------------------
-  fcs$filt$obj$cd19 <- mapply(function(rawdata, data) {
-    thresh(
-      marker = "CD19",
-      tube = 1,
-      alpha_thresh = fcs$opt$alpha,
-      gating_method = gating_method,
-      rawdata = rawdata,
-      data = data
-    )
-  },
-  fcs$clean[[1]],
-  fcs$clean[[2]])
+  thresh_warnings <- NULL
+  warn_handler <- function(w) {
+    thresh_warnings <<- c(thresh_warnings, list(w))
+    invokeRestart("muffleWarning")
+  }
+  fcs$filt$obj$cd19 <- withCallingHandlers({
+    mapply(function(rawdata, data) {
+      thresh(
+        marker = "CD19",
+        tube = 1,
+        quantiles = quantiles,
+        gaterange = gaterange,
+        gating_method = gating_method,
+        rawdata = rawdata,
+        data = data
+      )
+    },
+    fcs$clean[[1]],
+    fcs$clean[[2]])
+  }, warning = warn_handler)
 
   ### ----loop-use-threshold-CD19----------------------------------------------
   fcs$filt$amount$cd19 <- mapply(function(data, filt) {
@@ -184,15 +214,15 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   #### Define Quantile for Lambda/Kappa and CD4/CD8
 
   ## ----loop-quantile-kappa/lambda-------------------------------------------
-  # fcs$opt$alpha2 <- c(
+  # quantiles2 <- c(
   # 1-10^(-2),
   # 1-5*10^(-2),
   # 1-10^(-1)
   # )
 
   # Keeo same alpha for Kappa/Lambda
-  fcs$opt$alpha2 <- fcs$opt$alpha
-  fcs$opt$alpha2
+  quantiles2 <- quantiles
+  quantiles2
 
 
 
@@ -200,37 +230,38 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-build-threshold-lambda-------------------------------------------------------------------------
   if (verbose) message("Gating for LC")
-  fcs$filt$obj$lambda <- mapply(function(rawdata, data) {
+  fcs$filt$obj$lambda <- withCallingHandlers({mapply(function(rawdata, data) {
     thresh(
       marker = "Lambda",
       tube = 1,
-      alpha_thresh = fcs$opt$alpha2,
+      quantiles = quantiles2,
+      gaterange = gaterange,
       gating_method = gating_method,
       rawdata = rawdata,
       data = data
     )
   },
   fcs$clean[[1]],
-  fcs$filt$tubes[[2]])
+  fcs$filt$tubes[[2]])}, warning = warn_handler)
 
 
 
   #### fcs$filter CD19-positive Kappa-negative
 
   ## ----loop-build-threshold-kappa--------------------------------------------------------------------------
-  fcs$filt$obj$kappa <- mapply(function(rawdata, data) {
+  fcs$filt$obj$kappa <- withCallingHandlers({mapply(function(rawdata, data) {
     thresh(
       marker = "Kappa",
       tube = 1,
-      alpha_thresh = fcs$opt$alpha2,
+      quantiles = quantiles2,
+      gaterange = gaterange,
       gating_method = gating_method,
       rawdata = rawdata,
       data = data
     )
   },
   fcs$clean[[1]],
-  fcs$filt$tubes[[2]]
-  )
+  fcs$filt$tubes[[2]])}, warning = warn_handler)
 
 
 
@@ -287,18 +318,19 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   if (verbose) message("Gating for CD3 in tube 2")
 
   ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
-  fcs$filt$obj$cd3 <- mapply(function(rawdata, data) {
+  fcs$filt$obj$cd3 <- withCallingHandlers({mapply(function(rawdata, data) {
     thresh(
       marker = "CD3",
       tube = 2,
-      alpha_thresh = fcs$opt$alpha,
+      quantiles = quantiles,
+      gaterange = gaterange,
       gating_method = gating_method,
       rawdata = rawdata,
       data = data
     )
   },
   fcs$clean[[1]],
-  fcs$clean[[3]])
+  fcs$clean[[3]])}, warning = warn_handler)
 
 
   #### fcs$filter Cells
@@ -469,32 +501,34 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-build-threshold-CD4----------------------------------------------------------------------------
   if (verbose) message("Gating for CD4/CD8")
-  fcs$filt$obj$cd4 <- mapply(function(rawdata, data) {
+  fcs$filt$obj$cd4 <- withCallingHandlers({mapply(function(rawdata, data) {
     thresh(
       marker = "CD4",
       tube = 2,
-      alpha_thresh = fcs$opt$alpha,
+      quantiles = quantiles,
+      gaterange = gaterange,
       gating_method = gating_method,
       rawdata = rawdata,
       data = data
     )
-  }, fcs$clean[[1]], fcs$filt$tubes[[3]])
+  }, fcs$clean[[1]], fcs$filt$tubes[[3]])}, warning = warn_handler)
 
 
 
   #### fcs$filter CD8-positive
 
   ## ----loop-build-threshold-CD8----------------------------------------------------------------------------
-  fcs$filt$obj$cd8 <- mapply(function(rawdata, data) {
+  fcs$filt$obj$cd8 <- withCallingHandlers({mapply(function(rawdata, data) {
     thresh(
       marker = "CD8",
       tube = 2,
-      alpha_thresh = fcs$opt$alpha,
+      quantiles = quantiles,
+      gaterange = gaterange,
       gating_method = gating_method,
       rawdata = rawdata,
       data = data
     )
-  }, fcs$clean[[1]], fcs$filt$tubes[[3]])
+  }, fcs$clean[[1]], fcs$filt$tubes[[3]])}, warning = warn_handler)
 
 
 
@@ -539,16 +573,17 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
     for(j in (3:6 + 2)){
       ### ----loop-threshold-CD19--------------------------------------------------
-      fcs$filt$obj$cd19_2 <- mapply(function(rawdata, data) {
+      fcs$filt$obj$cd19_2 <- withCallingHandlers({mapply(function(rawdata, data) {
         thresh(
           marker = "CD19",
           tube = j - 2,
-          alpha_thresh = fcs$opt$alpha,
+          quantiles = quantiles,
+          gaterange = gaterange,
           gating_method = gating_method,
           rawdata = rawdata,
           data = data
         )
-      }, fcs$clean[[4]], fcs$clean[[j]])
+      }, fcs$clean[[4]], fcs$clean[[j]])}, warning = warn_handler)
 
       fcs$filt$tubes[[j]] <- mapply(function(data, filt) {
         Subset(data, filt)
@@ -624,30 +659,49 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         close(pb)
       }
     }
-
-    ## QC
-    # Check that no empty tubes
-    if(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% is.null()) %>%
-       min() == 0) warning("one tube is NULL")
-    stopifnot(sapply(fcs$filt$tubes, function(tube) fsApply(tube, nrow) %>% min()) %>%
-                min() > 0)
   }
 
+  # Naming
   names(fcs$filt$tubes) <- colnames(lookup_matrix)[1:length(fcs$filt$tubes)]
 
   for(i in 1:length(fcs$filt$tubes)){
     sampleNames(fcs$filt$tubes[[i]]) <-  sampleNames(fcs$clean[[i]])
   }
 
-  ### How many cells are CD19- and CD3-positive?
+  # Summarise warnings
+  if(!is.null(thresh_warnings)) {
+    thesh_warning_messages <-
+      sapply(thresh_warnings, function(wn) wn$message) %>%
+      vctrs::vec_count()
+    message("! ", length(thresh_warnings),
+            " calls to diagnFlow::thresh() produced warnings !\n",
+            apply(
+              thesh_warning_messages, 1,
+              function(ro){
+                paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"")
+              }), "\n",
+            "Please refer to fcs$warnings$thresh for all original messages.")
+    fcs$warnings$thresh <- c(fcs$warnings$thresh, thresh_warnings)
+  }
 
+  # QC
+  ## Check that there are no NULL tubes
+  nulltubes_no <- sapply(fcs$filt$tubes, function(tube) {
+    fsApply(tube, nrow) %>% is.null() %>% sum()
+  }) %>% sum()
+  if(nulltubes_no != 0){
+    warning(ifelse(nulltubes_no == 1, "One tube is NULL",
+                   paste(nulltubes_no, "tubes are NULL")))
+  }
 
+  ## Check that there are no empty tubes
+  emptytubes_no <- sapply(fcs$filt$tubes, function(tube) {
+    (fsApply(tube, nrow) == 0) %>% sum()}) %>% sum()
+  if(emptytubes_no != 0){
+    warning(ifelse(emptytubes_no == 1, "One flowFrame has no cells left.",
+                   paste(emptytubes_no, "flowFrames have no cells left.")))
+  }
 
-  ## ----loop-CD19-pos/CD3-pos-------------------------------------------------------------------------------
-  # sapply(1:length(fcs$clean[[3]]), function(i) {
-  #   (filter(fcs$clean[[3]][[i]], fcs$filt$obj$cd3[[i]] * fcs$filt$obj$cd19[[i]]) %>%
-  #      summary())$p
-  # }) %>% summary()
   return(fcs)
 }
 
@@ -812,7 +866,7 @@ lookup_chan <- function(antibody, tube) {
 #' To implement: Use basic clustering here.
 #' @param marker Antibody
 #' @param tube Tube
-#' @param alpha_thresh Quantiles used
+#' @param quantiles Quantiles used
 #' @param rawdata Unstained flowFrame
 #' @param gating_method Used gating Method
 #' @param data Stained flowFrame, not necessary for gating_method = "quantile"
@@ -822,8 +876,8 @@ lookup_chan <- function(antibody, tube) {
 #'
 thresh <- function(marker, tube,
                    rawdata, gating_method = "quantile",
-                   data = NULL,
-                   alpha_thresh = c(
+                   data = NULL, gaterange = 1e3,
+                   quantiles = c(
                      1 - 10^(-3),
                      1 - 5 * 10^(-3),
                      1 - 10^(-2)
@@ -838,7 +892,7 @@ thresh <- function(marker, tube,
     } else {
       filt_thresh <-
         flowCore::exprs(rawdata)[, chan] %>%
-        stats::quantile(probs = alpha_thresh, type = 7) %>%
+        stats::quantile(probs = quantiles, type = 7) %>%
         mean()
     }
 
@@ -852,11 +906,13 @@ thresh <- function(marker, tube,
   }  else if(gating_method == "mindens"){
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch({
-      openCyto::gate_mindensity2(data, chan, filterId = marker)},
+      openCyto::gate_mindensity2(data, chan, filterId = marker,
+                                 gate_range = gaterange)},
       error = function(e){
-        warning("openCyto::gate_mindensity2 failed, falling back to quantile gating")
-        thresh(marker, tube,
-               rawdata, gating_method = "quantile", data,
-               alpha_thresh)})
+        warning("openCyto::gate_mindensity2 failed,",
+                "falling back to quantile gating.")
+        thresh(marker = marker, tube = tube,
+               rawdata = rawdata, gating_method = "quantile",
+               data = data, gaterange = gaterange, quantiles = quantiles)})
   }
 }
