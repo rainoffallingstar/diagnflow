@@ -57,6 +57,7 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
         tmp <- future_mapply(function(elem) {
           fu(elem, ...)
         }, tube, SIMPLIFY = FALSE, future.seed = TRUE)
+        names(tmp) <- sampleNames(tube)
         if(return_flowset) {
           as(tmp, "flowSet") %>% return()
         } else {

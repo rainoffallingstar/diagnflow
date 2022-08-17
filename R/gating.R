@@ -557,6 +557,90 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     Subset(data, !filt & filt2)
   }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
+
+
+  if(QC_plots){
+    if (verbose) message("Plotting CD19/CD8 biplots for tube 2")
+    # Progress Bar
+    pb <- utils::txtProgressBar(min = 0,
+                                max = length(fcs$clean[[3]]),
+                                style = 3)
+    # Write to pdf
+    pdf(file.path(output_dir, "filt", "QC_plots", "tube2_cd8cd19.pdf"),
+        onefile = TRUE, paper = "a4r", width = 11, height = 8)
+    # Loop over samples
+    plotlist <- mapply(
+      function(ff, ffname, filtobjcd19, filtobjcd8, filt,
+               channelcd19, channelcd8){
+        # update progress bar
+        utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+
+        # Exclude clutter
+        channels <- pData(ff@parameters)$name
+        cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
+                             dimnames=list(c("min", "max"),
+                                           channels))
+        cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
+        clutterfilt <- rectangleGate(cluttermat)
+        # Plot
+        plot2 <- (ggplot(filt[clutterfilt,], aes_string(x = channelcd19,
+                                                        y = channelcd8)) +
+                    geom_hex(bins = 128) +
+                    # scale_fill_gradientn(colours = gray.colors(9)) +
+                    y_transform() +
+                    x_transform() +
+                    geom_vline(xintercept = filtobjcd19@min) +
+                    geom_hline(yintercept = filtobjcd8@min) +
+                    theme_minimal() +
+                    xlab(paste("CD19", channelcd19)) +
+                    ylab(paste("CD8", channelcd8)) +
+                    theme(legend.position = "bottom") +
+                    ggtitle(paste(
+                      ffname, "Stained"
+                    ))) %>%
+          suppressMessages()
+        plot1 <- (ggplot(ff[clutterfilt,], aes_string(x = channelcd19,
+                                                      y = channelcd8)) +
+                    geom_hex(bins = 128) +
+                    # scale_fill_gradientn(colours = gray.colors(9)) +
+                    y_transform() +
+                    x_transform() +
+                    geom_vline(xintercept = filtobjcd19@min) +
+                    geom_hline(yintercept = filtobjcd8@min) +
+                    theme_minimal() +
+                    xlab(paste("CD19", channelcd19)) +
+                    ylab(paste("CD8", channelcd8)) +
+                    theme(legend.position = "bottom") +
+                    ggtitle(paste(
+                      ffname, "Unstained"
+                    ))) %>%
+          suppressMessages()
+        if(align_scales){
+          plot1 <- (plot1 +
+                      aplot::ylim2(plot2)) %>%
+            suppressMessages()
+          plot2 <- (plot2 +
+                      aplot::ylim2(plot2)) %>%
+            suppressMessages()
+        }
+        print(plot1 + plot2) %>%
+          suppressWarnings() %>%
+          suppressMessages()
+      },
+      as(fcs$clean[[1]], "list"),
+      sampleNames(fcs$clean[[3]]),
+      fcs$filt$obj$cd19,
+      fcs$filt$obj$cd8,
+      as(fcs$clean[[3]], "list"),
+      lookup_chan("CD19", 2),
+      lookup_chan("CD8", 2),
+      SIMPLIFY = FALSE) %>% purrr::flatten()
+    dev.off()
+    # Close Progress Bar
+    close(pb)
+  }
+
+
   if(length(fcs$clean) == 8){
     ## Threshold CD19-positive cells in tube 3-6
     if (verbose) message("Gating for CD19 in tube 3-6")
