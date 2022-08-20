@@ -5,9 +5,9 @@
 #'   a fluorophore or antibody name
 #' @param tube_pos_unstained Integer(1), Tube Position in fcs[[slot_in]]
 #' @param tube_pos_stained Integer(1), Tube Position in fcs[[slot_in]]
-#' @param filter_names character(n), Names under which the filters to be plotted are
-#'   saved in fcs$filt$obj; Beware that this is not the name specified in the
-#'   flowCore::filter call.
+#' @param filter_names character(n), Names under which the filters to be plotted
+#'   are saved in fcs$filt$obj; Beware that this is not the name specified in
+#'   the flowCore::filter call.
 #' @param align_scales logical(1), Should the y scales be aligned? Calls
 #'   aplot::ylim2
 #' @param transform Logical(1), transform using [flowWorkspace::flowjo_biexp_trans] Y/N
@@ -16,7 +16,8 @@
 #' @param ignore_values_under numeric(1), Don't print values under the specified
 #' @param verbose logical(1), Progress messages Y/N
 #'
-#' @return Invisibly returns a list of ggplots, also prints them if print_plots is TRUE
+#' @return Invisibly returns a list of ggplots, also prints them if print_plots
+#'   is TRUE
 #' @export
 #' @import patchwork
 create_QCplot <- function(fcs, chan_x, chan_y,
@@ -43,105 +44,89 @@ create_QCplot <- function(fcs, chan_x, chan_y,
                        names(fcs[[slot_in]])[[tube_pos_stained]])
   # Progress Bar
   pb <- utils::txtProgressBar(min = 0,
-                              max = 4*length(fcs[[slot_in]][[tube_pos_stained]]),
+                              max = length(fcs[[slot_in]][[tube_pos_stained]]),
                               style = 3)
+  plotlist <- mapply(
+    function(sample_names, unstained, stained, filtobjs){
+      if(!is.null(ignore_values_under)){
+        # Exclude clutter
+        channels <- rownames(lookup_matrix)
+        cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
+                             dimnames=list(c("min", "max"),
+                                           channels))
+        cluttermat[1,] <- ignore_values_under
+        ## Or alternatively use isntrument values? or data values
+        # mapply(function(elem){
+        #   pData(elem@parameters)$minRange %>% summary()},
+        #   fcs[[slot_in]][[tube_pos_stained]]) * 0.25
+        clutterfilt <- rectangleGate(cluttermat)
+        unstained <- flowCore::Subset(unstained, clutterfilt)
+        stained <- flowCore::Subset(stained, clutterfilt)
+      }
 
-  if(!is.null(ignore_values_under)){
-    # Exclude clutter
-    channels <- rownames(lookup_matrix)
-    cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
-                         dimnames=list(c("min", "max"),
-                                       channels))
-    cluttermat[1,] <- ignore_values_under
-    ## Or alternatively use isntrument values? or data values
-    # mapply(function(elem){
-    #   pData(elem@parameters)$minRange %>% summary()},
-    #   fcs[[slot_in]][[tube_pos_stained]]) * 0.25
-    clutterfilt <- rectangleGate(cluttermat)
-    unstained <- flowCore::Subset(fcs[[slot_in]][[tube_pos_unstained]], clutterfilt)
-    stained <- flowCore::Subset(fcs[[slot_in]][[tube_pos_stained]], clutterfilt)
-  } else {
-    unstained <- fcs[[slot_in]][[tube_pos_unstained]]
-    stained <- fcs[[slot_in]][[tube_pos_stained]]
-  }
+      # Create plot 1
+      plot1 <- suppressMessages(
+        ggcyto::ggcyto(unstained, aes_string(x = chan_x, y = chan_y)) +
+          geom_hex(bins = 128) +
+          theme_minimal() +
+          theme(legend.position = "bottom") +
+          ggtitle("Unstained"))
 
-  # Transforming the axes
-  if(transform){
-    standard_trans <- flowWorkspace::flowjo_biexp_trans(
-      maxValue = 262144, widthBasis = -10,
-      pos = 4.5, neg = 0, equal.space = FALSE)
-  } else {
-    standard_trans = NULL
-  }
+      # Create plot 2
+      plot2 <- suppressMessages(
+        ggcyto::ggcyto(stained, aes_string(x = chan_x, y = chan_y)) +
+          geom_hex(bins = 128) +
+          theme_minimal() +
+          theme(legend.position = "bottom") +
+          ggtitle("Stained"))
 
-  # Create plot 1
-  plot1 <- ggcyto::ggcyto(unstained, aes_string(x = chan_x, y = chan_y)) +
-    scale_y_continuous(trans = standard_trans) +
-    scale_x_continuous(trans = standard_trans) +
-    geom_hex(bins = 128) +
-    theme_minimal() +
-    theme(legend.position = "bottom") +
-    ggtitle("Unstained")
+      # Transform
+      if(transform){
+        plot1 <- plot1 +
+          ggcyto::scale_x_flowjo_biexp() +
+          ggcyto::scale_y_flowjo_biexp()
+        plot2 <- plot2 +
+          ggcyto::scale_x_flowjo_biexp() +
+          ggcyto::scale_y_flowjo_biexp()
+      }
 
-  # update progress bar
-  utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) +
-                             length(fcs[[slot_in]][[tube_pos_stained]]))
+      # Plot gates
+      for(filter_name in filter_names){
+        plot1 <- plot1 +
+          ggcyto::geom_gate(filtobjs[[filter_name]])
+        plot2 <- plot2 +
+          ggcyto::geom_gate(filtobjs[[filter_name]])
+      }
 
-  # Create plot 2
-  plot2 <- ggcyto::ggcyto(stained, aes_string(x = chan_x, y = chan_y)) +
-    scale_y_continuous(trans = standard_trans) +
-    scale_x_continuous(trans = standard_trans) +
-    geom_hex(bins = 128) +
-    theme_minimal() +
-    theme(legend.position = "bottom") +
-    ggtitle("Stained")
+      plot1 <- ggcyto::as.ggplot(plot1)
+      plot2 <- ggcyto::as.ggplot(plot2)
 
-  # update progress bar
-  utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) +
-                             length(fcs[[slot_in]][[tube_pos_stained]]))
+      # Align scales
+      if(align_scales){
+        plot1 <- plot1 + aplot::ylim2(plot2)
+        plot2 <- plot2 + aplot::ylim2(plot2)
+      }
 
-  # Plot gates
-  for(filter_name in filter_names){
-    plot1 <- plot1 +
-      ggcyto::geom_gate(fcs$filt$obj[[filter_name]])
-    plot2 <- plot2 +
-      ggcyto::geom_gate(fcs$filt$obj[[filter_name]])
-  }
+      # Combine plot
+      patched <- (plot1) + plot2
 
-  # Split facets
-  plot1 <- plot1 %>%
-    ggcyto::as.ggplot() %>%
-    split_facet()
-  plot2 <- plot2 %>%
-    ggcyto::as.ggplot() %>%
-    split_facet()
+      # Print combined plot
+      if(print_plots) print(patched)
 
-  plotlist <- mapply(function(plot1, plot2){
-    # update progress bar
-    utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 2)
+      # update progress bar
+      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
-    # Align scales
-    if(align_scales){
-      plot1 <- plot1 + aplot::ylim2(plot2)
-      plot2 <- plot2 + aplot::ylim2(plot2)
-    }
+      # Return combined plot
+      invisible(patched)
+    }, sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
+    unstained = fcs[[slot_in]][[tube_pos_unstained]],
+    stained = fcs[[slot_in]][[tube_pos_stained]],
+    filtobjs = mapply(function(nam){
+        lapply(fcs$filt$obj, function(fil) fil[[nam]])
+      }, flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
+      SIMPLIFY = FALSE),
+    SIMPLIFY = FALSE)
 
-    # Combine plots
-    # -----------------------------------------------------------------------
-    # TODO Label combined plot with sample name using patchwork::plot_annotation()
-    # -----------------------------------------------------------------------
-    patched <- plot1 + plot2
-
-    # Print list of combined plots
-    if(print_plots) print(patched)
-
-    # Return list of plots
-    invisible(patched)
-  },
-  plot1 = plot1,
-  plot2 = plot2,
-  SIMPLIFY = FALSE) %>%
-    suppressWarnings()
   # Close Progress Bar
   close(pb)
   # Return list of patched plots
@@ -170,9 +155,11 @@ split_facet <- function(x){
 #'
 #' For convenience in the downstream workflow. Also serves as a quality control.
 #'
-#' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
+#' @param data List of uniform flowSets constituting different sample aliquots
+#'   ("tubes")
 #' @param regex Regular Expression defining FCS header fields of interest
-#' @details Use "^\\$P\\d+S$" to focus on antibodies or e.g. "^\\$P\\d+N$" for the used fluorophores.
+#' @details Use "^\\$P\\d+S$" to focus on antibodies or e.g. "^\\$P\\d+N$" for
+#'   the used fluorophores.
 #' @return Character Matrix
 #' @export
 #'
@@ -267,9 +254,12 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$") {
 
 #' Create an antibody-to-channel lookup table
 #'
-#' @param data List of uniform flowSets constituting different sample aliquots ("tubes")
+#' @param data List of uniform flowSets constituting different sample aliquots
+#'   ("tubes")
 #'
-#' @details Internally calls upon the function create_antibody_matrix twice with the parameters regex = "^\\$P\\dS$" and regex = "^\\$P\\dN$" respectively, then creates a lookup matrix combining the two outputs
+#' @details Internally calls upon the function create_antibody_matrix twice with
+#'   the parameters regex = "^\\$P\\dS$" and regex = "^\\$P\\dN$" respectively,
+#'   then creates a lookup matrix combining the two outputs
 #' @return A Character Matrix
 #' @export
 #'

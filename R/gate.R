@@ -116,7 +116,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = data
       )
     },
-    flowCore::sampleNames(fcs$clean[[2]]),
+    flowCore::sampleNames(fcs$clean[[1]]),
     rawdata = fcs$clean[[1]],
     data = fcs$clean[[2]], SIMPLIFY = FALSE)
   }, warning = warn_handler)
@@ -186,7 +186,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = data
       )
     },
-    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    flowCore::sampleNames(fcs$clean[[1]]),
     rawdata = fcs$clean[[1]],
     data = fcs$filt$tubes[[2]], SIMPLIFY = FALSE)},
     warning = warn_handler)
@@ -208,7 +208,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = data
       )
     },
-    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    flowCore::sampleNames(fcs$clean[[1]]),
     rawdata = fcs$clean[[1]],
     data = fcs$filt$tubes[[2]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
@@ -279,7 +279,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = data
       )
     },
-    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    flowCore::sampleNames(fcs$clean[[1]]),
     rawdata = fcs$clean[[1]],
     data = fcs$clean[[3]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
@@ -423,7 +423,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = data
       )
     },
-    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    flowCore::sampleNames(fcs$clean[[1]]),
     rawdata = fcs$clean[[1]],
     data = fcs$filt$tubes[[3]], SIMPLIFY = FALSE)},
     warning = warn_handler)
@@ -445,7 +445,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = data
       )
     },
-    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    flowCore::sampleNames(fcs$clean[[1]]),
     rawdata = fcs$clean[[1]],
     data = fcs$filt$tubes[[3]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
@@ -588,7 +588,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
             data = data
           )
         },
-        flowCore::sampleNames(fcs$filt$tubes[[2]]),
+        flowCore::sampleNames(fcs$clean[[4]]),
         rawdata = fcs$clean[[4]],
         data = fcs$clean[[j]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
