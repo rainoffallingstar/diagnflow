@@ -105,7 +105,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     invokeRestart("muffleWarning")
   }
   fcs$filt$obj$cd19 <- withCallingHandlers({
-    mapply(function(rawdata, data) {
+    mapply(function(sample_names, rawdata, data) {
       thresh(
         marker = "CD19",
         tube = 1,
@@ -116,8 +116,9 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = data
       )
     },
-    fcs$clean[[1]],
-    fcs$clean[[2]])
+    flowCore::sampleNames(fcs$clean[[2]]),
+    rawdata = fcs$clean[[1]],
+    data = fcs$clean[[2]], SIMPLIFY = FALSE)
   }, warning = warn_handler)
 
   ### ----loop-use-threshold-CD19----------------------------------------------
@@ -139,14 +140,18 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     as("flowSet")
 
   if(QC_plots){
-    create_QCplot(fcs = fcs, output_dir = output_dir,
-                  chan_x = "FSC.A", chan_y = "CD19",
+    pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+      names(fcs[["clean"]])[[2]],
+      "_", "FSC.A", "_", "CD19", ".pdf")),
+      onefile = TRUE, paper = "a4r", width = 11, height = 8)
+    create_QCplot(fcs = fcs, chan_x = "FSC.A", chan_y = "CD19",
                   tube_pos_unstained = 1,
                   tube_pos_stained = 2,
                   filter_names = "cd19", align_scales = align_scales,
                   slot_in = "clean", verbose = verbose,
                   y_transform = y_transform,
                   x_transform = x_transform)
+    dev.off()
   }
 
 
@@ -169,38 +174,43 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-build-threshold-lambda-------------------------------------------------------------------------
   if (verbose) message("Gating for LC")
-  fcs$filt$obj$lambda <- withCallingHandlers({mapply(function(rawdata, data) {
-    thresh(
-      marker = "Lambda",
-      tube = 1,
-      quantiles = quantiles2,
-      gaterange = gaterange,
-      gating_method = gating_method,
-      rawdata = rawdata,
-      data = data
-    )
-  },
-  fcs$clean[[1]],
-  fcs$filt$tubes[[2]])}, warning = warn_handler)
+  fcs$filt$obj$lambda <- withCallingHandlers({
+    mapply(function(sample_names, rawdata, data) {
+      thresh(
+        marker = "Lambda",
+        tube = 1,
+        quantiles = quantiles2,
+        gaterange = gaterange,
+        gating_method = gating_method,
+        rawdata = rawdata,
+        data = data
+      )
+    },
+    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    rawdata = fcs$clean[[1]],
+    data = fcs$filt$tubes[[2]], SIMPLIFY = FALSE)},
+    warning = warn_handler)
 
 
 
   #### fcs$filter CD19-positive Kappa-negative
 
   ## ----loop-build-threshold-kappa--------------------------------------------------------------------------
-  fcs$filt$obj$kappa <- withCallingHandlers({mapply(function(rawdata, data) {
-    thresh(
-      marker = "Kappa",
-      tube = 1,
-      quantiles = quantiles2,
-      gaterange = gaterange,
-      gating_method = gating_method,
-      rawdata = rawdata,
-      data = data
-    )
-  },
-  fcs$clean[[1]],
-  fcs$filt$tubes[[2]])}, warning = warn_handler)
+  fcs$filt$obj$kappa <- withCallingHandlers({
+    mapply(function(sample_names, rawdata, data) {
+      thresh(
+        marker = "Kappa",
+        tube = 1,
+        quantiles = quantiles2,
+        gaterange = gaterange,
+        gating_method = gating_method,
+        rawdata = rawdata,
+        data = data
+      )
+    },
+    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    rawdata = fcs$clean[[1]],
+    data = fcs$filt$tubes[[2]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
 
 
@@ -257,19 +267,21 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   if (verbose) message("Gating for CD3 in tube 2")
 
   ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
-  fcs$filt$obj$cd3 <- withCallingHandlers({mapply(function(rawdata, data) {
-    thresh(
-      marker = "CD3",
-      tube = 2,
-      quantiles = quantiles,
-      gaterange = gaterange,
-      gating_method = gating_method,
-      rawdata = rawdata,
-      data = data
-    )
-  },
-  fcs$clean[[1]],
-  fcs$clean[[3]])}, warning = warn_handler)
+  fcs$filt$obj$cd3 <- withCallingHandlers({
+    mapply(function(sample_names, rawdata, data) {
+      thresh(
+        marker = "CD3",
+        tube = 2,
+        quantiles = quantiles,
+        gaterange = gaterange,
+        gating_method = gating_method,
+        rawdata = rawdata,
+        data = data
+      )
+    },
+    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    rawdata = fcs$clean[[1]],
+    data = fcs$clean[[3]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
 
   #### fcs$filter Cells
@@ -286,26 +298,34 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     as("flowSet")
 
   if(QC_plots){
-    create_QCplot(fcs = fcs, output_dir = output_dir,
-                  chan_x = "FSC.A", chan_y = "CD3",
+    pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+      names(fcs[["clean"]])[[3]],
+      "_", "FSC.A", "_", "CD3", ".pdf")),
+      onefile = TRUE, paper = "a4r", width = 11, height = 8)
+    create_QCplot(fcs = fcs, chan_x = "FSC.A", chan_y = "CD3",
                   tube_pos_unstained = 1,
                   tube_pos_stained = 3,
                   filter_names = "cd3", align_scales = align_scales,
                   slot_in = "clean", verbose = verbose,
                   y_transform = y_transform,
                   x_transform = x_transform)
+    dev.off()
   }
 
 
   if(QC_plots){
-    # create_QCplot(fcs = fcs, output_dir = output_dir,
-    #               chan_x = "CD19", chan_y = "CD3",
+    # pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+    #   names(fcs[["clean"]])[[3]],
+    #   "_", "CD19", "_", "CD3", ".pdf")),
+    #   onefile = TRUE, paper = "a4r", width = 11, height = 8)
+    # create_QCplot(fcs = fcs, chan_x = "CD19", chan_y = "CD3",
     #               tube_pos_unstained = 1,
     #               tube_pos_stained = 3,
     #               filter_names = c("cd19", "cd3"), align_scales = align_scales,
     #               slot_in = "clean", verbose = verbose,
     #               y_transform = y_transform,
     #               x_transform = x_transform)
+    # dev.off()
     if (verbose) message("Plotting CD19/CD3 biplots for tube 2")
     # Progress Bar
     pb <- utils::txtProgressBar(min = 0,
@@ -391,34 +411,43 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-build-threshold-CD4----------------------------------------------------------------------------
   if (verbose) message("Gating for CD4/CD8")
-  fcs$filt$obj$cd4 <- withCallingHandlers({mapply(function(rawdata, data) {
-    thresh(
-      marker = "CD4",
-      tube = 2,
-      quantiles = quantiles,
-      gaterange = gaterange,
-      gating_method = gating_method,
-      rawdata = rawdata,
-      data = data
-    )
-  }, fcs$clean[[1]], fcs$filt$tubes[[3]])}, warning = warn_handler)
+  fcs$filt$obj$cd4 <- withCallingHandlers({
+    mapply(function(sample_names, rawdata, data) {
+      thresh(
+        marker = "CD4",
+        tube = 2,
+        quantiles = quantiles,
+        gaterange = gaterange,
+        gating_method = gating_method,
+        rawdata = rawdata,
+        data = data
+      )
+    },
+    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    rawdata = fcs$clean[[1]],
+    data = fcs$filt$tubes[[3]], SIMPLIFY = FALSE)},
+    warning = warn_handler)
 
 
 
   #### fcs$filter CD8-positive
 
   ## ----loop-build-threshold-CD8----------------------------------------------------------------------------
-  fcs$filt$obj$cd8 <- withCallingHandlers({mapply(function(rawdata, data) {
-    thresh(
-      marker = "CD8",
-      tube = 2,
-      quantiles = quantiles,
-      gaterange = gaterange,
-      gating_method = gating_method,
-      rawdata = rawdata,
-      data = data
-    )
-  }, fcs$clean[[1]], fcs$filt$tubes[[3]])}, warning = warn_handler)
+  fcs$filt$obj$cd8 <- withCallingHandlers({
+    mapply(function(sample_names, rawdata, data) {
+      thresh(
+        marker = "CD8",
+        tube = 2,
+        quantiles = quantiles,
+        gaterange = gaterange,
+        gating_method = gating_method,
+        rawdata = rawdata,
+        data = data
+      )
+    },
+    flowCore::sampleNames(fcs$filt$tubes[[2]]),
+    rawdata = fcs$clean[[1]],
+    data = fcs$filt$tubes[[3]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
 
 
@@ -547,17 +576,21 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
     for(j in (3:6 + 2)){
       ### ----loop-threshold-CD19--------------------------------------------------
-      fcs$filt$obj$cd19_2 <- withCallingHandlers({mapply(function(rawdata, data) {
-        thresh(
-          marker = "CD19",
-          tube = j - 2,
-          quantiles = quantiles,
-          gaterange = gaterange,
-          gating_method = gating_method,
-          rawdata = rawdata,
-          data = data
-        )
-      }, fcs$clean[[4]], fcs$clean[[j]])}, warning = warn_handler)
+      fcs$filt$obj$cd19_2 <- withCallingHandlers({
+        mapply(function(sample_names, rawdata, data) {
+          thresh(
+            marker = "CD19",
+            tube = j - 2,
+            quantiles = quantiles,
+            gaterange = gaterange,
+            gating_method = gating_method,
+            rawdata = rawdata,
+            data = data
+          )
+        },
+        flowCore::sampleNames(fcs$filt$tubes[[2]]),
+        rawdata = fcs$clean[[4]],
+        data = fcs$clean[[j]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
       fcs$filt$tubes[[j]] <- mapply(function(data, filt) {
         Subset(data, filt)
