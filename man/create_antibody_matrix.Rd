@@ -7,7 +7,8 @@
 create_antibody_matrix(data, regex = "^\\\\$P\\\\d+S$")
 }
 \arguments{
-\item{data}{List of uniform flowSets constituting different sample aliquots ("tubes")}
+\item{data}{List of uniform flowSets constituting different sample aliquots
+("tubes")}
 
 \item{regex}{Regular Expression defining FCS header fields of interest}
 }
@@ -18,5 +19,6 @@ Character Matrix
 For convenience in the downstream workflow. Also serves as a quality control.
 }
 \details{
-Use "^\\$P\\d+S$" to focus on antibodies or e.g. "^\\$P\\d+N$" for the used fluorophores.
+Use "^\\$P\\d+S$" to focus on antibodies or e.g. "^\\$P\\d+N$" for
+the used fluorophores.
 }

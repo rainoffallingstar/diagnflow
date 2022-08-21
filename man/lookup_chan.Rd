@@ -4,12 +4,14 @@
 \alias{lookup_chan}
 \title{Look up fluorophore}
 \usage{
-lookup_chan(antibody, tube)
+lookup_chan(antibody, tubename = NULL, tubepos = NULL)
 }
 \arguments{
 \item{antibody}{Character Vector of length one}
 
-\item{tube}{Tube Number}
+\item{tubename}{Tube Number if tubes have names tube\code{number}}
+
+\item{tubepos}{Tube Position as a more reasonable alternative}
 }
 \value{
 Character Vector

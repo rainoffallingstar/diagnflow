@@ -1,13 +1,13 @@
 Package: diagnFlow
 Title: Machine Learning Framework for Flow Cytometry Data
-Version: 0.0.0.9000
+Version: 0.0.1.0000
 Authors@R: 
     person(given = "Johannes",
            family = "Mammen",
            role = c("aut", "cre"),
            email = "johannes.mammen@med.uni-heidelberg.de",
            comment = c(ORCID = "0000-0002-0749-4360"))
-Description: Provides Preprocessing, Modelling and Cross-Validation Methods for Flow Cytometry Data in a Grid Search Hyperparameter Tuning Setup.
+Description: Provides Preprocessing, Modelling and Cross-Validation Methods for Clinical Flow Cytometry Data.
 License: CC BY 4.0
 Encoding: UTF-8
 LazyData: true
@@ -16,17 +16,16 @@ RoxygenNote: 7.1.2
 Imports: 
     aplot,
     caret,
-    digest,
+    data.table,
     dplyr,
     e1071,
     flowClust,
-    flowCore,
     flowStats,
     flowTrans,
     future,
     future.apply,
-    ggcyto,
     ggplot2,
+    ggcyto,
     ggpubr,
     glmnet,
     glue,
@@ -34,7 +33,6 @@ Imports:
     MASS,
     methods,
     nnet,
-    openCyto,
     patchwork,
     purrr,
     rlang,
@@ -43,7 +41,10 @@ Imports:
     stringr,
     tibble,
     tidyr,
-    vctrs
+    vctrs,
+    colorspace,
+    openCyto,
+    grDevices
 Suggests: 
     rmarkdown,
     knitr,
@@ -51,4 +52,5 @@ Suggests:
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Depends: 
-    R (>= 2.10)
+    R (>= 3.5.0),
+    flowCore

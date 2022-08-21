@@ -1,8 +1,8 @@
 .onAttach <- function(libname, pkgname) {
   packageStartupMessage(
-    "diagnFlow Version 0.9, \n",
+    "diagnFlow Version 1.0 \n",
     'Please cite as specified in citation("diagnFlow")\n',
-    "Contact: johannes.mammen@med.uni-heidelberg.de"
+    "Feel free to reach out: johannes.mammen@med.uni-heidelberg.de"
   )
 }
 
@@ -13,37 +13,13 @@
 #' @docType package
 #' @name diagnFlow
 #'
-#' @import flowCore
-#' @import methods
-#' @import openCyto
-#' @import ggplot2
-#'
+#' @importFrom data.table ".__T__[:base"
+#' @importFrom ggcyto "%+%"
+#' @import patchwork
 #' @importFrom rlang ":="
-#' @importFrom rlang .data
-#' @importFrom future %<-%
-#' @importFrom future.apply future_apply
-#' @importFrom future.apply future_lapply
-#' @importFrom future.apply future_sapply
-#' @importFrom future.apply future_mapply
-#' @importFrom stats predict
-NULL
-
-
-#' Pipe operator
-#'
-#' See \code{magrittr::\link[magrittr:pipe]{\%>\%}} for details.
-#'
-#' @name %>%
-#' @rdname pipe
-#' @keywords internal
-#' @export
+#' @importFrom rlang ".data"
 #' @importFrom magrittr %>%
-#' @usage lhs \%>\% rhs
-#' @param lhs A value or the magrittr placeholder.
-#' @param rhs A function call using the magrittr semantics.
-#' @return The result of calling `rhs(lhs)`.
-#'
-#'
+#' @importFrom methods as new
 NULL
 
 #' Examplary hyperparameter grid evaluating the use of binning as the feature

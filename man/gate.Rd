@@ -14,9 +14,6 @@ gate(
   gaterange = c(0, 1000),
   alpha = NULL,
   QC_plots = FALSE,
-  align_scales = FALSE,
-  y_transform = ggcyto::scale_y_flowjo_biexp,
-  x_transform = ggcyto::scale_x_flowjo_biexp,
   ...
 )
 }

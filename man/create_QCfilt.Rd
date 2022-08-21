@@ -20,12 +20,14 @@ create_QCfilt(
 
 \item{...}{Parameters to function 'fu'}
 
+\item{funname}{For internal use, only relevant for progress messages}
+
 \item{slot_in}{Slot to apply the function to}
 
 \item{filter_name}{Name of the filter to be created}
 }
 \value{
-diagnmFCS object
+diagnFCS object
 }
 \description{
 Use the supplied function to create one filter for each flowframe. For

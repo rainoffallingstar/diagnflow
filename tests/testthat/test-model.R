@@ -8,10 +8,6 @@ fcs$metadata <- tibble::tibble(
     as.numeric())
 
 test_that("model() works as intended with test data", {
-  future::plan(
-    strategy = "multicore",
-    workers = 10
-  )
   outp <- model(fcs = fcs,
                 directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
                 id = "test", "glmnet", verbose = FALSE, cv_repeats = 10)

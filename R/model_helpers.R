@@ -22,8 +22,6 @@ NULL
 #' @param standardize Passed to [glmnet::cv.glmnet()]
 #' @param type.measure Passed to [glmnet::cv.glmnet()]
 #' @param nfolds Passed to [glmnet::cv.glmnet()]
-#'
-#' @export
 model_glmnet <- function(X, y,
                          family = "binomial", alpha = 1,
                          standardize = TRUE,
@@ -34,7 +32,7 @@ model_glmnet <- function(X, y,
                            standardize = standardize,
                            type.measure = type.measure, nfolds = nfolds,
                            ...)
-  cutoff <- predict(mod,
+  cutoff <- stats::predict(mod,
                     newx = as.matrix(X), s = "lambda.min",
                     type = "response") %>%
     as.numeric() %>%
@@ -42,7 +40,7 @@ model_glmnet <- function(X, y,
   return(list(model =
                 function(model_output, newX, s = "lambda.min",
                          verbose = FALSE){
-                  prob <- predict(model_output$object,
+                  prob <- stats::predict(model_output$object,
                                   newx = as.matrix(newX), s = s,
                                   type = "response") %>%
                     as.numeric()
@@ -60,7 +58,6 @@ model_glmnet <- function(X, y,
 #' @param gamma Passed to [e1071::svm()], to be tuned
 #'
 #' @describeIn model_ A wrapper for [e1071::svm()]
-#' @export
 model_e1071 <- function(X, y, scale = TRUE,
                         type = "C-classification",
                         kernel = "radial", cost = 100,
@@ -71,7 +68,7 @@ model_e1071 <- function(X, y, scale = TRUE,
                     ...)
   return(list(model =
                 function(model_output, newX, verbose = FALSE){
-                  pred <- predict(model_output$object,
+                  pred <- stats::predict(model_output$object,
                                   newdata = newX)
                   pred %>%
                     as.character() %>%
@@ -84,7 +81,6 @@ model_e1071 <- function(X, y, scale = TRUE,
 #' @param maxit Passed to [nnet::nnet()]
 #'
 #' @describeIn model_ A wrapper for [nnet::nnet()]
-#' @export
 model_nnet <- function(X, y, size = 100, softmax = TRUE,
                        maxit = 10000, ..., verbose = FALSE){
   # TODO: Instead use keras and model pre-trained with flow cytometry data
@@ -94,7 +90,7 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE,
                     softmax = softmax,
                     maxit = maxit, ...)
   return(list(model = function(model_output, newX, verbose = FALSE){
-    predict(model_output$object, newX, type = "class") %>%
+    stats::predict(model_output$object, newX, type = "class") %>%
       as.numeric() %>%
       unname()
   },
@@ -105,11 +101,10 @@ model_nnet <- function(X, y, size = 100, softmax = TRUE,
 #' @param ... Passed to [caret::train()]
 #'
 #' @describeIn model_ A wrapper for [caret::train()]
-#' @export
 model_caret <- function(X, y, method, ..., verbose = FALSE){
   mod <- caret::train(as.matrix(X), as.factor(y), method = method, ...)
   return(list(model = function(model_output, newX, verbose = FALSE){
-    predict(model_output$object, newX) %>%
+    stats::predict(model_output$object, newX) %>%
       as.character() %>%
       as.numeric()
   },
@@ -126,7 +121,6 @@ model_caret <- function(X, y, method, ..., verbose = FALSE){
 #'@param y Training Ground Truth
 #'
 #'@return A numeric vector of length 1 between 0 and 1
-#'@export
 optimize_cutoff <- function(mod_output, y){
   roc <- ROCR::performance(
     ROCR::prediction(mod_output, y),

@@ -7,7 +7,8 @@
 create_lookup_matrix(data)
 }
 \arguments{
-\item{data}{List of uniform flowSets constituting different sample aliquots ("tubes")}
+\item{data}{List of uniform flowSets constituting different sample aliquots
+("tubes")}
 }
 \value{
 A Character Matrix
@@ -16,5 +17,7 @@ A Character Matrix
 Create an antibody-to-channel lookup table
 }
 \details{
-Internally calls upon the function create_antibody_matrix twice with the parameters regex = "^\\$P\\dS$" and regex = "^\\$P\\dN$" respectively, then creates a lookup matrix combining the two outputs
+Internally calls upon the function create_antibody_matrix twice with
+the parameters regex = "^\\$P\\dS$" and regex = "^\\$P\\dN$" respectively,
+then creates a lookup matrix combining the two outputs
 }

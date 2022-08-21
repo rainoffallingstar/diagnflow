@@ -12,8 +12,7 @@ QC_sat(
   slot_out = "clean",
   verbose = FALSE,
   QC_plots = FALSE,
-  output_dir = NULL,
-  y_transform = ggcyto::scale_y_flowjo_biexp
+  output_dir = NULL
 )
 }
 \arguments{
@@ -26,6 +25,12 @@ QC_sat(
 \item{slot_in}{diagnFCS slot to use data from}
 
 \item{slot_out}{diagnFCS slot to output data to}
+
+\item{verbose}{Verbosity Y/N}
+
+\item{QC_plots}{Generate QC Plot Y/N}
+
+\item{output_dir}{Base directory for run}
 }
 \value{
 A diagnFCS object

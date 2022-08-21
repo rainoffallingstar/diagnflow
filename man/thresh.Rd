@@ -25,7 +25,10 @@ thresh(
 
 \item{data}{Stained flowFrame, not necessary for gating_method = "quantile"}
 
-\item{quantiles}{Quantiles used}
+\item{gaterange}{Range in channel where the gate may be placed for
+gating_method = "mindens"}
+
+\item{quantiles}{Quantiles for gating_method = "quantile"}
 }
 \value{
 rectangleGate for gating_method = "quantile"

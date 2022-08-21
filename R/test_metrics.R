@@ -64,7 +64,6 @@ cramervmises <- function(unstained, stained) {
 #' @param method Choice of Kolmogorov-Smirnov-Statistic, Wasserstein Metric, Cramer-von-Mises-Statistic
 #'
 #' @return Vector of Test Metrics
-#' @export
 #'
 ecdf_test <- function(unstained, stained, method = "ks") {
   stopifnot(is.numeric(unstained), is.numeric(stained))

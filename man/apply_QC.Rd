@@ -36,6 +36,8 @@ apply_QC2fs(
 
 \item{...}{Parameters to function 'fu'}
 
+\item{funname}{For internal use, only relevant for progress messages}
+
 \item{filter_list}{List of filters as provided by a previous call to
 \code{\link[=apply_QC2ff]{apply_QC2ff()}}}
 

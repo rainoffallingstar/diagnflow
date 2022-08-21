@@ -91,49 +91,49 @@ model <- function(fcs, directory, id, model_methods, ...,
   rm(tmp_NA)
 
   fcs$mod$cv$pred <-
-    future_sapply(1:cv_repeats, future.seed=453,
-                  function(seed){
-                    if(verbose) message("Construct k-folds")
-                    set.seed(seed)
-                    foldno <- sample(rep(seq(folds),
-                                         length = nrow(fcs$mod$train$clean)))
+    future.apply::future_sapply(1:cv_repeats, future.seed=453,
+                                function(seed){
+                                  if(verbose) message("Construct k-folds")
+                                  set.seed(seed)
+                                  foldno <- sample(rep(seq(folds),
+                                                       length = nrow(fcs$mod$train$clean)))
 
-                    if(verbose) message("Create models")
-                    set.seed(seed)
-                    cv_model <- lapply(seq(folds), function(i){
-                      if(length(model_parameters) == 0){
-                        rlang::exec(paste0("model_", model_methods),
-                                    X = fcs$mod$train$clean[foldno != i,],
-                                    y = fcs$metadata$dlbclYN[foldno != i],
-                                    verbose = verbose)
-                      }else{
-                        rlang::exec(paste0("model_", model_methods),
-                                    X = fcs$mod$train$clean[foldno != i,],
-                                    y = fcs$metadata$dlbclYN[foldno != i],
-                                    !!!model_parameters,
-                                    verbose = verbose)
-                      }
-                    })
+                                  if(verbose) message("Create models")
+                                  set.seed(seed)
+                                  cv_model <- lapply(seq(folds), function(i){
+                                    if(length(model_parameters) == 0){
+                                      rlang::exec(paste0("model_", model_methods),
+                                                  X = fcs$mod$train$clean[foldno != i,],
+                                                  y = fcs$metadata$dlbclYN[foldno != i],
+                                                  verbose = verbose)
+                                    }else{
+                                      rlang::exec(paste0("model_", model_methods),
+                                                  X = fcs$mod$train$clean[foldno != i,],
+                                                  y = fcs$metadata$dlbclYN[foldno != i],
+                                                  !!!model_parameters,
+                                                  verbose = verbose)
+                                    }
+                                  })
 
-                    if(verbose) message("Apply generated models")
-                    cv_predict <- lapply(seq(folds), function(i){
-                      rlang::exec(
-                        function(model_output, newX) {
-                          cv_model[[i]]$model(model_output, newX,
-                                              verbose = verbose)[foldno == i]
-                        },
-                        model_output = cv_model[[i]],
-                        newX = fcs$mod$train$clean
-                      )
-                    })
+                                  if(verbose) message("Apply generated models")
+                                  cv_predict <- lapply(seq(folds), function(i){
+                                    rlang::exec(
+                                      function(model_output, newX) {
+                                        cv_model[[i]]$model(model_output, newX,
+                                                            verbose = verbose)[foldno == i]
+                                      },
+                                      model_output = cv_model[[i]],
+                                      newX = fcs$mod$train$clean
+                                    )
+                                  })
 
-                    pred <- numeric()
-                    for(i in seq(folds)){
-                      pred[which(foldno == i)] <- cv_predict[[i]]
-                    }
+                                  pred <- numeric()
+                                  for(i in seq(folds)){
+                                    pred[which(foldno == i)] <- cv_predict[[i]]
+                                  }
 
-                    return(pred)
-                  })
+                                  return(pred)
+                                })
 
   if(!dir.exists(file.path(output_dir, "mod", "cv"))){
     if(verbose) message(paste("Creating folder",
@@ -214,11 +214,12 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
   plot_tricky <- tricky %>%
     ggplot2::ggplot() +
     ggplot2::theme_minimal() +
-    ggplot2::geom_col(ggplot2::aes(x = .data$key.value /
-                                     cv_repeats * 100,
-                                   y = .data$count,
-                                   fill = ifelse(.data$key.ground_truth == 1,
-                                                 "DLBCL", "Non-DLBCL"))) +
+    ggplot2::geom_col(
+      ggplot2::aes(x = .data$key.value /
+                     cv_repeats * 100,
+                   y = .data$count,
+                   fill = ifelse(.data$key.ground_truth == 1,
+                                 "DLBCL", "Non-DLBCL"))) +
     ggplot2::theme(legend.position = "top",
                    legend.title = ggplot2::element_blank()) +
     ggplot2::xlab("misclassified in % of all CV runs")
@@ -260,13 +261,13 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
 #' @export
 visualize_glmnet <- function(fcs, restrictto = NULL,
                              standardized = TRUE){
-
-  coefs <- coef(fcs$mod$model$object$glmnet.fit,
-                s = fcs$mod$model$object$lambda.min) %>%
+  . <- "Prevent R CMD CHECK note"
+  coefs <- stats::coef(fcs$mod$model$object$glmnet.fit,
+                       s = fcs$mod$model$object$lambda.min) %>%
     as.matrix() %>%
     tibble::as_tibble(rownames = "antibody") %>%
-    dplyr::filter(s1 != 0, antibody != "(Intercept)") %>%
-    dplyr::arrange(dplyr::desc(s1))
+    dplyr::filter(.data$s1 != 0, .data$antibody != "(Intercept)") %>%
+    dplyr::arrange(dplyr::desc(.data$s1))
 
   ## ----prepare-model-for-ggplot2---------------------------------------------------------------------------
   # compare:
@@ -290,8 +291,8 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
       apply(2, function(x){x * mat_sd}) %>%
       as.data.frame()
     coefs <- coefs %>%
-      dplyr::mutate(s1 = s1 * mat_sd[antibody]) %>%
-      dplyr::arrange(dplyr::desc(s1))
+      dplyr::mutate(s1 = .data$s1 * mat_sd[.data$antibody]) %>%
+      dplyr::arrange(dplyr::desc(.data$s1))
   } else {
     fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
       as.data.frame()
@@ -299,7 +300,7 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
 
 
   fcs$mod$plot$mat$coef <- fcs$mod$model$object$glmnet.fit$beta@Dimnames[[1]]
-  fcs$mod$plot$mat <- tidyr::pivot_longer(fcs$mod$plot$mat, -coef)
+  fcs$mod$plot$mat <- tidyr::pivot_longer(fcs$mod$plot$mat, -c("coef"))
 
   fcs$mod$plot$mat <- tibble::tibble("name" = fcs$mod$plot$mat$name %>% unique(),
                                      "lambda" = fcs$mod$model$object$glmnet.fit$lambda) %>%
@@ -323,31 +324,34 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
   ## ----ggplot2-glmnet, fig.width=15, fig.height=10---------------------------------------------------------
   figure <- list()
 
-  if(!is.null(restrictto)) {coefs <-
-    dplyr::slice_max(coefs, abs(s1), n = restrictto) %>%
-    dplyr::arrange(dplyr::desc(s1))}
+  if(!is.null(restrictto)) {
+    coefs <-
+      dplyr::slice_max(coefs, abs(.data$s1), n = restrictto) %>%
+      dplyr::arrange(dplyr::desc(.data$s1))
+  }
 
-  figure$glmnet$wide <- ggplot(fcs$mod$plot$mat,
-                               aes(x = lambda, y = value,
-                                   linetype = coef,
-                                   group = coef,
-                                   color = coef)) +
-    geom_line() +
-    geom_vline(xintercept = fcs$mod$model$object$lambda.min) +
-    scale_x_log10() +
-    xlab("Lambda (log)") +
-    ylab("Coefficients") +
-    theme_minimal() +
-    scale_color_manual(
+  figure$glmnet$wide <- ggplot2::ggplot(fcs$mod$plot$mat,
+                                        ggplot2::aes(x = .data$lambda,
+                                                     y = .data$value,
+                                                     linetype = .data$coef,
+                                                     group = .data$coef,
+                                                     color = .data$coef)) +
+    ggplot2::geom_line() +
+    ggplot2::geom_vline(xintercept = fcs$mod$model$object$lambda.min) +
+    ggplot2::scale_x_log10() +
+    ggplot2::xlab("Lambda (log)") +
+    ggplot2::ylab("Coefficients") +
+    ggplot2::theme_minimal() +
+    ggplot2::scale_color_manual(
       values = fcs$mod$plot$colors,
-      breaks = coefs %>% dplyr::pull(antibody)
+      breaks = coefs %>% dplyr::pull(.data$antibody)
     ) +
-    scale_linetype_manual(
+    ggplot2::scale_linetype_manual(
       values = fcs$mod$plot$ltypes,
-      breaks = coefs %>% dplyr::pull(antibody)
+      breaks = coefs %>% dplyr::pull(.data$antibody)
     ) +
-    theme(
-      legend.title = element_blank(),
+    ggplot2::theme(
+      legend.title = ggplot2::element_blank(),
       legend.direction = "vertical",
       legend.position = "right"
     )

@@ -177,7 +177,6 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
 #'
 #' @return diagnFCS object
 #' @export
-#' @importFrom magrittr add subtract multiply_by raise_to_power divide_by
 #'
 generate_mat <- function(fcs, directory, id, slot_in = "clean",
                          use_methods, ...,

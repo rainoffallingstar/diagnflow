@@ -29,8 +29,8 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   descs <- sapply(fcs[[slot_in]], function(tube) {
 
     # Get descriptions and count unique combinations
-    desc <- fsApply(tube, function(elem){
-      pData(elem@parameters)$desc}) %>%
+    desc <- flowCore::fsApply(tube, function(elem){
+      flowCore::pData(elem@parameters)$desc}) %>%
       vctrs::vec_count()
 
     # Handle heterogeneous channel descriptions
@@ -51,13 +51,13 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   stopifnot(all(1 ==
                   sapply(fcs[[slot_in]], function(tube) {
                     nrow(
-                      fsApply(tube, function(elem){
-                        pData(elem@parameters)$name
+                      flowCore::fsApply(tube, function(elem){
+                        flowCore::pData(elem@parameters)$name
                       }) %>%
                         vctrs::vec_count()
                     )
                   })))
-  rownames(descs) <- pData(fcs[[slot_in]][[1]][[1]]@parameters)$name
+  rownames(descs) <- flowCore::pData(fcs[[slot_in]][[1]][[1]]@parameters)$name
 
   unstained_stained <- apply(descs, 2,
                              function(co) sum(is.na(co)) == nrow(descs)) %>%
@@ -79,7 +79,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
       # update progress bar
       utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
-      tibs <- future_mapply(function(elem, elem2,
+      tibs <- future.apply::future_mapply(function(elem, elem2,
                                      desc, namdescs,
                                      verbose) {
         # Choose channels of interest: FSC.A, SSC.A and
@@ -103,8 +103,8 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
         rlang::exec(.fn = fu, elem, elem2,
                             !!!args, verbose = verbose)
       },
-      flowSet_to_list(tube),
-      flowSet_to_list(contr),
+      flowCore::flowSet_to_list(tube),
+      flowCore::flowSet_to_list(contr),
       MoreArgs = list(
         desc = desc,
         namdescs = namdescs,
@@ -171,7 +171,6 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
 #' @param verbose logical(1), Should the function print progress messages
 #'
 #' @return A numeric tibble row
-#' @export
 use_binning <- function(ff, ff2,
                         dims = 1,
                         bins = 10,
@@ -192,7 +191,7 @@ use_binning <- function(ff, ff2,
   stopifnot(quantile[[1]] < quantile[[2]])
 
   # Expression Values
-  outp <- exprs(ff) %>%
+  outp <- flowCore::exprs(ff) %>%
     tibble::as_tibble(.name_repair = "minimal")
 
   # Discard outliers
@@ -234,7 +233,6 @@ use_binning <- function(ff, ff2,
 #' @details
 #' Run time
 #' @return A character vector
-#' @export
 multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
   # -------------------------------------------
   # Runtime of this piece scales heavily with higher dims
@@ -296,18 +294,17 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
 #' @param verbose Defaults to FALSE
 #'
 #' @return A numeric vector
-#' @export
 use_metrics <- function(ff, ff2,
                         methods = c("ks", "ws", "cm"),
                         verbose = FALSE){
   methods <- match.arg(methods, several.ok = TRUE)
 
   lapply(methods, function(method){
-    future_mapply(function(stained, unstained){
+    future.apply::future_mapply(function(stained, unstained){
       ecdf_test(unstained, stained, method)
     },
-    exprs(ff) %>% as.data.frame() %>% as.list(),
-    exprs(ff2) %>% as.data.frame() %>% as.list()) %>%
+    flowCore::exprs(ff) %>% as.data.frame() %>% as.list(),
+    flowCore::exprs(ff2) %>% as.data.frame() %>% as.list()) %>%
       tibble::as_tibble_row() %>%
       dplyr::rename_with(~paste0(method, "_", .x))
   }) %>%

@@ -140,7 +140,7 @@ evaluate_grid <- function(fcs, directory, gri = NULL) {
 
   # preprocess <- function(fcs, directory, id, QC_methods, ...,
   #                        own_functions = FALSE, verbose = TRUE)
-  future_apply(
+  future.apply::future_apply(
     dplyr::distinct(gri,
       .data$id_preproc,
       .keep_all = TRUE

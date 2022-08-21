@@ -1,6 +1,4 @@
-fcs <- readRDS(
-  "/g/huber/users/mammen/proj/diagnFlow/data-raw/diagnFCS_dlbclYN.RDS"
-)
+# fcs <- readRDS("diagnFCS_testdata.RDS")
 
 # gri <- create_grid(
 #   QC_comp = TRUE,

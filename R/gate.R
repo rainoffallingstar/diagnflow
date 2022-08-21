@@ -20,14 +20,10 @@
 #'
 #' @return diagnFCS object
 #' @export
-#' @import patchwork
 gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                  gating_method = NULL, quantiles = c(0.7, 0.8, 0.9),
                  gaterange = c(0, 1e3), alpha = NULL,
-                 QC_plots = FALSE, align_scales = FALSE,
-                 y_transform = ggcyto::scale_y_flowjo_biexp,
-                 x_transform = ggcyto::scale_x_flowjo_biexp,
-                 ...) {
+                 QC_plots = FALSE, ...) {
 
   # Checking the output folder
   # Bare minimum of bad value handling
@@ -123,7 +119,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ### ----loop-use-threshold-CD19----------------------------------------------
   fcs$filt$amount$cd19 <- mapply(function(data, filt) {
-    filter(data, filt) %>%
+    flowCore::filter(data, filt) %>%
       summary()
   },
   fcs$clean[[2]],
@@ -133,25 +129,25 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   fcs$filt$tubes[[1]] <- fcs$clean[[1]]
   fcs$filt$tubes[[2]] <- mapply(function(data, filt) {
-    Subset(data, filt)
+    flowCore::Subset(data, filt)
   },
   fcs$clean[[2]],
   fcs$filt$obj$cd19) %>%
     as("flowSet")
 
   if(QC_plots){
-    pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+    grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
       names(fcs[["clean"]])[[2]],
       "_", "FSC.A", "_", "CD19", ".pdf")),
       onefile = TRUE, paper = "a4r", width = 11, height = 8)
     create_QCplot(fcs = fcs, chan_x = "FSC.A", chan_y = "CD19",
                   tube_pos_unstained = 1,
                   tube_pos_stained = 2,
-                  filter_names = "cd19", align_scales = align_scales,
-                  slot_in = "clean", verbose = verbose,
-                  y_transform = y_transform,
-                  x_transform = x_transform)
-    dev.off()
+                  filter_names = "cd19", align_scales = FALSE,
+                  transform = TRUE, slot_in = "clean",
+                  verbose = verbose, exclude_n_cells = 0,
+                  print_plots = TRUE)
+    grDevices::dev.off()
   }
 
 
@@ -218,7 +214,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-use-threshold-Lambda---------------------------------------------------------------------------
   fcs$filt$amount$lambda <- mapply(function(data, filt, filt2) {
-    filter(
+    flowCore::filter(
       data,
       filt & !filt2
     ) %>%
@@ -229,7 +225,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   fcs$filt$obj$kappa)
 
   fcs$filt$pos$lambda <- mapply(function(data, filt, filt2) {
-    Subset(
+    flowCore::Subset(
       data,
       filt & !filt2
     )
@@ -242,7 +238,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-use-threshold-Kappa----------------------------------------------------------------------------
   fcs$filt$amount$kappa <- mapply(function(data, filt, filt2) {
-    filter(
+    flowCore::filter(
       data,
       !filt & filt2
     ) %>%
@@ -253,7 +249,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   fcs$filt$obj$kappa)
 
   fcs$filt$pos$kappa <- mapply(function(data, filt, filt2) {
-    Subset(
+    flowCore::Subset(
       data,
       !filt & filt2
     )
@@ -288,122 +284,44 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-use-threshold-CD3------------------------------------------------------------------------------
   fcs$filt$amount$cd3 <- mapply(function(data, filt) {
-    filter(data, filt) %>%
+    flowCore::filter(data, filt) %>%
       summary()
   }, fcs$clean[[3]], fcs$filt$obj$cd3)
 
   fcs$filt$tubes[[3]] <- mapply(function(data, filt) {
-    Subset(data, filt)
+    flowCore::Subset(data, filt)
   }, fcs$clean[[3]], fcs$filt$obj$cd3) %>%
     as("flowSet")
 
   if(QC_plots){
-    pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+    grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
       names(fcs[["clean"]])[[3]],
       "_", "FSC.A", "_", "CD3", ".pdf")),
       onefile = TRUE, paper = "a4r", width = 11, height = 8)
     create_QCplot(fcs = fcs, chan_x = "FSC.A", chan_y = "CD3",
                   tube_pos_unstained = 1,
                   tube_pos_stained = 3,
-                  filter_names = "cd3", align_scales = align_scales,
-                  slot_in = "clean", verbose = verbose,
-                  y_transform = y_transform,
-                  x_transform = x_transform)
-    dev.off()
+                  filter_names = "cd3", align_scales = FALSE,
+                  transform = TRUE, slot_in = "clean",
+                  verbose = verbose, exclude_n_cells = 0,
+                  print_plots = TRUE)
+    grDevices::dev.off()
   }
 
 
   if(QC_plots){
-    # pdf(file.path(output_dir, "filt", "QC_plots", paste0(
-    #   names(fcs[["clean"]])[[3]],
-    #   "_", "CD19", "_", "CD3", ".pdf")),
-    #   onefile = TRUE, paper = "a4r", width = 11, height = 8)
-    # create_QCplot(fcs = fcs, chan_x = "CD19", chan_y = "CD3",
-    #               tube_pos_unstained = 1,
-    #               tube_pos_stained = 3,
-    #               filter_names = c("cd19", "cd3"), align_scales = align_scales,
-    #               slot_in = "clean", verbose = verbose,
-    #               y_transform = y_transform,
-    #               x_transform = x_transform)
-    # dev.off()
-    if (verbose) message("Plotting CD19/CD3 biplots for tube 2")
-    # Progress Bar
-    pb <- utils::txtProgressBar(min = 0,
-                                max = length(fcs$clean[[3]]),
-                                style = 3)
-    # Write to pdf
-    pdf(file.path(output_dir, "filt", "QC_plots", "tube2_cd3cd19.pdf"),
-        onefile = TRUE, paper = "a4r", width = 11, height = 8)
-    # Loop over samples
-    plotlist <- mapply(
-      function(ff, ffname, filtobjcd19, filtobjcd3, filt,
-               channelcd19, channelcd3){
-        # update progress bar
-        utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-
-        # Exclude clutter
-        channels <- pData(ff@parameters)$name
-        cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
-                             dimnames=list(c("min", "max"),
-                                           channels))
-        cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
-        clutterfilt <- rectangleGate(cluttermat)
-        # Plot
-        plot2 <- (ggplot(filt[clutterfilt,], aes_string(x = channelcd19,
-                                                        y = channelcd3)) +
-                    geom_hex(bins = 128) +
-                    # scale_fill_gradientn(colours = gray.colors(9)) +
-                    y_transform() +
-                    x_transform() +
-                    geom_vline(xintercept = filtobjcd19@min) +
-                    geom_hline(yintercept = filtobjcd3@min) +
-                    theme_minimal() +
-                    xlab(paste("CD19", channelcd19)) +
-                    ylab(paste("CD3", channelcd3)) +
-                    theme(legend.position = "bottom") +
-                    ggtitle(paste(
-                      ffname, "Stained"
-                    ))) %>%
-          suppressMessages()
-        plot1 <- (ggplot(ff[clutterfilt,], aes_string(x = channelcd19,
-                                                      y = channelcd3)) +
-                    geom_hex(bins = 128) +
-                    # scale_fill_gradientn(colours = gray.colors(9)) +
-                    y_transform() +
-                    x_transform() +
-                    geom_vline(xintercept = filtobjcd19@min) +
-                    geom_hline(yintercept = filtobjcd3@min) +
-                    theme_minimal() +
-                    xlab(paste("CD19", channelcd19)) +
-                    ylab(paste("CD3", channelcd3)) +
-                    theme(legend.position = "bottom") +
-                    ggtitle(paste(
-                      ffname, "Unstained"
-                    ))) %>%
-          suppressMessages()
-        if(align_scales){
-          plot1 <- (plot1 +
-                      aplot::ylim2(plot2)) %>%
-            suppressMessages()
-          plot2 <- (plot2 +
-                      aplot::ylim2(plot2)) %>%
-            suppressMessages()
-        }
-        print(plot1 + plot2) %>%
-          suppressWarnings() %>%
-          suppressMessages()
-      },
-      as(fcs$clean[[1]], "list"),
-      sampleNames(fcs$clean[[3]]),
-      fcs$filt$obj$cd19,
-      fcs$filt$obj$cd3,
-      as(fcs$clean[[3]], "list"),
-      lookup_chan("CD19", 2),
-      lookup_chan("CD3", 2),
-      SIMPLIFY = FALSE) %>% purrr::flatten()
-    dev.off()
-    # Close Progress Bar
-    close(pb)
+    grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+      names(fcs[["clean"]])[[2]],
+      "_", "CD19", "_", "CD3", ".pdf")),
+      onefile = TRUE, paper = "a4r", width = 11, height = 8)
+    create_QCplot(fcs = fcs, chan_x = "CD19", chan_y = "CD3",
+                  tube_pos_unstained = 1,
+                  tube_pos_stained = 3,
+                  filter_names = c("cd19", "cd3"), align_scales = FALSE,
+                  transform = TRUE, slot_in = "clean",
+                  verbose = verbose, exclude_n_cells = 0,
+                  print_plots = TRUE)
+    grDevices::dev.off()
   }
 
 
@@ -455,12 +373,12 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-use-threshold-CD4------------------------------------------------------------------------------
   fcs$filt$amount$cd4 <- mapply(function(data, filt, filt2) {
-    filter(data, filt & !filt2) %>%
+    flowCore::filter(data, filt & !filt2) %>%
       summary()
   }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
   fcs$filt$pos$cd4 <- mapply(function(data, filt, filt2) {
-    Subset(data, filt & !filt2)
+    flowCore::Subset(data, filt & !filt2)
   }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
 
@@ -468,95 +386,41 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-use-threshold-CD8------------------------------------------------------------------------------
   fcs$filt$amount$cd8 <- mapply(function(data, filt, filt2) {
-    filter(data, !filt & filt2) %>%
+    flowCore::filter(data, !filt & filt2) %>%
       summary()
   }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
   fcs$filt$pos$cd8 <- mapply(function(data, filt, filt2) {
-    Subset(data, !filt & filt2)
+    flowCore::Subset(data, !filt & filt2)
   }, fcs$filt$tubes[[3]], fcs$filt$obj$cd4, fcs$filt$obj$cd8)
 
 
 
   if(QC_plots){
-    if (verbose) message("Plotting CD19/CD8 biplots for tube 2")
-    # Progress Bar
-    pb <- utils::txtProgressBar(min = 0,
-                                max = length(fcs$clean[[3]]),
-                                style = 3)
-    # Write to pdf
-    pdf(file.path(output_dir, "filt", "QC_plots", "tube2_cd8cd19.pdf"),
-        onefile = TRUE, paper = "a4r", width = 11, height = 8)
-    # Loop over samples
-    plotlist <- mapply(
-      function(ff, ffname, filtobjcd19, filtobjcd8, filt,
-               channelcd19, channelcd8){
-        # update progress bar
-        utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-
-        # Exclude clutter
-        channels <- pData(ff@parameters)$name
-        cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
-                             dimnames=list(c("min", "max"),
-                                           channels))
-        cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
-        clutterfilt <- rectangleGate(cluttermat)
-        # Plot
-        plot2 <- (ggplot(filt[clutterfilt,], aes_string(x = channelcd19,
-                                                        y = channelcd8)) +
-                    geom_hex(bins = 128) +
-                    # scale_fill_gradientn(colours = gray.colors(9)) +
-                    y_transform() +
-                    x_transform() +
-                    geom_vline(xintercept = filtobjcd19@min) +
-                    geom_hline(yintercept = filtobjcd8@min) +
-                    theme_minimal() +
-                    xlab(paste("CD19", channelcd19)) +
-                    ylab(paste("CD8", channelcd8)) +
-                    theme(legend.position = "bottom") +
-                    ggtitle(paste(
-                      ffname, "Stained"
-                    ))) %>%
-          suppressMessages()
-        plot1 <- (ggplot(ff[clutterfilt,], aes_string(x = channelcd19,
-                                                      y = channelcd8)) +
-                    geom_hex(bins = 128) +
-                    # scale_fill_gradientn(colours = gray.colors(9)) +
-                    y_transform() +
-                    x_transform() +
-                    geom_vline(xintercept = filtobjcd19@min) +
-                    geom_hline(yintercept = filtobjcd8@min) +
-                    theme_minimal() +
-                    xlab(paste("CD19", channelcd19)) +
-                    ylab(paste("CD8", channelcd8)) +
-                    theme(legend.position = "bottom") +
-                    ggtitle(paste(
-                      ffname, "Unstained"
-                    ))) %>%
-          suppressMessages()
-        if(align_scales){
-          plot1 <- (plot1 +
-                      aplot::ylim2(plot2)) %>%
-            suppressMessages()
-          plot2 <- (plot2 +
-                      aplot::ylim2(plot2)) %>%
-            suppressMessages()
-        }
-        print(plot1 + plot2) %>%
-          suppressWarnings() %>%
-          suppressMessages()
-      },
-      as(fcs$clean[[1]], "list"),
-      sampleNames(fcs$clean[[3]]),
-      fcs$filt$obj$cd19,
-      fcs$filt$obj$cd8,
-      as(fcs$clean[[3]], "list"),
-      lookup_chan("CD19", 2),
-      lookup_chan("CD8", 2),
-      SIMPLIFY = FALSE) %>% purrr::flatten()
-    dev.off()
-    # Close Progress Bar
-    close(pb)
+    grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+      names(fcs[["clean"]])[[3]],
+      "_", "CD19", "_", "CD8", ".pdf")),
+      onefile = TRUE, paper = "a4r", width = 11, height = 8)
+    create_QCplot(fcs = fcs, chan_x = "CD19", chan_y = "CD8",
+                  tube_pos_unstained = 1,
+                  tube_pos_stained = 3,
+                  filter_names = c("cd19", "cd8"), align_scales = FALSE,
+                  transform = TRUE, slot_in = "clean",
+                  verbose = verbose, exclude_n_cells = 0,
+                  print_plots = TRUE)
+    grDevices::dev.off()
+    grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+      names(fcs[["clean"]])[[3]],
+      "_", "CD19", "_", "CD4", ".pdf")),
+      onefile = TRUE, paper = "a4r", width = 11, height = 8)
+    create_QCplot(fcs = fcs, chan_x = "CD19", chan_y = "CD4",
+                  tube_pos_unstained = 1,
+                  tube_pos_stained = 3,
+                  filter_names = c("cd19", "cd4"), align_scales = FALSE,
+                  transform = TRUE, slot_in = "clean",
+                  verbose = verbose, exclude_n_cells = 0,
+                  print_plots = TRUE)
+    grDevices::dev.off()
   }
 
 
@@ -593,77 +457,24 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         data = fcs$clean[[j]], SIMPLIFY = FALSE)}, warning = warn_handler)
 
       fcs$filt$tubes[[j]] <- mapply(function(data, filt) {
-        Subset(data, filt)
+        flowCore::Subset(data, filt)
       }, fcs$clean[[j]], fcs$filt$obj$cd19_2) %>%
         as("flowSet")
 
       if(QC_plots){
-        if (verbose) message("Plotting QC plots for CD19 in tube ", j - 2)
-        # Progress Bar
-        pb <- utils::txtProgressBar(min = 0,
-                                    max = length(fcs$clean[[2]]),
-                                    style = 3)
-        # Write to pdf
-        pdf(file.path(output_dir, "filt", "QC_plots",
-                      paste0("tube", j - 2, ".pdf")),
-            onefile = TRUE, paper = "a4r", width = 11, height = 8)
-        # Loop over samples
-        plotlist <- mapply(
-          function(ff, ffname, filtobj, filt, channel){
-            # update progress bar
-            utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
-            # Exclude clutter
-            channels <- pData(ff@parameters)$name
-            cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
-                                 dimnames=list(c("min", "max"),
-                                               channels))
-            cluttermat[1,] <- pData(ff@parameters)$minRange * 0.25
-            clutterfilt <- rectangleGate(cluttermat)
-            # Plot
-            plot2 <- (ggplot(filt[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
-                        geom_hex(bins = 128) +
-                        # scale_fill_gradientn(colours = gray.colors(9)) +
-                        y_transform() +
-                        geom_hline(yintercept = filtobj@min) +
-                        theme_minimal() +
-                        theme(legend.position = "bottom") +
-                        ggtitle(paste(
-                          ffname, "CD19", "Filtered"
-                        ))) %>%
-              suppressMessages()
-            plot1 <- (ggplot(ff[clutterfilt,], aes_string(x = "FSC.A", y = channel)) +
-                        geom_hex(bins = 128) +
-                        # scale_fill_gradientn(colours = gray.colors(9)) +
-                        y_transform() +
-                        geom_hline(yintercept = filtobj@min) +
-                        theme_minimal() +
-                        theme(legend.position = "bottom") +
-                        ggtitle(paste(
-                          ffname, "CD19"
-                        ))) %>%
-              suppressMessages()
-            if(align_scales){
-              plot1 <- (plot1 +
-                          aplot::ylim2(plot2)) %>%
-                suppressMessages()
-              plot2 <- (plot2 +
-                          aplot::ylim2(plot2)) %>%
-                suppressMessages()
-            }
-            print(plot1 + plot2) %>%
-              suppressWarnings() %>%
-              suppressMessages()
-          },
-          as(fcs$clean[[4]], "list"),
-          sampleNames(fcs$clean[[4]]),
-          fcs$filt$obj$cd19_2,
-          as(fcs$clean[[j]], "list"),
-          lookup_chan("CD19", j - 2),
-          SIMPLIFY = FALSE) %>% purrr::flatten()
-        dev.off()
-        # Close Progress Bar
-        close(pb)
+        grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
+          names(fcs[["clean"]])[[j]],
+          "_", "FSC.A", "_", "CD19", ".pdf")),
+          onefile = TRUE, paper = "a4r", width = 11, height = 8)
+        create_QCplot(fcs = fcs, chan_x = "FSC.A", chan_y = "CD19",
+                      tube_pos_unstained = 4,
+                      tube_pos_stained = j,
+                      filter_names = "cd19", align_scales = FALSE,
+                      transform = TRUE, slot_in = "clean",
+                      verbose = verbose, exclude_n_cells = 0,
+                      print_plots = TRUE)
+        grDevices::dev.off()
       }
     }
   }
@@ -694,7 +505,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   # QC
   ## Check that there are no NULL tubes
   nulltubes_no <- sapply(fcs$filt$tubes, function(tube) {
-    fsApply(tube, nrow) %>% is.null() %>% sum()
+    flowCore::fsApply(tube, nrow) %>% is.null() %>% sum()
   }) %>% sum()
   if(nulltubes_no != 0){
     warning(ifelse(nulltubes_no == 1, "One tube is NULL",
@@ -703,7 +514,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## Check that there are no empty tubes
   emptytubes_no <- sapply(fcs$filt$tubes, function(tube) {
-    (fsApply(tube, nrow) == 0) %>% sum()}) %>% sum()
+    (flowCore::fsApply(tube, nrow) == 0) %>% sum()}) %>% sum()
   if(emptytubes_no != 0){
     warning(ifelse(emptytubes_no == 1, "One flowFrame has no cells left.",
                    paste(emptytubes_no, "flowFrames have no cells left.")))
