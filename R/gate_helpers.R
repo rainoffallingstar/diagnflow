@@ -42,66 +42,40 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   if (verbose) message("Plotting QC plots for ", chan_y_orig, " vs. ",
                        chan_x_orig, " in ",
                        names(fcs[[slot_in]])[[tube_pos_stained]])
-  # Progress Bar
-  pb <- utils::txtProgressBar(min = 0,
-                              max = length(fcs[[slot_in]][[tube_pos_stained]]),
-                              style = 3)
-  if(is.null(tube_pos_stained)){
+  if(is.null(tube_pos_unstained)){
+    # Progress Bar
+    pb <- utils::txtProgressBar(min = 0,
+                                max = length(fcs[[slot_in]][[tube_pos_stained]]),
+                                style = 3)
     plotlist <- mapply(
-      function(sample_names, unstained, filtobjs){
-        if(exclude_n_cells > 0){
-          # Exclude clutter
-          flowCore::exprs(unstained)[order(chan_x),]
-          # channels <- rownames(lookup_matrix)
-          # cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
-          #                      dimnames=list(c("min", "max"),
-          #                                    channels))
-          # cluttermat[1,] <- ignore_values_under
-          # ## Or alternatively use isntrument values? or data values
-          # # mapply(function(elem){
-          # #   pData(elem@parameters)$minRange %>% summary()},
-          # #   fcs[[slot_in]][[tube_pos_stained]]) * 0.25
-          # clutterfilt <- rectangleGate(cluttermat)
-          # unstained <- flowCore::Subset(unstained, clutterfilt)
-          # stained <- flowCore::Subset(stained, clutterfilt)
-        }
-
-        # Create plot 1
-        plot1 <- suppressMessages(
-          ggcyto::ggcyto(unstained,
-                         ggplot2::aes_string(x = chan_x, y = chan_y)) +
-            ggplot2::geom_hex(bins = 128) +
-            ggplot2::theme_minimal() +
-            ggplot2::theme(legend.position = "bottom"))
-
-        # Transform
-        if(transform){
-          plot1 <- plot1 +
-            ggcyto::scale_x_flowjo_biexp() +
-            ggcyto::scale_y_flowjo_biexp()
-        }
-
-        # Plot gates
-        for(filter_name in filter_names){
-          plot1 <- plot1 +
-            ggcyto::geom_gate(filtobjs[[filter_name]])
-        }
-
-        plot1 <- ggcyto::as.ggplot(plot1)
-
-        # Combine plot
-        patched <- (plot1)
-
-        # Print combined plot
-        if(print_plots) print(patched)
-
-        # update progress bar
-        utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-
-        # Return combined plot
-        invisible(patched)
-      }, sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
+      create_QCbiplot,
+      sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
+      ff = fcs[[slot_in]][[tube_pos_stained]],
+      filtobjs = ifelse(is.null(filter_names),
+                        rep(NA, length(fcs[[slot_in]][[tube_pos_stained]])),
+                        mapply(function(nam){
+                          lapply(fcs$filt$obj, function(fil) fil[[nam]])
+                        }, flowCore::sampleNames(
+                          fcs[[slot_in]][[tube_pos_stained]]
+                        ),
+                        SIMPLIFY = FALSE)
+      ),
+      MoreArgs = list(exclude_n_cells = exclude_n_cells,
+                      chan_x = chan_x, chan_y = chan_y,
+                      filter_names = filter_names,
+                      transform = transform,
+                      print_plots = print_plots, pb = pb),
+      SIMPLIFY = FALSE)
+  } else{ # make two plots
+    # Progress Bar
+    pb <- utils::txtProgressBar(min = 0,
+                                max = 2 * length(fcs[[slot_in]][[tube_pos_stained]]),
+                                style = 3)
+    plotlist <- mapply(
+      create_QCbiplots,
+      sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
       unstained = fcs[[slot_in]][[tube_pos_unstained]],
+      stained = fcs[[slot_in]][[tube_pos_stained]],
       filtobjs = ifelse(is.null(filter_names),
                         rep(NA, length(fcs[[slot_in]][[tube_pos_unstained]])),
                         mapply(function(nam){
@@ -111,96 +85,13 @@ create_QCplot <- function(fcs, chan_x, chan_y,
                         ),
                         SIMPLIFY = FALSE)
       ),
-      SIMPLIFY = FALSE)
-  } else{ # make two plots
-  plotlist <- mapply(
-    function(sample_names, unstained, stained, filtobjs){
-      if(exclude_n_cells > 0){
-        # Exclude clutter
-        flowCore::exprs(unstained)[order(chan_x),]
-        # channels <- rownames(lookup_matrix)
-        # cluttermat <- matrix(Inf, nrow = 2, ncol = length(channels),
-        #                      dimnames=list(c("min", "max"),
-        #                                    channels))
-        # cluttermat[1,] <- ignore_values_under
-        # ## Or alternatively use isntrument values? or data values
-        # # mapply(function(elem){
-        # #   pData(elem@parameters)$minRange %>% summary()},
-        # #   fcs[[slot_in]][[tube_pos_stained]]) * 0.25
-        # clutterfilt <- rectangleGate(cluttermat)
-        # unstained <- flowCore::Subset(unstained, clutterfilt)
-        # stained <- flowCore::Subset(stained, clutterfilt)
-      }
-
-      # Create plot 1
-      plot1 <- suppressMessages(
-        ggcyto::ggcyto(unstained,
-                       ggplot2::aes_string(x = chan_x, y = chan_y)) +
-          ggplot2::geom_hex(bins = 128) +
-          ggplot2::theme_minimal() +
-          ggplot2::theme(legend.position = "bottom") +
-          ggplot2::ggtitle("Unstained"))
-
-      # Create plot 2
-      plot2 <- suppressMessages(
-        ggcyto::ggcyto(stained,
-                       ggplot2::aes_string(x = chan_x, y = chan_y)) +
-          ggplot2::geom_hex(bins = 128) +
-          ggplot2::theme_minimal() +
-          ggplot2::theme(legend.position = "bottom") +
-          ggplot2::ggtitle("Stained"))
-
-      # Transform
-      if(transform){
-        plot1 <- plot1 +
-          ggcyto::scale_x_flowjo_biexp() +
-          ggcyto::scale_y_flowjo_biexp()
-        plot2 <- plot2 +
-          ggcyto::scale_x_flowjo_biexp() +
-          ggcyto::scale_y_flowjo_biexp()
-      }
-
-      # Plot gates
-      for(filter_name in filter_names){
-        plot1 <- plot1 +
-          ggcyto::geom_gate(filtobjs[[filter_name]])
-        plot2 <- plot2 +
-          ggcyto::geom_gate(filtobjs[[filter_name]])
-      }
-
-      plot1 <- ggcyto::as.ggplot(plot1)
-      plot2 <- ggcyto::as.ggplot(plot2)
-
-      # Align scales
-      if(align_scales){
-        plot1 <- plot1 + aplot::ylim2(plot2)
-        plot2 <- plot2 + aplot::ylim2(plot2)
-      }
-
-      # Combine plot
-      patched <- (plot1) + plot2
-
-      # Print combined plot
-      if(print_plots) print(patched)
-
-      # update progress bar
-      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-
-      # Return combined plot
-      invisible(patched)
-    }, sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
-    unstained = fcs[[slot_in]][[tube_pos_unstained]],
-    stained = fcs[[slot_in]][[tube_pos_stained]],
-    filtobjs = ifelse(is.null(filter_names),
-                      rep(NA, length(fcs[[slot_in]][[tube_pos_unstained]])),
-                      mapply(function(nam){
-                        lapply(fcs$filt$obj, function(fil) fil[[nam]])
-                      }, flowCore::sampleNames(
-                        fcs[[slot_in]][[tube_pos_stained]]
-                      ),
-                      SIMPLIFY = FALSE)
-    ),
-    SIMPLIFY = FALSE)}
+      MoreArgs = list(exclude_n_cells = exclude_n_cells,
+                      chan_x = chan_x, chan_y = chan_y,
+                      filter_names = filter_names,
+                      transform = transform,
+                      align_scales = align_scales,
+                      print_plots = print_plots, pb = pb),
+      SIMPLIFY = FALSE)}
 
   # Close Progress Bar
   close(pb)
@@ -225,6 +116,83 @@ split_facet <- function(x){
     x})
 }
 
+
+create_QCbiplot <- function(sample_names, ff, filtobjs,
+                            exclude_n_cells, chan_x, chan_y,
+                            filter_names, transform,
+                            print_plots, pb){
+  if(exclude_n_cells > 0){
+    # Exclude top and bottom n cells
+    flowCore::exprs(ff)[order(chan_x),]
+  }
+
+  # Create plot 1
+  plo <- ggcyto::ggcyto(ff, ggplot2::aes_string(x = chan_x, y = chan_y)) +
+    ggplot2::geom_hex(bins = 128) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(legend.position = "bottom")
+
+  # Transform
+  if(transform){
+    plo <- plo +
+      ggcyto::scale_x_flowjo_biexp() +
+      ggcyto::scale_y_flowjo_biexp()
+  }
+
+  # Plot gates
+  for(filter_name in filter_names){
+    plo <- plo +
+      ggcyto::geom_gate(filtobjs[[filter_name]])
+  }
+
+  plo <- ggcyto::as.ggplot(plo)
+
+  # Print plot
+  if(print_plots) print(plo)
+
+  # update progress bar
+  utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+
+  # Return plot
+  invisible(plo)
+}
+
+create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
+                             exclude_n_cells, chan_x, chan_y,
+                             filter_names, transform, align_scales,
+                             print_plots, pb){
+  plot1 <- create_QCbiplot(sample_names = sample_names,
+                           ff = unstained,
+                           filtobjs = filtobjs,
+                           exclude_n_cells = exclude_n_cells,
+                           chan_x = chan_x, chan_y = chan_y,
+                           filter_names = filter_names,
+                           transform = transform,
+                           print_plots = FALSE, pb)
+  plot2 <- create_QCbiplot(sample_names = sample_names,
+                           ff = stained,
+                           filtobjs = filtobjs,
+                           exclude_n_cells = exclude_n_cells,
+                           chan_x = chan_x, chan_y = chan_y,
+                           filter_names = filter_names,
+                           transform = transform,
+                           print_plots = FALSE, pb)
+
+  # Align scales
+  if(align_scales){
+    plot1 <- plot1 + aplot::ylim2(plot2)
+    plot2 <- plot2 + aplot::ylim2(plot2)
+  }
+
+  # Combine plot
+  patched <- plot1 + plot2
+
+  # Print combined plot
+  if(print_plots) print(patched)
+
+  # Return combined plot
+  invisible(patched)
+}
 
 #' Create lookup matrix for antibodies used in each tube
 #'
