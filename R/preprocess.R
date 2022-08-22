@@ -297,6 +297,7 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
                           filt = FALSE,
                           own_functions = FALSE,
                           verbose = FALSE){
+  . <- "Prevent R CMD CHECK Note"
   if(filt) {
     if(verbose) message("Creating dummy variables")
     fcs$mod$train$clean <- fcs$mod$train$raw %>%
@@ -346,13 +347,13 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
             Lambda.Kappa.squ = mapply(lambda_kappa_diff,
                                       fcs$filt$amount$kappa,
                                       fcs$filt$amount$lambda) %>%
-              `^`(2),
+              `^`(., 2),
             # Lambda-Kappa-Diff. (Light Chain Restriction)
             Lambda.Kappa.log = mapply(lambda_kappa_diff,
                                       fcs$filt$amount$kappa,
                                       fcs$filt$amount$lambda) %>%
-              `^`(2) %>%
-              `+`(1) %>%
+              `^`(., 2) %>%
+              `+`(., 1) %>%
               log()))
   } else {
     fcs$mod$train$clean <- fcs$mod$train$raw

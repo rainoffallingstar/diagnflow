@@ -122,8 +122,14 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
                             filter_names, transform,
                             print_plots, pb){
   if(exclude_n_cells > 0){
-    # Exclude top and bottom n cells
-    flowCore::exprs(ff)[order(chan_x),]
+    # Exclude top and bottom n cells in chan_x
+    mat <- flowCore::exprs(ff)
+    flowCore::exprs(ff) <- mat[order(mat[,chan_x]),][
+      (exclude_n_cells + 1):(nrow(mat) - exclude_n_cells),]
+    # Exclude top and bottom n cells in chan_y
+    mat <- flowCore::exprs(ff)
+    flowCore::exprs(ff) <- mat[order(mat[,chan_y]),][
+      (exclude_n_cells + 1):(nrow(mat) - exclude_n_cells),]
   }
 
   # Create plot 1

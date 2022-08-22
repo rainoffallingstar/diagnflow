@@ -13,7 +13,6 @@
 #' @docType package
 #' @name diagnFlow
 #'
-#' @importFrom data.table ".__T__[:base"
 #' @importFrom ggcyto "%+%"
 #' @import patchwork
 #' @importFrom rlang ":="
