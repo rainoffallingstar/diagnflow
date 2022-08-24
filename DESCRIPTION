@@ -44,7 +44,8 @@ Imports:
     vctrs,
     colorspace,
     openCyto,
-    grDevices
+    grDevices,
+    gtable
 Suggests: 
     rmarkdown,
     knitr,

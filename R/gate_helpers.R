@@ -16,6 +16,8 @@
 #' @param print_plots logical(1), Print plots
 #' @param exclude_n_cells numeric(1), Exclude n top and n bottom cells in every
 #'   channel, defaults to 0, negative values are ignored
+#' @param dens_x,dens_y Whether to append a density plot to the x- or y-axis
+#' @param geomrug Call ggplot2::geom_rug
 #' @param verbose logical(1), Progress messages Y/N
 #'
 #' @return Invisibly returns a list of ggplots, also prints them if print_plots
@@ -26,6 +28,8 @@ create_QCplot <- function(fcs, chan_x, chan_y,
                           filter_names = NULL, align_scales = FALSE,
                           transform = TRUE, verbose = FALSE,
                           slot_in = "clean", exclude_n_cells = 0,
+                          dens_x = FALSE, dens_y = FALSE,
+                          geomrug = FALSE,
                           print_plots = TRUE){
   # Resolve Samples
   chan_x_orig <- chan_x
@@ -64,6 +68,8 @@ create_QCplot <- function(fcs, chan_x, chan_y,
                       chan_x = chan_x, chan_y = chan_y,
                       filter_names = filter_names,
                       transform = transform,
+                      dens_x = dens_x, dens_y = dens_y,
+                      geomrug = geomrug,
                       print_plots = print_plots, pb = pb),
       SIMPLIFY = FALSE)
   } else{ # make two plots
@@ -90,6 +96,8 @@ create_QCplot <- function(fcs, chan_x, chan_y,
                       filter_names = filter_names,
                       transform = transform,
                       align_scales = align_scales,
+                      dens_x = dens_x, dens_y = dens_y,
+                      geomrug = geomrug,
                       print_plots = print_plots, pb = pb),
       SIMPLIFY = FALSE)}
 
@@ -120,6 +128,8 @@ split_facet <- function(x){
 create_QCbiplot <- function(sample_names, ff, filtobjs,
                             exclude_n_cells, chan_x, chan_y,
                             filter_names, transform,
+                            dens_x = FALSE, dens_y = FALSE,
+                            geomrug = FALSE,
                             print_plots, pb){
   if(exclude_n_cells > 0){
     # Exclude top and bottom n cells in chan_x
@@ -132,26 +142,93 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
       (exclude_n_cells + 1):(nrow(mat) - exclude_n_cells),]
   }
 
-  # Create plot 1
+  # Create main plot
   plo <- ggcyto::ggcyto(ff, ggplot2::aes_string(x = chan_x, y = chan_y)) +
     ggplot2::geom_hex(bins = 128) +
     ggplot2::theme_minimal() +
-    ggplot2::theme(legend.position = "bottom")
+    ggplot2::theme(legend.position = "none")
+
+  if(geomrug) plo <- plo + ggplot2::geom_rug(alpha = 1e2 / nrow(mat))
+
+  if(dens_x){
+    plo_x <- ggcyto::ggcyto(ff, ggplot2::aes_string(x = chan_x)) +
+      ggcyto::ggcyto_par_set(facet = ggplot2::facet_null()) +
+      ggplot2::geom_density() +
+      ggplot2::theme_minimal() +
+      ggplot2::theme(axis.text.y = ggplot2::element_blank(),
+                     axis.title.y = ggplot2::element_blank(),
+                     axis.ticks.y = ggplot2::element_blank(),
+                     panel.grid.major.y = ggplot2::element_blank(),
+                     panel.grid.minor.y = ggplot2::element_blank())
+  }
+  if(dens_y){
+    plo_y <- ggcyto::ggcyto(ff, ggplot2::aes_string(y = chan_y)) +
+      ggcyto::ggcyto_par_set(facet = ggplot2::facet_null()) +
+      ggplot2::geom_density() +
+      ggplot2::theme_minimal() +
+      ggplot2::theme(axis.text.x = ggplot2::element_blank(),
+                     axis.title.x = ggplot2::element_blank(),
+                     axis.ticks.x = ggplot2::element_blank(),
+                     panel.grid.major.x = ggplot2::element_blank(),
+                     panel.grid.minor.x = ggplot2::element_blank())
+  }
 
   # Transform
   if(transform){
     plo <- plo +
       ggcyto::scale_x_flowjo_biexp() +
       ggcyto::scale_y_flowjo_biexp()
+    if(dens_x){plo_x <- plo_x +
+      ggcyto::scale_x_flowjo_biexp()}
+    if(dens_y){plo_y <- plo_y +
+      ggcyto::scale_y_flowjo_biexp()}
   }
 
   # Plot gates
   for(filter_name in filter_names){
     plo <- plo +
       ggcyto::geom_gate(filtobjs[[filter_name]])
+    if(dens_x){plo_x <- plo_x +
+      ggcyto::geom_gate(filtobjs[[filter_name]])}
+    if(dens_y){plo_y <- plo_y +
+      ggcyto::geom_gate(filtobjs[[filter_name]])}
   }
 
+
+
+  if(dens_x){
+    plo_x <- ggcyto::as.ggplot(plo_x)
+    plo <- plo +
+      ggplot2::theme(axis.text.x = ggplot2::element_blank(),
+                     axis.title.x = ggplot2::element_blank(),
+                     axis.ticks.x = ggplot2::element_blank())
+  }
+
+  if(dens_y){
+    plo_y <- ggcyto::as.ggplot(plo_y)
+    plo <- plo +
+      ggplot2::theme(axis.text.y = ggplot2::element_blank(),
+                     axis.title.y = ggplot2::element_blank(),
+                     axis.ticks.y = ggplot2::element_blank())
+  }
   plo <- ggcyto::as.ggplot(plo)
+
+
+  # Add Density plots to main plot
+  if(dens_x & !dens_y){
+    plo <- plo / plo_x +
+      patchwork::plot_layout(nrow = 2, heights = c(10,1),
+                             guides = "collect")
+  } else if(!dens_x & dens_y){
+    plo <- plo_y | plo +
+      patchwork::plot_layout(ncol = 2, widths = c(1,10),
+                             guides = "collect")
+  } else if(dens_x & dens_y){
+    plo <-  plo_y + plo + patchwork::plot_spacer() + plo_x +
+      patchwork::plot_layout(nrow = 2, heights = c(10,1),
+                             ncol = 2, widths = c(1,10),
+                             guides = "collect")
+  }
 
   # Print plot
   if(print_plots) print(plo)
@@ -166,6 +243,8 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
 create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
                              exclude_n_cells, chan_x, chan_y,
                              filter_names, transform, align_scales,
+                             dens_x = FALSE, dens_y = FALSE,
+                             geomrug = FALSE,
                              print_plots, pb){
   plot1 <- create_QCbiplot(sample_names = sample_names,
                            ff = unstained,
@@ -174,6 +253,8 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
                            chan_x = chan_x, chan_y = chan_y,
                            filter_names = filter_names,
                            transform = transform,
+                           dens_x = dens_x, dens_y = dens_y,
+                           geomrug = geomrug,
                            print_plots = FALSE, pb)
   plot2 <- create_QCbiplot(sample_names = sample_names,
                            ff = stained,
@@ -182,6 +263,8 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
                            chan_x = chan_x, chan_y = chan_y,
                            filter_names = filter_names,
                            transform = transform,
+                           dens_x = dens_x, dens_y = dens_y,
+                           geomrug = geomrug,
                            print_plots = FALSE, pb)
 
   # Align scales
@@ -191,7 +274,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
   }
 
   # Combine plot
-  patched <- plot1 + plot2
+  patched <- plot1 | plot2
 
   # Print combined plot
   if(print_plots) print(patched)
