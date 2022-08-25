@@ -269,14 +269,6 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
     dplyr::filter(.data$s1 != 0, .data$antibody != "(Intercept)") %>%
     dplyr::arrange(dplyr::desc(.data$s1))
 
-  ## ----prepare-model-for-ggplot2---------------------------------------------------------------------------
-  # compare:
-  # https://stackoverflow.com/a/48979711
-  # https://stackoverflow.com/a/52845499
-  # https://stackoverflow.com/a/8197703
-  # shared under CC BY-SA 3.0
-  # https://creativecommons.org/licenses/by-sa/3.0/
-
   # Subtract column-wise means from matrix
   centered <- apply(fcs$mod$train$clean, 1,
                     function(x) x - colMeans(fcs$mod$train$clean)) %>%
