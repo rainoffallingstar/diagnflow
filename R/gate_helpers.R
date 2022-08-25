@@ -153,7 +153,8 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
   if(dens_x){
     plo_x <- ggcyto::ggcyto(ff, ggplot2::aes_string(x = chan_x)) +
       ggcyto::ggcyto_par_set(facet = ggplot2::facet_null()) +
-      ggplot2::geom_density() +
+      # Replicating the Kernel from openCyto::gate_mindesity / gate_mindesity2
+      ggplot2::stat_density(geom = "line", adjust = 2) +
       ggplot2::theme_minimal() +
       ggplot2::theme(axis.text.y = ggplot2::element_blank(),
                      axis.title.y = ggplot2::element_blank(),
@@ -164,7 +165,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
   if(dens_y){
     plo_y <- ggcyto::ggcyto(ff, ggplot2::aes_string(y = chan_y)) +
       ggcyto::ggcyto_par_set(facet = ggplot2::facet_null()) +
-      ggplot2::geom_density() +
+      ggplot2::stat_density(geom = "line", adjust = 2) +
       ggplot2::theme_minimal() +
       ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                      axis.title.x = ggplot2::element_blank(),
