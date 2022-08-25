@@ -161,7 +161,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
     ggplot2::theme_minimal() +
     ggplot2::theme(legend.position = "none")
 
-  if (geomrug) plo <- plo + ggplot2::geom_rug(alpha = 1e2 / nrow(mat))
+  if (geomrug) plo <- plo + ggplot2::geom_rug(alpha = 1e2 / nrow(ff))
 
   if (dens_x) {
     plo_x <- ggcyto::ggcyto(ff, ggplot2::aes_string(x = chan_x)) +
@@ -209,28 +209,17 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
 
   # Plot gates
   for (filter_name in filter_names) {
-    if (transform) {
-      filtobjs[[filter_name]] <- filtobjs[[filter_name]] %>%
-        ggcyto::rescale_gate(
-          # reflecting basic scale_x_flowjo_biexp behaviour
-          trans = flowWorkspace::flowjo_biexp_trans(
-            maxValue = 262144, widthBasis = -10,
-            pos = 4.5, neg = 0, equal.space = FALSE
-          )[[
-          "transform"]], param = filter_channels[[filter_name]]
-        )
-    }
-
     plo <- plo +
       ggcyto::geom_gate(filtobjs[[filter_name]])
-    if (dens_x) {
-      plo_x <- plo_x +
-        ggcyto::geom_gate(filtobjs[[filter_name]])
-    }
-    if (dens_y) {
-      plo_y <- plo_y +
-        ggcyto::geom_gate(filtobjs[[filter_name]])
-    }
+
+    # if (dens_x & filter_name == chan_x_orig) {
+    #   plo_x <- plo_x +
+    #     ggcyto::geom_gate(filtobjs[[filter_name]])
+    # }
+    # if (dens_y & filter_name == chan_y_orig) {
+    #   plo_y <- plo_y +
+    #     ggcyto::geom_gate(filtobjs[[filter_name]])
+    # }
   }
 
 
@@ -291,7 +280,8 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
 
 create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
                              exclude_n_cells, chan_x, chan_y,
-                             filter_names, filter_channels, transform, align_scales,
+                             filter_names, filter_channels,
+                             transform, align_scales,
                              dens_x = FALSE, dens_y = FALSE,
                              geomrug = FALSE,
                              print_plots, pb) {
@@ -552,7 +542,9 @@ thresh <- function(marker, tubepos,
       {
         openCyto::gate_mindensity2(data, chan,
           filterId = marker,
-          gate_range = gaterange
+          gate_range = gaterange,
+          positive = TRUE,
+          pivot = TRUE
         )
       },
       error = function(e) {
