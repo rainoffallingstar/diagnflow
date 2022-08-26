@@ -57,13 +57,14 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   # Gating modality
   if (length(gating_method) != 1 |
-    !gating_method[1] %in% c("quantile", "norm2", "mindens")) {
+    !gating_method[1] %in% c("quantile", "norm2", "mindens", "tail")) {
     stop(paste0(
       "'",
       paste0(gating_method, collapse = "', '"),
       "'", " is not a valid gating method."
     ))
   }
+  if(verbose) message("Using gating method ", gating_method)
 
 
   # Gating
@@ -109,8 +110,10 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     thresh_warnings <<- c(thresh_warnings, list(w))
     invokeRestart("muffleWarning")
   }
-  fcs$filt$obj$tubes <- list()
-  fcs$filt$obj$tubes[[2]] <- list()
+  if(is.null(fcs$filt$obj$tubes)){
+    fcs$filt$obj$tubes <- list()
+    fcs$filt$obj$tubes[[2]] <- list()
+    fcs$filt$obj$tubes[[3]] <- list()}
   fcs$filt$obj$tubes[[2]]$CD19 <- withCallingHandlers(
     {
       mapply(function(sample_names, rawdata, data) {
@@ -320,7 +323,6 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
 
-  fcs$filt$obj$tubes[[3]] <- list()
   fcs$filt$obj$tubes[[3]]$CD19 <- withCallingHandlers(
     {
       mapply(function(sample_names, rawdata, data) {
@@ -571,7 +573,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
     for (j in (3:6 + 2)) {
       ### ----loop-threshold-CD19--------------------------------------------------
-      fcs$filt$obj$tubes[[j]] <- list()
+      if(length(fcs$filt$obj$tubes) < j) fcs$filt$obj$tubes[[j]] <- list()
       fcs$filt$obj$tubes[[j]]$CD19 <- withCallingHandlers(
         {
           mapply(function(sample_names, rawdata, data) {

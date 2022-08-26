@@ -41,6 +41,7 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
                         filter_list = NULL,
                         slot_in = "clean",
                         slot_out = "clean",
+                        filter_name = NULL,
                         verbose = FALSE) {
   if(is.null(funname)) funname <- as.character(substitute(fu))
   if(paste0(funname, collapse = "") == "fu") funname <- "function"
@@ -62,17 +63,25 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
         if(return_flowset) {
           as(tmp, "flowSet") %>% return()
         } else {
-          return(tmp)
+          if(!is.null(filter_name)){
+            tmplist <- list()
+            tmplist[[filter_name]] <- tmp
+            return(tmplist)
+          } else {
+            return(tmp)}
         }
       }
     )
   } else {
     fcs[[slot_out]] <- future.apply::future_mapply(
-      function(tubes, filts) {
-        mapply(function(tube, filt) {
-          fu(tube, filt)
-        }, tubes, filts) %>%
+      function(tube, filts) {
+        if(!is.null(filter_name)) filts <- filts[[filter_name]]
+        outp <- mapply(function(elem, filt) {
+          fu(elem, filt)
+        }, tube, filts) %>%
           flowCore::flowSet()
+        flowCore::sampleNames(outp) <- flowCore::sampleNames(tube)
+        return(outp)
       }, fcs[[slot_in]],
       filter_list,
       future.seed = TRUE
@@ -123,7 +132,8 @@ create_QCfilt <- function(fcs, fu,
   if(is.null(funname)) funname <- as.character(substitute(fu))
   apply_QC2ff(fcs, fu, ..., funname = funname,
               slot_in = slot_in, return_flowset = FALSE,
-              slot_out = c("filt", "obj", filter_name)
+              slot_out = c("filt", "obj", "tubes"),
+              filter_name = filter_name
   )
 }
 
@@ -218,8 +228,8 @@ QC_sat <- function(fcs, cutoff = 1e-3,
                                   style = 3)
       # Write to pdf
       grDevices::pdf(file.path(output_dir, "filt", "QC_plots",
-                    paste0("QC_sat_", names(fcs$clean)[[tubeno]], ".pdf")),
-          onefile = TRUE, paper = "a4r", width = 11, height = 8)
+                               paste0("QC_sat_", names(fcs$clean)[[tubeno]], ".pdf")),
+                     onefile = TRUE, paper = "a4r", width = 11, height = 8)
       # Create Plot
       create_QCplot(fcs = fcs, chan_x = "FSC.A", chan_y = "SSC.A",
                     tube_pos_stained = tubeno,
@@ -286,7 +296,7 @@ QC_doub2 <- function(fcs,
   )
 
   apply_QC2ff(fcs, flowCore::Subset,
-              filter_list = fcs$filt$obj$doub2,
+              filter_list = fcs$filt$obj$tubes$doub2,
               slot_in = slot_in,
               slot_out = slot_out
   ) %>%
@@ -317,12 +327,12 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity2, "FSC.A",
                          gate_range = c(0, cutoff),
                          verbose = verbose,
-                         slot_in = slot_in,
+                         slot_in = slot_in, filterId = "debris",
                          filter_name = "debris")
   } else if(modality == "cutoff"){
     fcs <- create_QCfilt(fcs, flowCore::rectangleGate,
                          "FSC.A" = cutoff, verbose = verbose,
-                         slot_in = slot_in,
+                         slot_in = slot_in, filterId = "debris",
                          filter_name = "debris")
   } else {
     stop("Modality \"",  modality, "\"not implemented")
@@ -366,10 +376,11 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
 
   if(verbose) message("Apply debris filter")
   apply_QC2ff(fcs, Subset,
-              filter_list = fcs$filt$obj$debris,
+              filter_list = fcs$filt$obj$tubes,
               verbose = verbose,
               slot_in = slot_in,
-              slot_out = slot_out
+              slot_out = slot_out,
+              filter_name = "debris"
   ) %>%
     return()
 }

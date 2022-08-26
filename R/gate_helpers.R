@@ -6,8 +6,8 @@
 #' @param tube_pos_unstained Integer(1), Tube Position in `fcs[[slot_in]]`
 #' @param tube_pos_stained Integer(1), Tube Position in `fcs[[slot_in]]`
 #' @param filter_names character(n), Names under which the filters to be plotted
-#'   are saved in fcs$filt$obj; Beware that this is not the name specified in
-#'   the flowCore::filter call.
+#'   are saved in `fcs$filt$obj[[tube_pos_stained]]`; Beware that this is not
+#'   the name specified in the flowCore::filter call.
 #' @param align_scales logical(1), Should the y scales be aligned? Calls
 #'   aplot::ylim2
 #' @param transform Logical(1), transform using
@@ -536,6 +536,12 @@ thresh <- function(marker, tubepos,
     )
   } else if (gating_method == "norm2") {
     flowStats::norm2Filter(chan, "SSC.A", filterId = marker)
+  } else if (gating_method == "tail") {
+    openCyto::gate_tail(
+      fr = rawdata,
+      auto_tol = TRUE,
+      # tol = 1e-6,
+      channel = chan)
   } else if (gating_method == "mindens") {
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
