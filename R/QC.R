@@ -317,7 +317,7 @@ QC_doub2 <- function(fcs,
 #' @param y_transform function, applied to QC plot ggplot object
 #'
 #' @return diagnFCS file
-QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
+QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
                       cutoff = 0.5e5, slot_in = "clean",
                       slot_out = "clean", verbose = FALSE,
                       QC_plots = FALSE, output_dir = NULL,
@@ -325,15 +325,21 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
   if(verbose) message("Create debris filter")
   if(modality == "openCyto::gate_mindensity2"){
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity2, "FSC.A",
-                         gate_range = c(0, cutoff),
-                         verbose = verbose,
-                         slot_in = slot_in, filterId = "debris",
-                         filter_name = "debris")
+                         #gate_range = c(0,cutoff),
+                         verbose = verbose, pivot = TRUE,
+                         slot_in = slot_in, filterId = "Debris",
+                         filter_name = "Debris")
+  } else if(modality == "openCyto::gate_mindensity"){
+    fcs <- create_QCfilt(fcs, openCyto::gate_mindensity, "FSC.A",
+                         #gate_range = c(0,cutoff),
+                         verbose = verbose, pivot = TRUE,
+                         slot_in = slot_in, filterId = "Debris",
+                         filter_name = "Debris")
   } else if(modality == "cutoff"){
     fcs <- create_QCfilt(fcs, flowCore::rectangleGate,
                          "FSC.A" = cutoff, verbose = verbose,
-                         slot_in = slot_in, filterId = "debris",
-                         filter_name = "debris")
+                         slot_in = slot_in, filterId = "Debris",
+                         filter_name = "Debris")
   } else {
     stop("Modality \"",  modality, "\"not implemented")
   }
@@ -380,7 +386,7 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity2",
               verbose = verbose,
               slot_in = slot_in,
               slot_out = slot_out,
-              filter_name = "debris"
+              filter_name = "Debris"
   ) %>%
     return()
 }

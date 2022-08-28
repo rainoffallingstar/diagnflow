@@ -83,7 +83,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
         chan_x = chan_x, chan_y = chan_y,
         filter_names = filter_names,
         filter_channels = filter_channels,
-        transform = transform,
+        transform = transform, verbose = verbose,
         dens_x = dens_x, dens_y = dens_y,
         geomrug = geomrug,
         print_plots = print_plots, pb = pb
@@ -120,7 +120,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
         chan_x = chan_x, chan_y = chan_y,
         filter_names = filter_names,
         filter_channels = filter_channels,
-        transform = transform,
+        transform = transform, verbose = verbose,
         align_scales = align_scales,
         dens_x = dens_x, dens_y = dens_y,
         geomrug = geomrug,
@@ -140,7 +140,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
                             exclude_n_cells, chan_x, chan_y,
                             filter_names, filter_channels, transform,
                             dens_x = FALSE, dens_y = FALSE,
-                            geomrug = FALSE,
+                            geomrug = FALSE, verbose = verbose,
                             print_plots, pb) {
   if (exclude_n_cells > 0) {
     # Exclude top and bottom n cells in chan_x
@@ -160,6 +160,21 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
     ggplot2::geom_hex(bins = 128) +
     ggplot2::theme_minimal() +
     ggplot2::theme(legend.position = "none")
+
+  # Plot gates
+  for (filter_name in filter_names) {
+    plo <- plo +
+      ggcyto::geom_gate(filtobjs[[filter_name]])
+
+    # if (dens_x & filter_name == chan_x_orig) {
+    #   plo_x <- plo_x +
+    #     ggcyto::geom_gate(filtobjs[[filter_name]])
+    # }
+    # if (dens_y & filter_name == chan_y_orig) {
+    #   plo_y <- plo_y +
+    #     ggcyto::geom_gate(filtobjs[[filter_name]])
+    # }
+  }
 
   if (geomrug) plo <- plo + ggplot2::geom_rug(alpha = 1e2 / nrow(ff))
 
@@ -191,6 +206,8 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
       )
   }
 
+
+
   # Transform
   if (transform) {
     plo <- plo +
@@ -207,20 +224,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
     }
   }
 
-  # Plot gates
-  for (filter_name in filter_names) {
-    plo <- plo +
-      ggcyto::geom_gate(filtobjs[[filter_name]])
 
-    # if (dens_x & filter_name == chan_x_orig) {
-    #   plo_x <- plo_x +
-    #     ggcyto::geom_gate(filtobjs[[filter_name]])
-    # }
-    # if (dens_y & filter_name == chan_y_orig) {
-    #   plo_y <- plo_y +
-    #     ggcyto::geom_gate(filtobjs[[filter_name]])
-    # }
-  }
 
 
 
@@ -283,7 +287,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
                              filter_names, filter_channels,
                              transform, align_scales,
                              dens_x = FALSE, dens_y = FALSE,
-                             geomrug = FALSE,
+                             geomrug = FALSE, verbose = TRUE,
                              print_plots, pb) {
   plot1 <- create_QCbiplot(
     sample_names = sample_names,
@@ -293,7 +297,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
     chan_x = chan_x, chan_y = chan_y,
     filter_names = filter_names,
     filter_channels = filter_channels,
-    transform = transform,
+    transform = transform, verbose = verbose,
     dens_x = dens_x, dens_y = dens_y,
     geomrug = geomrug,
     print_plots = FALSE, pb
@@ -306,7 +310,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
     chan_x = chan_x, chan_y = chan_y,
     filter_names = filter_names,
     filter_channels = filter_channels,
-    transform = transform,
+    transform = transform, verbose = verbose,
     dens_x = dens_x, dens_y = dens_y,
     geomrug = geomrug,
     print_plots = FALSE, pb
@@ -540,6 +544,7 @@ thresh <- function(marker, tubepos,
     openCyto::gate_tail(
       fr = rawdata,
       auto_tol = TRUE,
+      filterId = marker,
       # tol = 1e-6,
       channel = chan)
   } else if (gating_method == "mindens") {
