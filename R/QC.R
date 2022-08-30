@@ -400,21 +400,30 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
     return()
 }
 
-#' Title
+#' Apply tranformation
+#'
+#' As described in
+#' https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-546#Sec12
 #'
 #' @param fcs A diagnFCS object
-#' @param fun Transformation
-#' @param slot_in Passed to QC_transf
-#' @param slot_out Passed to QC_transf
-#' @param verbose Passed to QC_transf
+#' @param fun.scatter,fun.fluor Transformation method passed to flowTrans::flowTrans
+#' @param slot_in Passed to apply_QC2fs
+#' @param slot_out Passed to apply_QC2fs
+#' @param verbose Passed to apply_QC2fs
 #'
 #' @return A diagnFCS object
-QC_transf <- function(fcs, fun = "mclMultivArcSinh",
+QC_transf <- function(fcs, fun.scatter = "mclMultivArcSinh",
+                      fun.fluor = "mclMultivBiexp",#"mclMultivBoxCox",
                       slot_in = "clean", slot_out = "clean",
                       verbose = FALSE) {
-  if(verbose) message("Transforming data using ", fun)
+  if(verbose) message("Transforming scatter channels using ", fun.scatter)
   fcs <- apply_QC2ff(fcs, function(tube){
-    flowTrans::flowTrans(tube, fun,
+    flowTrans::flowTrans(tube, fun.scatter,
+                         c("FSC.A", "FSC.H", "SSC.A"), n2f = FALSE,
+                         parameters.only = FALSE)$result},
+    slot_in = slot_in, slot_out = slot_out, verbose = verbose)
+  fcs <- apply_QC2ff(fcs, function(tube){
+    flowTrans::flowTrans(tube, fun.fluor,
                          colnames(tube)[-(1:4)], n2f = FALSE,
                          parameters.only = FALSE)$result},
     slot_in = slot_in, slot_out = slot_out, verbose = verbose)

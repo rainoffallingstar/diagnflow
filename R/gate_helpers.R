@@ -29,7 +29,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
                           transform = TRUE, verbose = FALSE,
                           slot_in = "clean", exclude_n_cells = 0,
                           dens_x = FALSE, dens_y = FALSE,
-                          geomrug = FALSE,
+                          geomrug = FALSE, progressbar = FALSE,
                           print_plots = TRUE) {
   # Resolve Samples
   chan_x_orig <- chan_x
@@ -54,14 +54,15 @@ create_QCplot <- function(fcs, chan_x, chan_y,
       names(fcs[[slot_in]])[[tube_pos_stained]]
     )
   }
+  pb <- NA
   if (is.null(tube_pos_unstained)) {
     # Progress Bar
-    pb <- utils::txtProgressBar(
+    if(progressbar){pb <- utils::txtProgressBar(
       min = 0,
       max = length(fcs[[slot_in]][[tube_pos_stained]]),
       style = 3
-    )
-    plotlist <- mapply(
+    )}
+    plotlist <- future.apply::future_mapply(
       create_QCbiplot,
       sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
       ff = fcs[[slot_in]][[tube_pos_stained]],
@@ -85,19 +86,19 @@ create_QCplot <- function(fcs, chan_x, chan_y,
         filter_channels = filter_channels,
         transform = transform, verbose = verbose,
         dens_x = dens_x, dens_y = dens_y,
-        geomrug = geomrug,
+        geomrug = geomrug, progressbar = progressbar,
         print_plots = print_plots, pb = pb
       ),
       SIMPLIFY = FALSE
     )
   } else { # make two plots
     # Progress Bar
-    pb <- utils::txtProgressBar(
+    if(progressbar){pb <- utils::txtProgressBar(
       min = 0,
       max = 2 * length(fcs[[slot_in]][[tube_pos_stained]]),
       style = 3
-    )
-    plotlist <- mapply(
+    )}
+    plotlist <- future.apply::future_mapply(
       create_QCbiplots,
       sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
       unstained = fcs[[slot_in]][[tube_pos_unstained]],
@@ -123,7 +124,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
         transform = transform, verbose = verbose,
         align_scales = align_scales,
         dens_x = dens_x, dens_y = dens_y,
-        geomrug = geomrug,
+        geomrug = geomrug, progressbar = progressbar,
         print_plots = print_plots, pb = pb
       ),
       SIMPLIFY = FALSE
@@ -131,7 +132,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   }
 
   # Close Progress Bar
-  close(pb)
+  if(progressbar) close(pb)
   # Return list of patched plots
   invisible(plotlist)
 }
@@ -141,7 +142,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
                             filter_names, filter_channels, transform,
                             dens_x = FALSE, dens_y = FALSE,
                             geomrug = FALSE, verbose = verbose,
-                            print_plots, pb) {
+                            print_plots, pb, progressbar = FALSE) {
   if (exclude_n_cells > 0) {
     # Exclude top and bottom n cells in chan_x
     mat <- flowCore::exprs(ff)
@@ -276,7 +277,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
   if (print_plots) print(plo)
 
   # update progress bar
-  utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+  if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
   # Return plot
   invisible(plo)
@@ -288,7 +289,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
                              transform, align_scales,
                              dens_x = FALSE, dens_y = FALSE,
                              geomrug = FALSE, verbose = TRUE,
-                             print_plots, pb) {
+                             print_plots, pb, progressbar = FALSE) {
   plot1 <- create_QCbiplot(
     sample_names = sample_names,
     ff = unstained,
@@ -299,7 +300,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
     filter_channels = filter_channels,
     transform = transform, verbose = verbose,
     dens_x = dens_x, dens_y = dens_y,
-    geomrug = geomrug,
+    geomrug = geomrug, progressbar = progressbar,
     print_plots = FALSE, pb
   )
   plot2 <- create_QCbiplot(
@@ -312,7 +313,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
     filter_channels = filter_channels,
     transform = transform, verbose = verbose,
     dens_x = dens_x, dens_y = dens_y,
-    geomrug = geomrug,
+    geomrug = geomrug, progressbar = progressbar,
     print_plots = FALSE, pb
   )
 
@@ -561,7 +562,7 @@ thresh <- function(marker, tubepos,
       },
       error = function(e) {
         warning(
-          "openCyto::gate_mindensity2 failed,",
+          "openCyto::gate_mindensity2 failed with error: ", e,
           "falling back to quantile gating."
         )
         thresh(
@@ -583,7 +584,7 @@ thresh <- function(marker, tubepos,
       },
       error = function(e) {
         warning(
-          "openCyto::gate_tail failed with error: " e,
+          "openCyto::gate_tail failed with error: ", e,
           "\nFalling back to quantile gating."
         )
         thresh(
@@ -605,7 +606,7 @@ thresh <- function(marker, tubepos,
       },
       error = function(e) {
         warning(
-          "openCyto::gate_flowclust_1d failed with error: " e,
+          "openCyto::gate_flowclust_1d failed with error: ", e,
           "\nFalling back to quantile gating."
         )
         thresh(
@@ -627,7 +628,7 @@ thresh <- function(marker, tubepos,
       },
       error = function(e) {
         warning(
-          "openCyto::gate_mindensity failed with error: " e,
+          "openCyto::gate_mindensity failed with error: ", e,
           "\nFalling back to quantile gating."
         )
         thresh(

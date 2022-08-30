@@ -16,7 +16,6 @@ RoxygenNote: 7.1.2
 Imports: 
     aplot,
     caret,
-    data.table,
     dplyr,
     e1071,
     flowClust,
