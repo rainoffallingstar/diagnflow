@@ -337,8 +337,17 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
                          filter_name = "Debris")
   } else if(modality == "cutoff"){
     fcs <- create_QCfilt(fcs, flowCore::rectangleGate,
-                         "FSC.A" = cutoff, verbose = verbose,
-                         slot_in = slot_in, filterId = "Debris",
+                         "FSC.A" = cutoff,
+                         verbose = verbose,
+                         slot_in = slot_in,
+                         filterId = "Debris",
+                         filter_name = "Debris")
+  } else if(modality == "flowStats::lymphGate"){
+    fcs <- create_QCfilt(fcs, flowStats::lymphGate,
+                         channels = c("FSC.A", "SSC.A"),
+                         verbose = verbose,
+                         slot_in = slot_in,
+                         filterId = "Debris",
                          filter_name = "Debris")
   } else {
     stop("Modality \"",  modality, "\"not implemented")

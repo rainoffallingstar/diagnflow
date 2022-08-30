@@ -30,10 +30,12 @@ model <- function(fcs, directory, id, model_methods, ...,
   if (!dir.exists(output_dir)) dir.create(output_dir)
 
   if (!dir.exists(file.path(output_dir, "mod", "train"))) {
-    if(verbose) message(paste(
-      "Creating folder",
-      file.path(output_dir, "mod", "train")
-    ))
+    if (verbose) {
+      message(paste(
+        "Creating folder",
+        file.path(output_dir, "mod", "train")
+      ))
+    }
     dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
   }
 
@@ -56,7 +58,7 @@ model <- function(fcs, directory, id, model_methods, ...,
     if (verbose) message("Using user-defined function")
     # Checking that these function at least exist
     stopifnot((exists(paste0("use_", model_methods),
-                      mode = "function"
+      mode = "function"
     )))
   }
   if (verbose) {
@@ -82,86 +84,135 @@ model <- function(fcs, directory, id, model_methods, ...,
       is.na() %>%
       sum()
   }) != 0
-  if(verbose){
-    message('Columns with NA values: "',
-            paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
-                   collapse = '", "'), '"')
+  if (verbose) {
+    message(
+      'Columns with NA values: "',
+      paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
+        collapse = '", "'
+      ), '"'
+    )
   }
   stopifnot(all(!tmp_NA))
   rm(tmp_NA)
 
+  fu_warnings <- NULL
+  warn_handler <- function(w) {
+    fu_warnings <<- c(fu_warnings, list(w))
+    invokeRestart("muffleWarning")
+  }
+
   fcs$mod$cv$pred <-
-    future.apply::future_sapply(1:cv_repeats, future.seed=453,
-                                function(seed){
-                                  if(verbose) message("Construct k-folds")
-                                  set.seed(seed)
-                                  foldno <- sample(rep(seq(folds),
-                                                       length = nrow(fcs$mod$train$clean)))
+    withCallingHandlers(
+      {
+        future.apply::future_sapply(1:cv_repeats,
+          future.seed = 453,
+          function(seed) {
+            # if (verbose) message("Construct k-folds")
+            set.seed(seed)
+            foldno <- sample(rep(seq(folds),
+              length = nrow(fcs$mod$train$clean)
+            ))
 
-                                  if(verbose) message("Create models")
-                                  set.seed(seed)
-                                  cv_model <- lapply(seq(folds), function(i){
-                                    if(length(model_parameters) == 0){
-                                      rlang::exec(paste0("model_", model_methods),
-                                                  X = fcs$mod$train$clean[foldno != i,],
-                                                  y = fcs$metadata$dlbclYN[foldno != i],
-                                                  verbose = verbose)
-                                    }else{
-                                      rlang::exec(paste0("model_", model_methods),
-                                                  X = fcs$mod$train$clean[foldno != i,],
-                                                  y = fcs$metadata$dlbclYN[foldno != i],
-                                                  !!!model_parameters,
-                                                  verbose = verbose)
-                                    }
-                                  })
+            # if (verbose) message("Create models")
+            set.seed(seed)
+            cv_model <- lapply(seq(folds), function(i) {
+              if (length(model_parameters) == 0) {
+                rlang::exec(paste0("model_", model_methods),
+                  X = fcs$mod$train$clean[foldno != i, ],
+                  y = fcs$metadata$dlbclYN[foldno != i],
+                  verbose = verbose
+                )
+              } else {
+                rlang::exec(paste0("model_", model_methods),
+                  X = fcs$mod$train$clean[foldno != i, ],
+                  y = fcs$metadata$dlbclYN[foldno != i],
+                  !!!model_parameters,
+                  verbose = verbose
+                )
+              }
+            })
 
-                                  if(verbose) message("Apply generated models")
-                                  cv_predict <- lapply(seq(folds), function(i){
-                                    rlang::exec(
-                                      function(model_output, newX) {
-                                        cv_model[[i]]$model(model_output, newX,
-                                                            verbose = verbose)[foldno == i]
-                                      },
-                                      model_output = cv_model[[i]],
-                                      newX = fcs$mod$train$clean
-                                    )
-                                  })
+            # if (verbose) message("Apply generated models")
+            cv_predict <- lapply(seq(folds), function(i) {
+              rlang::exec(
+                function(model_output, newX) {
+                  cv_model[[i]]$model(model_output, newX,
+                    verbose = verbose
+                  )[foldno == i]
+                },
+                model_output = cv_model[[i]],
+                newX = fcs$mod$train$clean
+              )
+            })
 
-                                  pred <- numeric()
-                                  for(i in seq(folds)){
-                                    pred[which(foldno == i)] <- cv_predict[[i]]
-                                  }
+            pred <- numeric()
+            for (i in seq(folds)) {
+              pred[which(foldno == i)] <- cv_predict[[i]]
+            }
 
-                                  return(pred)
-                                })
+            return(pred)
+          }
+        )
+      },
+      warning = warn_handler
+    )
 
-  if(!dir.exists(file.path(output_dir, "mod", "cv"))){
-    if(verbose) message(paste("Creating folder",
-                              file.path(output_dir, "mod", "cv")))
+
+  if (!dir.exists(file.path(output_dir, "mod", "cv"))) {
+    if (verbose) {
+      message(paste(
+        "Creating folder",
+        file.path(output_dir, "mod", "cv")
+      ))
+    }
     dir.create(file.path(output_dir, "mod", "cv"), recursive = TRUE)
   }
-  if(save){
-    if(verbose) message("Saving output from CV")
-    saveRDS(fcs$mod$cv$pred, file.path(output_dir, "mod", "cv",
-                                       "pred.RDS"))
+  if (save) {
+    if (verbose) message("Saving output from CV")
+    saveRDS(fcs$mod$cv$pred, file.path(
+      output_dir, "mod", "cv",
+      "pred.RDS"
+    ))
   }
 
   # Fit same classifier over all samples
 
-  if(length(model_parameters) == 0){
+  if (length(model_parameters) == 0) {
     fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
-                                 X = fcs$mod$train$clean,
-                                 y = fcs$metadata$dlbclYN,
-                                 verbose = verbose)
-  }else{
+      X = fcs$mod$train$clean,
+      y = fcs$metadata$dlbclYN,
+      verbose = verbose
+    )
+  } else {
     fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
-                                 X = fcs$mod$train$clean,
-                                 y = fcs$metadata$dlbclYN,
-                                 !!!model_parameters,
-                                 verbose = verbose)}
-  if(save){
-    if(verbose) message("Saving classifier learned over all samples")
+      X = fcs$mod$train$clean,
+      y = fcs$metadata$dlbclYN,
+      !!!model_parameters,
+      verbose = verbose
+    )
+  }
+  if (save) {
+    if (verbose) message("Saving classifier learned over all samples")
     saveRDS(fcs$mod$model, file.path(output_dir, "mod", "model.RDS"))
+  }
+
+  if (!is.null(fu_warnings)) {
+    fu_warning_messages <-
+      sapply(fu_warnings, function(wn) wn$message) %>%
+      vctrs::vec_count()
+    message(
+      "! ", length(fu_warnings),
+      " calls to ", paste0("model_", model_methods), " produced warnings !\n",
+      apply(
+        fu_warning_messages, 1,
+        function(ro) {
+          paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
+        }
+      ), "\n",
+      "Please refer to fcs$warnings$", paste0("model_", model_methods), " for all original messages."
+    )
+    fcs$warnings[[paste0("model_", model_methods)]] <-
+      c(fcs$warnings[[paste0("model_", model_methods)]], fu_warnings)
   }
 
   return(fcs)
@@ -175,11 +226,13 @@ model <- function(fcs, directory, id, model_methods, ...,
 #' @return A tibble with the columns auc, aucpr, sens and spec and one row for
 #'   every CV repeat
 #' @export
-score_cv <- function(fcs){
+score_cv <- function(fcs) {
   pred <- ROCR::prediction(
     fcs$mod$cv$pred,
     matrix(rep(fcs$metadata$dlbclYN, ncol(fcs$mod$cv$pred)),
-           nrow = nrow(fcs$metadata)))
+      nrow = nrow(fcs$metadata)
+    )
+  )
   perf <- tibble::tibble(
     auc = ROCR::performance(pred, measure = "auc")@y.values %>%
       unlist(),
@@ -188,7 +241,8 @@ score_cv <- function(fcs){
     sens = ROCR::performance(pred, measure = "sens")@y.values %>%
       sapply(function(x) x[[2]]),
     spec = ROCR::performance(pred, measure = "spec")@y.values %>%
-      sapply(function(x) x[[2]]))
+      sapply(function(x) x[[2]])
+  )
   return(perf)
 }
 
@@ -202,7 +256,7 @@ score_cv <- function(fcs){
 #'
 #' @return A ggplot that is also printed to pdf
 #' @export
-visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
+visualize_cv <- function(fcs, directory, id, cv_repeats = 100) {
   tricky <- fcs$mod$cv$pred %>%
     rowSums() %>%
     tibble::as_tibble() %>%
@@ -215,13 +269,19 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
     ggplot2::ggplot() +
     ggplot2::theme_minimal() +
     ggplot2::geom_col(
-      ggplot2::aes(x = .data$key.value /
-                     cv_repeats * 100,
-                   y = .data$count,
-                   fill = ifelse(.data$key.ground_truth == 1,
-                                 "DLBCL", "Non-DLBCL"))) +
-    ggplot2::theme(legend.position = "top",
-                   legend.title = ggplot2::element_blank()) +
+      ggplot2::aes(
+        x = .data$key.value /
+          cv_repeats * 100,
+        y = .data$count,
+        fill = ifelse(.data$key.ground_truth == 1,
+          "DLBCL", "Non-DLBCL"
+        )
+      )
+    ) +
+    ggplot2::theme(
+      legend.position = "top",
+      legend.title = ggplot2::element_blank()
+    ) +
     ggplot2::xlab("misclassified in % of all CV runs")
 
   # TODO more plot from diagnFACS
@@ -260,27 +320,32 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100){
 #' @return ggplot
 #' @export
 visualize_glmnet <- function(fcs, restrictto = NULL,
-                             standardized = TRUE){
+                             standardized = TRUE) {
   . <- "Prevent R CMD CHECK note"
   coefs <- stats::coef(fcs$mod$model$object$glmnet.fit,
-                       s = fcs$mod$model$object$lambda.min) %>%
+    s = fcs$mod$model$object$lambda.min
+  ) %>%
     as.matrix() %>%
     tibble::as_tibble(rownames = "antibody") %>%
     dplyr::filter(.data$s1 != 0, .data$antibody != "(Intercept)") %>%
     dplyr::arrange(dplyr::desc(.data$s1))
 
   # Subtract column-wise means from matrix
-  centered <- apply(fcs$mod$train$clean, 1,
-                    function(x) x - colMeans(fcs$mod$train$clean)) %>%
+  centered <- apply(
+    fcs$mod$train$clean, 1,
+    function(x) x - colMeans(fcs$mod$train$clean)
+  ) %>%
     t()
 
   # Calculate standard deviation using centered matrix
   mat_sd <- sqrt(colSums(centered^2) / dim(centered)[1])
 
 
-  if(!standardized){
+  if (!standardized) {
     fcs$mod$plot$mat <- as.matrix(fcs$mod$model$object$glmnet.fit$beta) %>%
-      apply(2, function(x){x * mat_sd}) %>%
+      apply(2, function(x) {
+        x * mat_sd
+      }) %>%
       as.data.frame()
     coefs <- coefs %>%
       dplyr::mutate(s1 = .data$s1 * mat_sd[.data$antibody]) %>%
@@ -294,8 +359,10 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
   fcs$mod$plot$mat$coef <- fcs$mod$model$object$glmnet.fit$beta@Dimnames[[1]]
   fcs$mod$plot$mat <- tidyr::pivot_longer(fcs$mod$plot$mat, -c("coef"))
 
-  fcs$mod$plot$mat <- tibble::tibble("name" = fcs$mod$plot$mat$name %>% unique(),
-                                     "lambda" = fcs$mod$model$object$glmnet.fit$lambda) %>%
+  fcs$mod$plot$mat <- tibble::tibble(
+    "name" = fcs$mod$plot$mat$name %>% unique(),
+    "lambda" = fcs$mod$model$object$glmnet.fit$lambda
+  ) %>%
     # rename() %>%
     dplyr::left_join(fcs$mod$plot$mat, ., by = "name", copy = TRUE)
 
@@ -304,7 +371,8 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
   ## ----color-linetype--------------------------------------------------------------------------------------
 
   fcs$mod$plot$colors <- colorspace::qualitative_hcl(
-    n = length(unique(fcs$mod$plot$mat$coef)), palette = "Dark 2")
+    n = length(unique(fcs$mod$plot$mat$coef)), palette = "Dark 2"
+  )
 
   names(fcs$mod$plot$colors) <- unique(fcs$mod$plot$mat$coef)
 
@@ -316,18 +384,22 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
   ## ----ggplot2-glmnet, fig.width=15, fig.height=10---------------------------------------------------------
   figure <- list()
 
-  if(!is.null(restrictto)) {
+  if (!is.null(restrictto)) {
     coefs <-
       dplyr::slice_max(coefs, abs(.data$s1), n = restrictto) %>%
       dplyr::arrange(dplyr::desc(.data$s1))
   }
 
-  figure$glmnet$wide <- ggplot2::ggplot(fcs$mod$plot$mat,
-                                        ggplot2::aes(x = .data$lambda,
-                                                     y = .data$value,
-                                                     linetype = .data$coef,
-                                                     group = .data$coef,
-                                                     color = .data$coef)) +
+  figure$glmnet$wide <- ggplot2::ggplot(
+    fcs$mod$plot$mat,
+    ggplot2::aes(
+      x = .data$lambda,
+      y = .data$value,
+      linetype = .data$coef,
+      group = .data$coef,
+      color = .data$coef
+    )
+  ) +
     ggplot2::geom_line() +
     ggplot2::geom_vline(xintercept = fcs$mod$model$object$lambda.min) +
     ggplot2::scale_x_log10() +

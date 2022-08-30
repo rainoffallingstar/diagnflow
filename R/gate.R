@@ -23,7 +23,7 @@
 gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                  gating_method = NULL, quantiles = c(0.7, 0.8, 0.9),
                  gaterange = c(0, 1e3), alpha = NULL,
-                 QC_plots = FALSE, ...) {
+                 QC_plots = FALSE, progressbar = FALSE, ...) {
 
   # Checking the output folder
   # Bare minimum of bad value handling
@@ -57,7 +57,9 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   # Gating modality
   if (length(gating_method) != 1 |
-    !gating_method[1] %in% c("quantile", "norm2", "mindens", "tail")) {
+      !gating_method[1] %in% c("quantile", "norm2", "mindens",
+                               "tail", "mindens2", "flowclust1d",
+                               "tailstained")) {
     stop(paste0(
       "'",
       paste0(gating_method, collapse = "', '"),
@@ -137,29 +139,33 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   )
 
   ### ----loop-use-threshold-CD19----------------------------------------------
-  fcs$filt$amount$cd19 <- mapply(
-    function(data, filt) {
-      flowCore::filter(data, filt) %>%
-        summary()
-    },
-    fcs$clean[[2]],
-    fcs$filt$obj$tubes[[2]]$CD19
-  )
-
   fcs$filt$tubes <- lapply(rep("list", length(fcs$clean)), new)
 
   fcs$filt$tubes[[1]] <- fcs$clean[[1]]
-  pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
+  if(progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
   fcs$filt$tubes[[2]] <- mapply(
     function(data, filt) {
-      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+      if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
       flowCore::Subset(data, filt)
     },
     fcs$clean[[2]],
-    fcs$filt$obj$tubes[[2]]$CD19
+    fcs$filt$obj$tubes[[2]]$CD19,
+    SIMPLIFY = FALSE
   ) %>%
     as("flowSet")
-  close(pb)
+  if(progressbar) close(pb)
+
+  if(is.null(fcs$filt$amount)) {
+    fcs$filt$amount <- tibble::tibble(.rows = length(fcs$clean[[2]]))}
+  if(is.null(fcs$filt$perc)) {
+    fcs$filt$perc <- tibble::tibble(.rows = length(fcs$clean[[2]]))}
+
+  fcs$filt$amount[,"cd19"] <- mapply(function(pos, al) nrow(pos),
+                                     pos = fcs$filt$tubes[[2]],
+                                     al = fcs$clean[[2]], USE.NAMES = FALSE)
+  fcs$filt$perc[,"cd19"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                   pos = fcs$filt$tubes[[2]],
+                                   al = fcs$clean[[2]], USE.NAMES = FALSE)
 
   if (QC_plots) {
     grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
@@ -217,7 +223,8 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
       },
       flowCore::sampleNames(fcs$clean[[1]]),
       rawdata = fcs$clean[[1]],
-      data = fcs$filt$tubes[[2]], SIMPLIFY = FALSE
+      data = fcs$filt$tubes[[2]],
+      SIMPLIFY = FALSE
       )
     },
     warning = warn_handler
@@ -246,7 +253,8 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         },
         flowCore::sampleNames(fcs$clean[[1]]),
         rawdata = fcs$clean[[1]],
-        data = fcs$filt$tubes[[2]], SIMPLIFY = FALSE
+        data = fcs$filt$tubes[[2]],
+        SIMPLIFY = FALSE
         )
       },
       warning = warn_handler
@@ -258,23 +266,10 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
 
   ## ----loop-use-threshold-Lambda---------------------------------------------------------------------------
 
-  fcs$filt$amount$lambda <- mapply(
-    function(data, filt, filt2) {
-      flowCore::filter(
-        data,
-        filt & !filt2
-      ) %>%
-        summary()
-    },
-    fcs$filt$tubes[[2]],
-    fcs$filt$obj$tubes[[2]]$Lambda,
-    fcs$filt$obj$tubes[[2]]$Kappa
-  )
-
-  pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
+  if(progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
   fcs$filt$pos$lambda <- mapply(
     function(data, filt, filt2) {
-      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+      if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
       flowCore::Subset(
         data,
         filt & !filt2
@@ -282,30 +277,24 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     },
     fcs$filt$tubes[[2]],
     fcs$filt$obj$tubes[[2]]$Lambda,
-    fcs$filt$obj$tubes[[2]]$Kappa
+    fcs$filt$obj$tubes[[2]]$Kappa,
+    SIMPLIFY = FALSE
   )
-  close(pb)
+  if(progressbar) close(pb)
+
+  fcs$filt$amount[,"lambda"] <- mapply(function(pos, al) nrow(pos),
+                                       pos = fcs$filt$pos$lambda,
+                                       al = fcs$filt$tubes[[2]], USE.NAMES = FALSE)
+  fcs$filt$perc[,"lambda"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                     pos = fcs$filt$pos$lambda,
+                                     al = fcs$filt$tubes[[2]], USE.NAMES = FALSE)
 
   #### fcs$filter CD19+/Lambda-/Kappa+
 
-  ## ----loop-use-threshold-Kappa----------------------------------------------------------------------------
-  fcs$filt$amount$kappa <- mapply(
-    function(data, filt, filt2) {
-      flowCore::filter(
-        data,
-        !filt & filt2
-      ) %>%
-        summary()
-    },
-    fcs$filt$tubes[[2]],
-    fcs$filt$obj$tubes[[2]]$Lambda,
-    fcs$filt$obj$tubes[[2]]$Kappa
-  )
-
-  pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
+  if(progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
   fcs$filt$pos$kappa <- mapply(
     function(data, filt, filt2) {
-      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+      if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
       flowCore::Subset(
         data,
         !filt & filt2
@@ -313,9 +302,17 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     },
     fcs$filt$tubes[[2]],
     fcs$filt$obj$tubes[[2]]$Lambda,
-    fcs$filt$obj$tubes[[2]]$Kappa
+    fcs$filt$obj$tubes[[2]]$Kappa,
+    SIMPLIFY = FALSE
   )
-  close(pb)
+  if(progressbar) close(pb)
+
+  fcs$filt$amount[,"kappa"] <- mapply(function(pos, al) nrow(pos),
+                                      pos = fcs$filt$pos$kappa,
+                                      al = fcs$filt$tubes[[2]], USE.NAMES = FALSE)
+  fcs$filt$perc[,"kappa"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                    pos = fcs$filt$pos$kappa,
+                                    al = fcs$filt$tubes[[2]], USE.NAMES = FALSE)
 
 
   ### CD3 in tube 2
@@ -362,7 +359,8 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
         },
         flowCore::sampleNames(fcs$clean[[1]]),
         rawdata = fcs$clean[[1]],
-        data = fcs$clean[[3]], SIMPLIFY = FALSE
+        data = fcs$clean[[3]],
+        SIMPLIFY = FALSE
         )
       },
       warning = warn_handler
@@ -372,18 +370,21 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   #### fcs$filter Cells
 
   ## ----loop-use-threshold-CD3------------------------------------------------------------------------------
-  fcs$filt$amount$cd3 <- mapply(function(data, filt) {
-    flowCore::filter(data, filt) %>%
-      summary()
-  }, fcs$clean[[3]], fcs$filt$obj$tubes[[3]]$CD3)
 
-  pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
+  if(progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
   fcs$filt$tubes[[3]] <- mapply(function(data, filt) {
-    utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+    if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
     flowCore::Subset(data, filt)
   }, fcs$clean[[3]], fcs$filt$obj$tubes[[3]]$CD3) %>%
     as("flowSet")
-  close(pb)
+  if(progressbar) close(pb)
+
+  fcs$filt$amount[,"cd3"] <- mapply(function(pos, al) nrow(pos),
+                                    pos = fcs$filt$tubes[[3]],
+                                    al = fcs$clean[[3]], USE.NAMES = FALSE)
+  fcs$filt$perc[,"cd3"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                  pos = fcs$filt$tubes[[3]],
+                                  al = fcs$clean[[3]], USE.NAMES = FALSE)
 
   if (QC_plots) {
     grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
@@ -448,7 +449,8 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
       },
       flowCore::sampleNames(fcs$clean[[1]]),
       rawdata = fcs$clean[[1]],
-      data = fcs$filt$tubes[[3]], SIMPLIFY = FALSE
+      data = fcs$filt$tubes[[3]],
+      SIMPLIFY = FALSE
       )
     },
     warning = warn_handler
@@ -476,7 +478,8 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
       },
       flowCore::sampleNames(fcs$clean[[1]]),
       rawdata = fcs$clean[[1]],
-      data = fcs$filt$tubes[[3]], SIMPLIFY = FALSE
+      data = fcs$filt$tubes[[3]],
+      SIMPLIFY = FALSE
       )
     },
     warning = warn_handler
@@ -487,35 +490,40 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   #### fcs$filter CD3+/CD8-/CD4+
 
   ## ----loop-use-threshold-CD4------------------------------------------------------------------------------
-  fcs$filt$amount$cd4 <- mapply(function(data, filt, filt2) {
-    flowCore::filter(data, filt & !filt2) %>%
-      summary()
-  }, fcs$filt$tubes[[3]], fcs$filt$obj$tubes[[3]]$CD4, fcs$filt$obj$tubes[[3]]$CD8)
 
-  pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
+  if(progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
   fcs$filt$pos$cd4 <- mapply(function(data, filt, filt2) {
-    utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+    if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
     flowCore::Subset(data, filt & !filt2)
   }, fcs$filt$tubes[[3]], fcs$filt$obj$tubes[[3]]$CD4, fcs$filt$obj$tubes[[3]]$CD8)
-  close(pb)
+  if(progressbar) close(pb)
 
+  fcs$filt$amount[,"cd4"] <- mapply(function(pos, al) nrow(pos),
+                                    pos = fcs$filt$pos$cd4,
+                                    al = fcs$filt$tubes[[3]], USE.NAMES = FALSE)
+  fcs$filt$perc[,"cd4"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                  pos = fcs$filt$pos$cd4,
+                                  al = fcs$filt$tubes[[3]], USE.NAMES = FALSE)
 
   #### fcs$filter CD19+/CD4-/CD8+
 
   ## ----loop-use-threshold-CD8------------------------------------------------------------------------------
-  fcs$filt$amount$cd8 <- mapply(function(data, filt, filt2) {
-    flowCore::filter(data, !filt & filt2) %>%
-      summary()
-  }, fcs$filt$tubes[[3]], fcs$filt$obj$tubes[[3]]$CD4, fcs$filt$obj$tubes[[3]]$CD8)
 
-  pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
+
+  if(progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
   fcs$filt$pos$cd8 <- mapply(function(data, filt, filt2) {
-    utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+    if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
     flowCore::Subset(data, !filt & filt2)
   }, fcs$filt$tubes[[3]], fcs$filt$obj$tubes[[3]]$CD4, fcs$filt$obj$tubes[[3]]$CD8)
-  close(pb)
+  if(progressbar) close(pb)
 
 
+  fcs$filt$amount[,"cd8"] <- mapply(function(pos, al) nrow(pos),
+                                    pos = fcs$filt$pos$cd8,
+                                    al = fcs$filt$tubes[[3]], USE.NAMES = FALSE)
+  fcs$filt$perc[,"cd8"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                  pos = fcs$filt$pos$cd8,
+                                  al = fcs$filt$tubes[[3]], USE.NAMES = FALSE)
 
   if (QC_plots) {
     grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
@@ -562,13 +570,6 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     if (verbose) message("Gating for CD19 in tube 3-6")
 
 
-
-    ### ----loop-use-threshold-CD19----------------------------------------------
-    # fcs$filt$amount$cd19_2 <- future_lapply(1:length(fcs$filt$obj$tubes$cd19), function(i) {
-    #   filter(fcs$clean[[2]][[i]], fcs$filt$obj$tubes$cd19_2[[i]]) %>%
-    #     summary()
-    # })
-
     fcs$filt$tubes[[4]] <- fcs$clean[[4]]
 
     for (j in (3:6 + 2)) {
@@ -590,19 +591,20 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
           },
           flowCore::sampleNames(fcs$clean[[4]]),
           rawdata = fcs$clean[[4]],
-          data = fcs$clean[[j]], SIMPLIFY = FALSE
+          data = fcs$clean[[j]],
+          SIMPLIFY = FALSE
           )
         },
         warning = warn_handler
       )
 
-      pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
+      if(progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
       fcs$filt$tubes[[j]] <- mapply(function(data, filt) {
-        utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+        if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
         flowCore::Subset(data, filt)
       }, fcs$clean[[j]], fcs$filt$obj$tubes[[j]]$CD19) %>%
         as("flowSet")
-      close(pb)
+      if(progressbar) close(pb)
 
       if (QC_plots) {
         grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
@@ -645,7 +647,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
       apply(
         thesh_warning_messages, 1,
         function(ro) {
-          paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"")
+          paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
         }
       ), "\n",
       "Please refer to fcs$warnings$thresh for all original messages."
@@ -662,7 +664,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   }) %>% sum()
   if (nulltubes_no != 0) {
     warning(ifelse(nulltubes_no == 1, "One tube is NULL",
-      paste(nulltubes_no, "tubes are NULL")
+                   paste(nulltubes_no, "tubes are NULL")
     ))
   }
 
@@ -672,7 +674,7 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
   }) %>% sum()
   if (emptytubes_no != 0) {
     warning(ifelse(emptytubes_no == 1, "One flowFrame has no cells left.",
-      paste(emptytubes_no, "flowFrames have no cells left.")
+                   paste(emptytubes_no, "flowFrames have no cells left.")
     ))
   }
 

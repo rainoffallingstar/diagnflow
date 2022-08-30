@@ -539,15 +539,16 @@ thresh <- function(marker, tubepos,
       !!chan := c(filt_thresh, Inf)
     )
   } else if (gating_method == "norm2") {
-    flowStats::norm2Filter(chan, "SSC.A", filterId = marker)
+    flowStats::norm2Filter(chan, "FSC.A", filterId = marker)
   } else if (gating_method == "tail") {
     openCyto::gate_tail(
       fr = rawdata,
-      auto_tol = TRUE,
+      tol = 0.01,
+      gate_range = gaterange,
       filterId = marker,
-      # tol = 1e-6,
-      channel = chan)
-  } else if (gating_method == "mindens") {
+      channel = chan
+    )
+  } else if (gating_method == "mindens2") {
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
@@ -562,6 +563,72 @@ thresh <- function(marker, tubepos,
         warning(
           "openCyto::gate_mindensity2 failed,",
           "falling back to quantile gating."
+        )
+        thresh(
+          marker = marker, tubepos = tubepos,
+          rawdata = rawdata, gating_method = "quantile",
+          data = data, gaterange = gaterange, quantiles = quantiles
+        )
+      }
+    )
+  } else if (gating_method == "tailstained") {
+    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
+    tryCatch(
+      {
+        openCyto::gate_tail(data, chan,
+          filterId = marker, strict = FALSE,
+          side = "left", auto_tol = TRUE,
+          positive = TRUE
+        )
+      },
+      error = function(e) {
+        warning(
+          "openCyto::gate_tail failed with error: " e,
+          "\nFalling back to quantile gating."
+        )
+        thresh(
+          marker = marker, tubepos = tubepos,
+          rawdata = rawdata, gating_method = "quantile",
+          data = data, gaterange = gaterange, quantiles = quantiles
+        )
+      }
+    )
+  } else if (gating_method == "flowclust1d") {
+    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
+    tryCatch(
+      {
+        openCyto::gate_flowclust_1d(data, chan,
+          filterId = marker,
+          K = 2,
+          cutpoint_method = "min_density"
+        ) %>% suppressMessages()
+      },
+      error = function(e) {
+        warning(
+          "openCyto::gate_flowclust_1d failed with error: " e,
+          "\nFalling back to quantile gating."
+        )
+        thresh(
+          marker = marker, tubepos = tubepos,
+          rawdata = rawdata, gating_method = "quantile",
+          data = data, gaterange = gaterange, quantiles = quantiles
+        )
+      }
+    )
+  } else if (gating_method == "mindens") {
+    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
+    tryCatch(
+      {
+        openCyto::gate_mindensity(data, chan,
+          filterId = marker,
+          positive = TRUE,
+          pivot = TRUE
+        )
+      },
+      error = function(e) {
+        warning(
+          "openCyto::gate_mindensity failed with error: " e,
+          "\nFalling back to quantile gating."
         )
         thresh(
           marker = marker, tubepos = tubepos,

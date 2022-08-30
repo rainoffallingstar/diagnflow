@@ -12,7 +12,7 @@
 #' @param verbose logical(1), Should the function print progress messages
 #'
 apply2ff <- function(fcs, fu, ..., slot_in = "clean",
-                     verbose = FALSE){
+                     verbose = FALSE, progressbar = FALSE){
   # funname <- as.character(substitute(fu))
   # # # Use that bit of purrr magic (esp. anonymous functions)
   # # fu <- purrr::as_mapper(fu)
@@ -67,17 +67,22 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     tidyr::fill(.data$control)
 
   # Progress Bar
-  pb <- utils::txtProgressBar(min = 0,
+  if(progressbar) pb <- utils::txtProgressBar(min = 0,
                        max = sum(!unstained_stained$unstained) + 1,
                        style = 3)
 
   # use_ function is not found when using future_lapply
   # May be related to https://github.com/HenrikBengtsson/future/issues/139
-  mat <- mapply(
+  fu_warnings <- NULL
+  warn_handler <- function(w) {
+    fu_warnings <<- c(fu_warnings, list(w))
+    invokeRestart("muffleWarning")
+  }
+  mat <- withCallingHandlers({mapply(
     function(tube, contr, desc, namdescs, verbose) {
 
       # update progress bar
-      utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+      if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
       tibs <- future.apply::future_mapply(function(elem, elem2,
                                      desc, namdescs,
@@ -92,10 +97,11 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
                          !is.na(desc)]
 
         # Rename channels with non-NA description
-        for(i in seq_along(colnames(elem))){
-          if(!colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")){
-            colnames(elem)[[i]] <-
-              desc[namdescs == colnames(elem)[[i]]]
+        for(i in seq_along(flowCore::colnames(elem))){
+          if(!flowCore::colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")){
+            flowCore::colnames(elem)[[i]] <-
+              desc[namdescs == flowCore::colnames(elem)[[i]]] %>%
+              gsub("CD45 APC-H7", "CD45", .)
           }
         }
 
@@ -129,10 +135,10 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     ),
     # list output
     SIMPLIFY = FALSE
-  )
+  )}, warning = warn_handler)
 
   # update progress bar
-  utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+  if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
   # Average redundant columns
   outp <- sapply(mat, colnames) %>%
@@ -151,7 +157,25 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     dplyr::bind_cols()
 
   # Close Progress Bar
-  close(pb)
+  if(progressbar) close(pb)
+
+  if (!is.null(fu_warnings)) {
+    fu_warning_messages <-
+      sapply(fu_warnings, function(wn) wn$message) %>%
+      vctrs::vec_count()
+    message(
+      "! ", length(fu_warnings),
+      " calls to ", fu, " produced warnings !\n",
+      apply(
+        fu_warning_messages, 1,
+        function(ro) {
+          paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
+        }
+      ), "\n",
+      "Please refer to fcs$warnings$", fu, " for all original messages."
+    )
+    fcs$warnings[[fu]] <- c(fcs$warnings[[fu]], fu_warnings)
+  }
 
   return(outp)
 }
