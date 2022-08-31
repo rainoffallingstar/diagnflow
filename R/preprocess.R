@@ -34,7 +34,8 @@
 #' preprocess(fcs, "data-raw", "test", c("comp", "sat"), sat_cutoff = 1e-3)
 #' }
 #'
-preprocess <- function(fcs, directory, id, QC_methods, ...,
+preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
+                       ...,
                        own_functions = FALSE, verbose = FALSE,
                        load = TRUE, save = TRUE) {
 
@@ -163,7 +164,8 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
       fcs$clean <- readRDS(file.path(output_dir, "clean.RDS"))
       fcs$filt$obj <- readRDS(file.path(output_dir, "filt", "obj.RDS"))
     } else {
-      stop("Impossible")
+      stop("An unexpected error occurred checking ",
+           "whether the data can be loaded from file.")
     }
   } else {
     if (verbose) message("No QC measures applied")
