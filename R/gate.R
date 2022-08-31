@@ -1,63 +1,38 @@
 #' Wrapper for various flow cytometry gating functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
-#' @param directory character(1), path to save output to, checked for existence
-#' @param id Folder name of output folder, folder generated if not existent
+#' @param directory character(1), path to save output to, checked for existence,
+#'   defaults to `file.path(fcs$dir, fcs$id$preprocess)`
+#' @param id Folder name of output folder, folder generated if not existent,
+#'   defaults to `gating_method`, saved to `fcs$id$gate`
 #' @param verbose Print error messages?
 #' @param gating_method Gating Function, TODO
 #' @param quantiles Quantiles used for quantile gating
-#' @param gaterange Passed to methods such as ggcyto::gate_mindensity2
-#' @param alpha Gating parameters as a named list; overwrites quantiles and gaterange
+#' @param gaterange Passed to methods such as `ggcyto::gate_mindensity2`
+#' @param alpha Gating parameters as a named list; overwrites quantiles and
+#'   gaterange
 #' @param QC_plots Visualize every performed gating step
 #' @param ... Parameters for used gating function, TODO
+#' @param save logical(1), Save under `file.path(directory, id, "filt")` Y/N
+#' @param progressbar
 #'
-#' @details
-#' Gated subpopulations are saved in slot "filt".
+#' @details Gated subpopulations are saved in `fcs$filt$tubes` and
+#'   `fcs$filt$pos`, filter objects in `fcs$filt$obj`
 #'
-#' The folder specified in id can be identical to the one specified in
-#' [preprocess()], which might be a good idea to keep a clear folder
-#' structure. The wrapper [evaluate_grid()] implements this.
+#'   The folder specified in id can be identical to the one specified in
+#'   [preprocess()], which might be a good idea to keep a clear folder
+#'   structure. The wrapper [evaluate_grid()] implements this.
 #'
 #' @return diagnFCS object
 #' @export
 gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
                  gating_method = NULL, quantiles = c(0.7, 0.8, 0.9),
                  gaterange = c(0, 1e3), alpha = NULL,
-                 QC_plots = FALSE, progressbar = FALSE, ...) {
-
-  # Checking the output folder
-  # Bare minimum of bad value handling
-  # Directory
-  if (!is.null(directory)) {
-    stopifnot(length(directory) == 1)
-    stopifnot(dir.exists(directory))
-    fcs$dir$gate <- path.expand(directory)
-  } else {
-    stopifnot(!is.null(fcs$dir$preprocess))
-    fcs$dir$gate <- fcs$dir$preprocess
-    directory <- fcs$dir$preprocess
-  }
-
-  # ID
-  if (!is.null(id)) {
-    if (is.numeric(id)) id <- as.character(id)
-    stopifnot(is.character(id) && length(id) == 1)
-    fcs$id$gate <- id
-  } else {
-    stopifnot(!is.null(fcs$id$preprocess))
-    fcs$id$gate <- fcs$id$preprocess
-    id <- fcs$id$preprocess
-  }
-
-  # Create directory for downstream output
-  output_dir <- file.path(directory, id)
-  if (!dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
-    dir.create(file.path(output_dir, "filt", "QC_plots"), recursive = TRUE)
-  }
+                 save = TRUE, QC_plots = FALSE, progressbar = FALSE, ...) {
 
   # Gating modality
   if (length(gating_method) != 1 |
-      !gating_method[1] %in% c("quantile", "norm2", "mindens",
+      !gating_method[[1]] %in% c("quantile", "norm2", "mindens",
                                "tail", "mindens2", "flowclust1d",
                                "tailstained")) {
     stop(paste0(
@@ -67,6 +42,40 @@ gate <- function(fcs, directory = NULL, id = NULL, verbose = TRUE,
     ))
   }
   if(verbose) message("Using gating method ", gating_method)
+
+  # Checking the output folder
+  # Bare minimum of bad value handling
+  # Directory
+  if (!is.null(directory)) {
+    stopifnot(length(directory) == 1)
+    stopifnot(dir.exists(directory))
+    directory <- path.expand(directory)
+  } else {
+    stopifnot(!is.null(fcs$dir$preprocess))
+    directory <- file.path(fcs$dir, fcs$id$preprocess)
+  }
+
+  # ID
+  if (!is.null(id)) {
+    if (is.numeric(id)) id <- as.character(id)
+    stopifnot(is.character(id) && length(id) == 1)
+    fcs$id$gate <- id
+  } else {
+    fcs$id$gate <- gating_method
+  }
+
+  # Create directory for downstream output
+  output_dir <- file.path(directory, fcs$id$gate)
+
+  if (save & !dir.exists(file.path(output_dir, "filt"))) {
+    dir.create(file.path(output_dir, "filt"), recursive = TRUE)
+  }
+
+  if (QC_plots & !dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
+    dir.create(file.path(output_dir, "filt", "QC_plots"), recursive = TRUE)
+  }
+
+
 
 
   # Gating

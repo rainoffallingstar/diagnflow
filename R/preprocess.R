@@ -1,15 +1,20 @@
 #' Wrapper for multiple subsequent calls to QC functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "data"
-#' @param directory character(1), path to save output to, checked for existence
-#' @param id Folder name of output folder, folder generated if not existent
+#' @param directory character(1), path to save output to, checked for existence,
+#'   saved to `fcs$dir` and used for all downstream functions if not specified
+#'   otherwise
+#' @param id Folder name of output folder, folder generated if not existent,
+#'   defaults to concatenated QC_methods, concatenated with parameters passed to
+#'   QC functions and saved to `fcs$id$preprocess`
 #' @param QC_methods Character Vector of the QC methods to be applied in order
 #' @param ... Named Parameters for QC functions named after the corresponding
 #'   function
 #' @param own_functions logical(1), Does the user also provide their own
-#' functions in QC_methods?
+#'   functions in QC_methods?
 #' @param verbose logical(1), Should the function output progress messages
 #' @param save logical(1), Save fcs$clean Y/N
+#' @param load logical(1), Load fcs$clean instead of generating it anew Y/N
 #'
 #' @details The function appends each element of the character to the character
 #'   "QC_" and calls a function of this name
@@ -19,8 +24,8 @@
 #'   and "id."
 #'
 #'   The parameters specified in ... should be named according to the
-#'   corresponding QC function as specified in QC_methods in the form of:
-#'   *(Name of QC method)*_*(Parameter Name)*.
+#'   corresponding QC function as specified in QC_methods in the form of: *(Name
+#'   of QC method)*_*(Parameter Name)*.
 #'
 #' @return diagnFCS object
 #' @export
@@ -31,7 +36,7 @@
 #'
 preprocess <- function(fcs, directory, id, QC_methods, ...,
                        own_functions = FALSE, verbose = FALSE,
-                       save = TRUE) {
+                       load = TRUE, save = TRUE) {
 
   # Should be logicals of length one
   stopifnot(length(verbose) == 1 && is.logical(verbose))
@@ -53,7 +58,7 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
     if (verbose) message("Using user-defined functions")
     # Checking that these function at least exist
     stopifnot(all(sapply(paste0("QC_", QC_methods), exists,
-                         mode = "function"
+      mode = "function"
     )))
   }
   if (verbose) {
@@ -85,55 +90,80 @@ preprocess <- function(fcs, directory, id, QC_methods, ...,
   # Directory
   stopifnot(length(directory) == 1)
   stopifnot(dir.exists(directory))
-  fcs$dir$preprocess <- path.expand(directory)
+  fcs$dir <- path.expand(directory)
 
   # ID
-  if (is.numeric(id)) id <- as.character(id)
-  stopifnot(is.character(id) && length(id) == 1)
-  fcs$id$preprocess <- id
+  if (is.null(id)) {
+    id <- paste0(gsub("_", "", QC_methods), collapse = "_")
+  } else {
+    if (is.numeric(id)) id <- as.character(id)
+    stopifnot(is.character(id) && length(id) == 1)
+  }
+
+  id_param <- unlist(QC_param_list)
+  id_param <- id_param[order(names(id_param))]
+  id_param_col <- paste0(c(names(id_param), id_param), collapse = "_")
+
+  fcs$id$preprocess <- file.path(id, id_param_col)
 
   # Create directory for downstream output
-  output_dir <- file.path(directory, id)
-  if (!dir.exists(output_dir)) dir.create(output_dir)
+  output_dir <- file.path(fcs$dir, fcs$id$preprocess)
+  if (save & !dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
 
   # -----------------------------------------
   # TODO
   # -----------------------------------------
   # fcs$filt <- list()
   if (length(QC_methods) != 0) {
-    if (!file.exists(file.path(output_dir, "clean.RDS"))) {
-      if(verbose) message("No previously saved cleaned data found")
+    if (!load | !file.exists(file.path(output_dir, "clean.RDS"))) {
+      if (verbose & !load &
+        file.exists(file.path(output_dir, "clean.RDS"))
+      ) {
+        message("Not loading previously saved cleaned data")
+      }
+      if (verbose &
+        !file.exists(file.path(output_dir, "clean.RDS"))
+      ) {
+        message("No previously saved cleaned data found")
+      }
       fcs$clean <- fcs$data
 
       if (verbose) message("Applying QC measures")
       for (command in QC_methods) {
         if (length(QC_param_list[[command]]) == 0) {
           fcs <- rlang::exec(paste0("QC_", command),
-                             fcs = fcs, verbose = verbose
+            fcs = fcs, verbose = verbose
           )
         } else {
           fcs <- rlang::exec(paste0("QC_", command),
-                             fcs = fcs, verbose = verbose,
-                             !!!QC_param_list[[command]]
+            fcs = fcs, verbose = verbose,
+            !!!QC_param_list[[command]]
           )
         }
       }
 
-      if(save){if (verbose) message("Saving data with QC measures applied")
-      saveRDS(fcs$clean, file.path(output_dir, "clean.RDS"))}
+      if (save) {
+        if (verbose) message("Saving data with QC measures applied")
+        saveRDS(fcs$clean, file.path(output_dir, "clean.RDS"))
+      }
 
       # Also saving the slot filt to preserve any filter generated by QC_*()
       # functions
 
-      if (!dir.exists(file.path(output_dir, "filt"))) {
-        dir.create(file.path(output_dir, "filt"))
-      }
 
-      if(save) saveRDS(fcs$filt$obj, file.path(output_dir, "filt", "obj.RDS"))
-    } else {
-      if(verbose) message("Reading in previously saved preprocessed data")
+
+      if (save) {
+        if (!dir.exists(file.path(output_dir, "filt"))) {
+          dir.create(file.path(output_dir, "filt"))
+        }
+        saveRDS(fcs$filt$obj, file.path(output_dir, "filt", "obj.RDS"))
+      }
+    } else if (load & file.exists(file.path(output_dir, "clean.RDS"))) {
+      if (verbose) message("Reading in previously saved preprocessed data")
       fcs$clean <- readRDS(file.path(output_dir, "clean.RDS"))
       fcs$filt$obj <- readRDS(file.path(output_dir, "filt", "obj.RDS"))
+    } else {
+      stop("Impossible")
     }
   } else {
     if (verbose) message("No QC measures applied")
@@ -191,9 +221,9 @@ generate_mat <- function(fcs, directory, id, slot_in = "clean",
   output_dir <- file.path(directory, id)
   if (!dir.exists(output_dir)) dir.create(output_dir)
 
-  if (file.exists(file.path(output_dir, "mod", "train", "raw.RDS"))){
+  if (file.exists(file.path(output_dir, "mod", "train", "raw.RDS"))) {
     # Load file if exists
-    if(verbose){
+    if (verbose) {
       message("Reading in previously saved matrix")
     }
     fcs$mod$train$raw <- readRDS(
@@ -202,10 +232,12 @@ generate_mat <- function(fcs, directory, id, slot_in = "clean",
   } else {
     # Run feature extraction
     if (!dir.exists(file.path(output_dir, "mod", "train"))) {
-      if(verbose) message(paste(
-        "Creating folder",
-        file.path(output_dir, "mod", "train")
-      ))
+      if (verbose) {
+        message(paste(
+          "Creating folder",
+          file.path(output_dir, "mod", "train")
+        ))
+      }
       dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
     }
     # use_ functions should exist
@@ -221,7 +253,7 @@ generate_mat <- function(fcs, directory, id, slot_in = "clean",
       if (verbose) message("Using user-defined functions")
       # Checking that these function at least exist
       stopifnot(all(sapply(paste0("use_", use_methods), exists,
-                           mode = "function"
+        mode = "function"
       )))
     }
 
@@ -252,31 +284,38 @@ generate_mat <- function(fcs, directory, id, slot_in = "clean",
     names(use_param_list) <- use_methods
 
     # Apply functions
-    fcs$mod$train$raw <- lapply(use_methods, function(meth){
+    fcs$mod$train$raw <- lapply(use_methods, function(meth) {
       if (verbose) message("Applying method: ", meth)
 
       if (length(use_param_list[[meth]]) == 0) {
-        apply2ff(fcs = fcs, fu = paste0("use_", meth),
-                 verbose = verbose, slot_in = slot_in,
-                 progressbar = progressbar)
+        apply2ff(
+          fcs = fcs, fu = paste0("use_", meth),
+          verbose = verbose, slot_in = slot_in,
+          progressbar = progressbar
+        )
       } else {
         # if(verbose) {
         #   message("Passing parameters ")
         #   utils::capture.output(utils::str(use_param_list[[meth]]))}
-        apply2ff(fcs = fcs, fu = paste0("use_", meth),
-                 !!!use_param_list[[meth]],
-                 verbose = verbose, slot_in = slot_in,
-                 progressbar = progressbar
+        apply2ff(
+          fcs = fcs, fu = paste0("use_", meth),
+          !!!use_param_list[[meth]],
+          verbose = verbose, slot_in = slot_in,
+          progressbar = progressbar
         )
       }
     }) %>%
       # TODO Manage multiple methods by appending the method to the column names
       dplyr::bind_cols()
 
-    if(save){
-      saveRDS(fcs$mod$train$raw,
-              file.path(output_dir, "mod", "train", "raw.RDS"))}
-    if (verbose) message("Matrix with extracted features generated")}
+    if (save) {
+      saveRDS(
+        fcs$mod$train$raw,
+        file.path(output_dir, "mod", "train", "raw.RDS")
+      )
+    }
+    if (verbose) message("Matrix with extracted features generated")
+  }
 
   return(fcs)
 }
@@ -301,58 +340,63 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
                           ...,
                           filt = FALSE,
                           own_functions = FALSE,
-                          verbose = FALSE){
+                          verbose = FALSE) {
   . <- "Prevent R CMD CHECK Note"
-  if(filt) {
-    if(verbose) message("Creating dummy variables")
+  if (filt) {
+    if (verbose) message("Creating dummy variables")
     fcs$mod$train$clean <- fcs$mod$train$raw %>%
-      dplyr::bind_cols(fcs$filt$amount %>%
-              dplyr::rename_with(function(nam){
-                nam %>%
-                  gsub("cd", "CD", .) %>%
-                  gsub("(^[a-z])", "\\U\\1", ., perl = TRUE) %>%
-                paste0(".n")}),
-            fcs$filt$perc %>%
-              dplyr::rename_with(function(nam){
-                nam %>%
-                  gsub("cd", "CD", .) %>%
-                  gsub("(^[a-z])", "\\U\\1", ., perl = TRUE) %>%
-                  paste0(".perc")})) %>%
-      dplyr::mutate(# Dummy Variables
-            # CD4-CD8-Ratio
-            CD4.CD8 = (CD4.n + 1) / (CD8.n + 1),
-            # Lambda-Kappa-Ratio
-            Lambda.Kappa = log(abs(Lambda.n - Kappa.n) + 1),
-            # Lambda+Kappa (Light Chain Expression)
-            LambdaPKappa = Lambda.n + Kappa.n)
+      dplyr::bind_cols(
+        fcs$filt$amount %>%
+          dplyr::rename_with(function(nam) {
+            nam %>%
+              gsub("cd", "CD", .) %>%
+              gsub("(^[a-z])", "\\U\\1", ., perl = TRUE) %>%
+              paste0(".n")
+          }),
+        fcs$filt$perc %>%
+          dplyr::rename_with(function(nam) {
+            nam %>%
+              gsub("cd", "CD", .) %>%
+              gsub("(^[a-z])", "\\U\\1", ., perl = TRUE) %>%
+              paste0(".perc")
+          })
+      ) %>%
+      dplyr::mutate( # Dummy Variables
+        # CD4-CD8-Ratio
+        CD4.CD8 = (CD4.n + 1) / (CD8.n + 1),
+        # Lambda-Kappa-Ratio
+        Lambda.Kappa = log(abs(Lambda.n - Kappa.n) + 1),
+        # Lambda+Kappa (Light Chain Expression)
+        LambdaPKappa = Lambda.n + Kappa.n
+      )
 
-            # # Lambda-Kappa-Diff. (Light Chain Restriction)
-            # Lambda.Kappa.abs = abs(Lambda.n - Kappa.n),
-            # # Lambda-Kappa-Ratio (Light Chain Restriction)
-            # Lambda.Kappa.log = abs(log(Lambda.n + 1) - log(Kappa.n + 1)))
+    # # Lambda-Kappa-Diff. (Light Chain Restriction)
+    # Lambda.Kappa.abs = abs(Lambda.n - Kappa.n),
+    # # Lambda-Kappa-Ratio (Light Chain Restriction)
+    # Lambda.Kappa.log = abs(log(Lambda.n + 1) - log(Kappa.n + 1)))
 
-            # # CD4-CD8-Ratio
-            # CD4.CD8.log = log(CD4.n + 1) - log(CD8.n + 1),
-            # # Lambda*Kappa (Light Chain Expression)
-            # LambdaXKappa = Lambda.n * Kappa.n,
-            # # Log Lambda*Kappa (Light Chain Expression)
-            # LambdaXKappa.log = log(LambdaXKappa + 1),
+    # # CD4-CD8-Ratio
+    # CD4.CD8.log = log(CD4.n + 1) - log(CD8.n + 1),
+    # # Lambda*Kappa (Light Chain Expression)
+    # LambdaXKappa = Lambda.n * Kappa.n,
+    # # Log Lambda*Kappa (Light Chain Expression)
+    # LambdaXKappa.log = log(LambdaXKappa + 1),
 
-            # # Log Lambda+Kappa (Light Chain Expression)
-            # LambdaPKappa.log = log(LambdaPKappa + 1),
+    # # Log Lambda+Kappa (Light Chain Expression)
+    # LambdaPKappa.log = log(LambdaPKappa + 1),
 
-            # # Lambda-Kappa-Diff. (Light Chain Restriction)
-            # Lambda.Kappa.squ = (Lambda.n - Kappa.n)^2,
-
+    # # Lambda-Kappa-Diff. (Light Chain Restriction)
+    # Lambda.Kappa.squ = (Lambda.n - Kappa.n)^2,
   } else {
     fcs$mod$train$clean <- fcs$mod$train$raw %>%
-      dplyr::mutate(# Dummy Variables
+      dplyr::mutate( # Dummy Variables
         # CD4-CD8-Ratio
         CD4.CD8 = (ks_CD4 + 1) / (ks_CD8 + 1),
         # Lambda-Kappa-Ratio
         Lambda.Kappa = log(abs(ks_Lambda - ks_Kappa) + 1e3),
         # Lambda+Kappa (Light Chain Expression)
-        LambdaPKappa = ks_Lambda + ks_Kappa)
+        LambdaPKappa = ks_Lambda + ks_Kappa
+      )
   }
 
   return(fcs)
