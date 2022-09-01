@@ -16,6 +16,8 @@ apply2ff(fcs, fu, ..., slot_in = "clean", verbose = FALSE, progressbar = FALSE)
 \item{slot_in}{slot of fcs to use for}
 
 \item{verbose}{logical(1), Should the function print progress messages}
+
+\item{progressbar}{logical(1), Display progressbar Y/N}
 }
 \value{
 a numeric matrix

@@ -7,11 +7,10 @@
 QC_debris(
   fcs,
   modality = "openCyto::gate_mindensity",
-  cutoff = 50000,
   slot_in = "clean",
-  scale = 5,
   slot_out = "clean",
   verbose = FALSE,
+  ...,
   QC_plots = FALSE,
   output_dir = NULL,
   y_transform = ggcyto::scale_y_flowjo_biexp
@@ -21,8 +20,6 @@ QC_debris(
 \item{fcs}{diagnFCS file}
 
 \item{modality}{character(1), method to use to gate out debris in FSC.A, defaults to openCyto::gate_mindensity2}
-
-\item{cutoff}{numeric(2), used to construct flowCore::rectangleGate if modality == cutoff}
 
 \item{slot_in}{character(1)}
 
@@ -35,6 +32,8 @@ QC_debris(
 \item{output_dir}{character(1)}
 
 \item{y_transform}{function, applied to QC plot ggplot object}
+
+\item{cutoff}{numeric(2), used to construct flowCore::rectangleGate if modality == cutoff}
 }
 \value{
 diagnFCS file

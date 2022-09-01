@@ -5,13 +5,13 @@
 #'   saved to `fcs$dir` and used for all downstream functions if not specified
 #'   otherwise
 #' @param id Folder name of output folder, folder generated if not existent,
-#'   defaults to concatenated QC_methods, concatenated with parameters passed to
+#'   defaults to concatenated preprocess_methods, concatenated with parameters passed to
 #'   QC functions and saved to `fcs$id$preprocess`
-#' @param QC_methods Character Vector of the QC methods to be applied in order
+#' @param preprocess_methods Character Vector of the QC methods to be applied in order
 #' @param ... Named Parameters for QC functions named after the corresponding
 #'   function
 #' @param own_functions logical(1), Does the user also provide their own
-#'   functions in QC_methods?
+#'   functions in preprocess_methods?
 #' @param verbose logical(1), Should the function output progress messages
 #' @param save logical(1), Save fcs$clean Y/N
 #' @param load logical(1), Load fcs$clean instead of generating it anew Y/N
@@ -24,7 +24,7 @@
 #'   and "id."
 #'
 #'   The parameters specified in ... should be named according to the
-#'   corresponding QC function as specified in QC_methods in the form of: *(Name
+#'   corresponding QC function as specified in preprocess_methods in the form of: *(Name
 #'   of QC method)*_*(Parameter Name)*.
 #'
 #' @return diagnFCS object
@@ -34,7 +34,7 @@
 #' preprocess(fcs, "data-raw", "test", c("comp", "sat"), sat_cutoff = 1e-3)
 #' }
 #'
-preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
+preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
                        ...,
                        own_functions = FALSE, verbose = FALSE,
                        load = TRUE, save = TRUE) {
@@ -46,13 +46,13 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
   # TODO only allow QC function names that don't break regex
 
   # QC functions should exist
-  if(is.null(QC_methods)){
-    QC_methods <- "none"
+  if(is.null(preprocess_methods)){
+    preprocess_methods <- "none"
   } else {
     if (!own_functions) {
       if (verbose) message("Only using functions defined in diagnFlow")
-      QC_methods <- match.arg(
-        QC_methods, c(
+      preprocess_methods <- match.arg(
+        preprocess_methods, c(
           "comp", "sat",
           "debris", "doub", "doub2", "transf"
         ),
@@ -61,7 +61,7 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
     } else {
       if (verbose) message("Using user-defined functions")
       # Checking that these function at least exist
-      stopifnot(all(sapply(paste0("QC_", QC_methods), exists,
+      stopifnot(all(sapply(paste0("QC_", preprocess_methods), exists,
                            mode = "function"
       )))
     }}
@@ -70,7 +70,7 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
   QC_parameters <- rlang::list2(...)
   # better solved in evaluate_grid
   # TODO resolve redundant structure
-  QC_param_list <- sapply(QC_methods, function(nam) {
+  QC_param_list <- sapply(preprocess_methods, function(nam) {
     params <- QC_parameters[
       stringr::str_detect(names(QC_parameters), paste0("^", nam))
     ]
@@ -92,7 +92,7 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
 
   # ID
   if (is.null(id)) {
-    id <- paste0(gsub("_", "", QC_methods), collapse = "_")
+    id <- paste0(gsub("_", "", preprocess_methods), collapse = "_")
   } else {
     if (is.numeric(id)) id <- as.character(id)
     stopifnot(is.character(id) && length(id) == 1)
@@ -108,7 +108,7 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
   }
 
   fcs$id$preprocess <- file.path(id, id_param_col)
-  if(QC_methods[1] == "none") fcs$id$preprocess <- "none"
+  if(preprocess_methods[1] == "none") fcs$id$preprocess <- "none"
 
   # Create directory for downstream output
   output_dir <- file.path(fcs$dir, fcs$id$preprocess)
@@ -118,11 +118,11 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
   # TODO
   # -----------------------------------------
   # fcs$filt <- list()
-  if (QC_methods[1] != "none") {
+  if (preprocess_methods[1] != "none") {
     if (verbose) {
       message(
         "Chosen QC methods: ", '"',
-        paste(QC_methods, collapse = '", "'), '"'
+        paste(preprocess_methods, collapse = '", "'), '"'
       )
     }
     if (!load | !file.exists(file.path(output_dir, "clean.RDS"))) {
@@ -139,7 +139,7 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
       fcs$clean <- fcs$data
 
       if (verbose) message("Applying QC measures")
-      for (command in QC_methods) {
+      for (command in preprocess_methods) {
         if (length(QC_param_list[[command]]) == 0) {
           fcs <- rlang::exec(paste0("QC_", command),
                              fcs = fcs, verbose = verbose
@@ -193,16 +193,18 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
 #' Generate a matrix from preprocessed flow cytometry data
 #'
 #' @param fcs diagnFCS object with non-empty slots "clean" and "filt"
-#' @param directory character(1), path to save output to, checked for existence
-#' @param id folder name of output folder, generated if not existent
+#' @param directory character(1), defaults to `file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)`
+#' @param id folder name of output folder, generated if `NULL`
 #' @param slot_in slot of fcs with data to use
-#' @param use_methods character vector of function names, e.g. "binning" for
+#' @param generate_mat_methods character vector of function names, e.g. "binning" for
 #'   [use_binning()]
 #' @param ... Passed to called methods
 #' @param own_functions logical(1), Does the user also provide their own
-#'   functions in use_methods
+#'   functions in generate_mat_methods
 #' @param verbose logical(1), Should the function output progress messages
-#' @param save Save output to directory?
+#' @param progressbar logical(1), Should the function display a progress bar
+#' @param save Save output to directory Y/N
+#' @param load Load output from directory Y/N
 #'
 #' @details Calls upon use_* functions to generate a matrix from the flow
 #'   cytometry files provided in the slot "clean" and "filt". The function fails
@@ -210,24 +212,24 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
 #'   [preprocess()] and possibly [gate()]. The matrix is saved in a slot named
 #'   "mat".
 #'
-#'   If multiple use_* functions are specified in use_methods, the results
+#'   If multiple use_* functions are specified in generate_mat_methods, the results
 #'   of each function are concatenated using [dplyr::bind_cols()]
 #'
 #'   The folder specified in id can be identical to the one specified in
 #'   [preprocess()] or [gate()] which might be a good idea to keep a clear
-#'   folder structure. The wrapper [evaluate_grid()] implements this.
+#'   folder structure. The wrapper [run_diagnFlow()] implements this.
 #'
 #'   The parameters specified in ... should be named according to the
-#'   corresponding QC function as specified in QC_methods in the form of:
+#'   corresponding QC function as specified in preprocess_methods in the form of:
 #' *(Name of used method)*_*(Parameter Name)*.
 #'   As noted in [preprocess()], it may be worthwhile to change the expected
 #'   input of ... to a nested named list:
-#' `names(list) = function_names, names(list[[function_name]] = parameter_names)`
+#' `names(paramlist) = function_names, names(paramlist[[function_name]] = parameter_names)`
 #'
 #' @return diagnFCS object
 #' @export
 #'
-generate_mat <- function(fcs, use_methods, ...,
+generate_mat <- function(fcs, generate_mat_methods, ...,
                          slot_in = "clean",
                          directory = NULL, id = NULL,
                          own_functions = FALSE,
@@ -259,7 +261,7 @@ generate_mat <- function(fcs, use_methods, ...,
     stopifnot(is.character(id) && length(id) == 1)
     fcs$id$generate_mat <- file.path(id, id_param_col)
   } else {
-    fcs$id$generate_mat <- file.path(use_methods, id_param_col)
+    fcs$id$generate_mat <- file.path(generate_mat_methods, id_param_col)
   }
 
   # Create directory for downstream output
@@ -295,8 +297,8 @@ generate_mat <- function(fcs, use_methods, ...,
                # use_ functions should exist
                if (!own_functions) {
                  if (verbose) message("Only using functions defined in diagnFlow")
-                 use_methods <- match.arg(
-                   use_methods, c(
+                 generate_mat_methods <- match.arg(
+                   generate_mat_methods, c(
                      "binning", "metrics"
                    ),
                    several.ok = TRUE
@@ -304,15 +306,15 @@ generate_mat <- function(fcs, use_methods, ...,
                } else {
                  if (verbose) message("Using user-defined functions")
                  # Checking that these function at least exist
-                 stopifnot(all(sapply(paste0("use_", use_methods), exists,
+                 stopifnot(all(sapply(paste0("use_", generate_mat_methods), exists,
                                       mode = "function"
                  )))
                }
 
-               if (verbose & length(use_methods) != 1) {
+               if (verbose & length(generate_mat_methods) != 1) {
                  message(
                    "Chosen feature extraction methods: ", '"',
-                   paste(use_methods, collapse = '", "'), '"'
+                   paste(generate_mat_methods, collapse = '", "'), '"'
                  )
                }
 
@@ -321,7 +323,7 @@ generate_mat <- function(fcs, use_methods, ...,
                use_parameters <- rlang::list2(...)
                # better solved in evaluate_grid
                # TODO resolve redundant structure
-               use_param_list <- lapply(use_methods, function(nam) {
+               use_param_list <- lapply(generate_mat_methods, function(nam) {
                  params <- use_parameters[
                    stringr::str_detect(names(use_parameters), paste0("^", nam))
                  ]
@@ -333,10 +335,10 @@ generate_mat <- function(fcs, use_methods, ...,
                  )
                  return(params)
                })
-               names(use_param_list) <- use_methods
+               names(use_param_list) <- generate_mat_methods
 
                # Apply functions
-               fcs$mod$train$raw <- lapply(use_methods, function(meth) {
+               fcs$mod$train$raw <- lapply(generate_mat_methods, function(meth) {
                  if (verbose) message("Applying method: ", meth)
 
                  if (length(use_param_list[[meth]]) == 0) {
@@ -388,7 +390,7 @@ generate_mat <- function(fcs, use_methods, ...,
 #' @param ... Passed to called methods, TODO
 #' @param filt Logical(1), Append parameters generated from [gate()]?
 #' @param own_functions logical(1), Does the user also provide their own
-#'   functions in use_methods, TODO
+#'   functions in generate_mat_methods, TODO
 #' @param verbose logical(1), Should the function output progress messages
 #'
 #' @return A diagnFCS object with the matrix clean in the slot $mod$train
@@ -421,11 +423,11 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
       ) %>%
       dplyr::mutate( # Dummy Variables
         # CD4-CD8-Ratio
-        CD4.CD8 = (CD4.n + 1) / (CD8.n + 1),
+        CD4.CD8 = (.data$CD4.n + 1) / (.data$CD8.n + 1),
         # Lambda-Kappa-Ratio
-        Lambda.Kappa = log(abs(Lambda.n - Kappa.n) + 1),
+        Lambda.Kappa = log(abs(.data$Lambda.n - .data$Kappa.n) + 1),
         # Lambda+Kappa (Light Chain Expression)
-        LambdaPKappa = Lambda.n + Kappa.n
+        LambdaPKappa = .data$Lambda.n + .data$Kappa.n
       )
 
     # # Lambda-Kappa-Diff. (Light Chain Restriction)
@@ -449,11 +451,11 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
     fcs$mod$train$clean <- fcs$mod$train$raw %>%
       dplyr::mutate( # Dummy Variables
         # CD4-CD8-Ratio
-        CD4.CD8 = (ks_CD4 + 1) / (ks_CD8 + 1),
+        CD4.CD8 = (.data$ks_CD4 + 1) / (.data$ks_CD8 + 1),
         # Lambda-Kappa-Ratio
-        Lambda.Kappa = log(abs(ks_Lambda - ks_Kappa) + 1e3),
+        Lambda.Kappa = log(abs(.data$ks_Lambda - .data$ks_Kappa) + 1e3),
         # Lambda+Kappa (Light Chain Expression)
-        LambdaPKappa = ks_Lambda + ks_Kappa
+        LambdaPKappa = .data$ks_Lambda + .data$ks_Kappa
       )
   }
 

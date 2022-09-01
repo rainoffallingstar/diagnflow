@@ -5,5 +5,24 @@
 \alias{diagnFlow}
 \title{diagnFlow}
 \description{
-Apply multi-tube flow cytometry data to classification tasks in a hyperparameter tuning setup
+Train Machine Learning classifiers on clinical multi-tube flow cytometry data.
+}
+\details{
+The recommended approach is to use the provided wrapper function after constructing your object:
+\enumerate{
+\item Construct your \code{diagnFCS} object using the constructor \code{\link[=diagnFCS]{diagnFCS()}}
+\item Run the pipeline using \code{\link[=run_diagnFlow]{run_diagnFlow()}}
+}
+
+Alternatively you can directly use the also exposed wrapped functions:
+\enumerate{
+\item Construct your \code{diagnFCS} object using the constructor \code{\link[=diagnFCS]{diagnFCS()}}
+\item Run \code{\link[=preprocess]{preprocess()}}
+\item Run \code{\link[=gate]{gate()}}
+\item Run \code{\link[=generate_mat]{generate_mat()}}
+\item Run \code{\link[=transform_mat]{transform_mat()}}
+\item Run \code{\link[=classify]{classify()}}
+}
+
+Feel free to reach out: johannes.mammen at med.uni-heidelberg.de
 }

@@ -1,49 +1,53 @@
 #' Wrapper for various flow cytometry gating functions
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
-#' @param gating_method Gating Function evaluated by `thresh()`
-#' @param ... Parameters passed to `thresh()`,
+#' @param gate_method Gating Function evaluated by [thresh()]
+#' @param ... Parameters passed to [thresh()],
 #' @param directory character(1), path to save output to, checked for existence,
 #'   defaults to `file.path(fcs$dir, fcs$id$preprocess)`
 #' @param id Folder name of output folder, folder generated if not existent,
-#'   defaults to `gating_method`, saved to `fcs$id$gate` concatenated with the
-#'   parameters passed to `thresh`
+#'   defaults to `gate_method`, saved to `fcs$id$gate` concatenated with the
+#'   parameters passed to [thresh()]
 #' @param QC_plots Visualize every performed gating step
-#' @param save logical(1), Save under `file.path(directory, id, "filt")` Y/N
-#' @param progressbar logical(1), display progress bar Y/N
-#' @param load
+#' @param save logical(1), Saved to `file.path(fcs$dir, fcs$id$preprocess, id)`
+#'   Y/N
+#' @param load logical(1), Load data from
+#' `file.path(fcs$dir, fcs$id$preprocess, id)`
+#' if it exists Y/N
+#' @param verbose logical(1), Display progress messages Y/N
+#' @param progressbar logical(1), Display a progress bar Y/N
 #'
 #' @details Gated subpopulations are saved in `fcs$filt$tubes` and
 #'   `fcs$filt$pos`, filter objects in `fcs$filt$obj`
 #'
 #'   The folder specified in id can be identical to the one specified in
 #'   [preprocess()], which might be a good idea to keep a clear folder
-#'   structure. The wrapper [evaluate_grid()] implements this.
+#'   structure. The wrapper [run_diagnFlow()] implements this.
 #'
 #' @return diagnFCS object
 #' @export
-gate <- function(fcs, gating_method = NULL, ...,
+gate <- function(fcs, gate_method = NULL, ...,
                  directory = NULL, id = NULL, QC_plots = FALSE,
                  verbose = TRUE, progressbar = FALSE,
                  load = TRUE, save = TRUE) {
 
   # Gating modality
-  if(is.null(gating_method)){
-    gating_method <- "none"
+  if(is.null(gate_method)){
+    gate_method <- "none"
   } else {
-    if (length(gating_method) != 1 |
-        !gating_method[[1]] %in% c(
+    if (length(gate_method) != 1 |
+        !gate_method[[1]] %in% c(
           "quantile", "norm2", "mindens",
           "tail", "mindens2", "flowclust1d",
           "tailstained"
         )) {
       stop(paste0(
         "'",
-        paste0(gating_method, collapse = "', '"),
+        paste0(gate_method, collapse = "', '"),
         "'", " is not a valid gating method."
       ))
     }
-    if (verbose) message("Using gating method \"", gating_method, "\"")
+    if (verbose) message("Using gating method \"", gate_method, "\"")
     }
 
   # Checking the output folder
@@ -73,10 +77,10 @@ gate <- function(fcs, gating_method = NULL, ...,
     stopifnot(is.character(id) && length(id) == 1)
     fcs$id$gate <- file.path(id, id_param_col)
   } else {
-    fcs$id$gate <- file.path(gating_method, id_param_col)
+    fcs$id$gate <- file.path(gate_method, id_param_col)
   }
 
-  if(gating_method == "none") fcs$id$gate <- "none"
+  if(gate_method == "none") fcs$id$gate <- "none"
 
   # Create directory for downstream output
   output_dir <- file.path(directory, fcs$id$gate)
@@ -85,9 +89,9 @@ gate <- function(fcs, gating_method = NULL, ...,
     dir.create(file.path(output_dir), recursive = TRUE)
   }
 
-  # --------- Finally exiting if no gating_method was NULL intially ------
-  if(gating_method == "none"){
-    message("Not gating data as gating_method is NULL")
+  # --------- Finally exiting if no gate_method was NULL intially ------
+  if(gate_method == "none"){
+    message("Not gating data as gate_method is NULL")
     return(fcs)}
 
   if (QC_plots & !dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
@@ -159,7 +163,7 @@ gate <- function(fcs, gating_method = NULL, ...,
             marker = "CD19",
             tubepos = 2,
             ...,
-            gating_method = gating_method,
+            gate_method = gate_method,
             rawdata = rawdata,
             data = data
           ) %>%
@@ -253,7 +257,7 @@ gate <- function(fcs, gating_method = NULL, ...,
             marker = "Lambda",
             tubepos = 2,
             ...,
-            gating_method = gating_method,
+            gate_method = gate_method,
             rawdata = rawdata,
             data = data
           ) %>%
@@ -282,7 +286,7 @@ gate <- function(fcs, gating_method = NULL, ...,
               marker = "Kappa",
               tubepos = 2,
               ...,
-              gating_method = gating_method,
+              gate_method = gate_method,
               rawdata = rawdata,
               data = data
             ) %>%
@@ -368,7 +372,7 @@ gate <- function(fcs, gating_method = NULL, ...,
             marker = "CD19",
             tubepos = 3,
             ...,
-            gating_method = gating_method,
+            gate_method = gate_method,
             rawdata = rawdata,
             data = data
           ) %>%
@@ -390,7 +394,7 @@ gate <- function(fcs, gating_method = NULL, ...,
               marker = "CD3",
               tubepos = 3,
               ...,
-              gating_method = gating_method,
+              gate_method = gate_method,
               rawdata = rawdata,
               data = data
             ) %>%
@@ -481,7 +485,7 @@ gate <- function(fcs, gating_method = NULL, ...,
             marker = "CD4",
             tubepos = 3,
             ...,
-            gating_method = gating_method,
+            gate_method = gate_method,
             rawdata = rawdata,
             data = data
           ) %>%
@@ -509,7 +513,7 @@ gate <- function(fcs, gating_method = NULL, ...,
             marker = "CD8",
             tubepos = 3,
             ...,
-            gating_method = gating_method,
+            gate_method = gate_method,
             rawdata = rawdata,
             data = data
           ) %>%
@@ -625,7 +629,7 @@ gate <- function(fcs, gating_method = NULL, ...,
                 marker = "CD19",
                 tubepos = j,
                 ...,
-                gating_method = gating_method,
+                gate_method = gate_method,
                 rawdata = rawdata,
                 data = data
               ) %>%
@@ -675,7 +679,7 @@ gate <- function(fcs, gating_method = NULL, ...,
     names(fcs$filt$tubes) <- colnames(lookup_matrix)[1:length(fcs$filt$tubes)]
 
     for (i in 1:length(fcs$filt$tubes)) {
-      sampleNames(fcs$filt$tubes[[i]]) <- sampleNames(fcs$clean[[i]])
+      flowCore::sampleNames(fcs$filt$tubes[[i]]) <- flowCore::sampleNames(fcs$clean[[i]])
     }
 
     # Summarise warnings

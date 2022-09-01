@@ -46,6 +46,8 @@ apply_QC2fs(
 
 \item{slot_out}{Slot to save the transformed data in}
 
+\item{filter_name}{Name of filter to be constructed}
+
 \item{verbose}{Should the function print progress messages?}
 }
 \value{

@@ -1,33 +1,45 @@
 .onAttach <- function(libname, pkgname) {
   packageStartupMessage(
-    "diagnFlow Version 1.0 \n",
-    'Please cite as specified in citation("diagnFlow")\n',
-    "Feel free to reach out: johannes.mammen@med.uni-heidelberg.de"
+    "Welcome to diagnFlow Version 1.0! Get started with ?diagnFlow\n",
+    'Cite as specified in citation("diagnFlow") if possible\n',
+    "Feel free to contact me if you encounter any issues"
   )
 }
 
 #' diagnFlow
 #'
-#' Apply multi-tube flow cytometry data to classification tasks in a hyperparameter tuning setup
+#' Train Machine Learning classifiers on clinical multi-tube flow cytometry data.
 #'
 #' @docType package
 #' @name diagnFlow
 #'
+#' @details
+#' The recommended approach is to use the provided wrapper function after constructing your object:
+#' \enumerate{
+#' \item Construct your `diagnFCS` object using the constructor [diagnFCS()]
+#' \item Run the pipeline using [run_diagnFlow()]
+#'}
+#'
+#' Alternatively you can directly use the also exposed wrapped functions:
+#' \enumerate{
+#' \item Construct your `diagnFCS` object using the constructor [diagnFCS()]
+#' \item Run [preprocess()]
+#' \item Run [gate()]
+#' \item Run [generate_mat()]
+#' \item Run [transform_mat()]
+#' \item Run [classify()]
+#' }
+#'
+#' Feel free to reach out: johannes.mammen at med.uni-heidelberg.de
+#'
 #' @importFrom ggcyto "%+%"
 #' @import patchwork
+#' @import flowCore
 #' @importFrom rlang ":="
 #' @importFrom rlang ".data"
 #' @importFrom magrittr %>%
 #' @importFrom methods as new
 NULL
-
-#' Examplary hyperparameter grid evaluating the use of binning as the feature
-#' extraction step
-#'
-#' @format A data frame with 24 rows and 18 variables containing the
-#' parameters passed to [preprocess()], [generate_mat()] and [model()]
-#' generated using [expand.grid()]
-"binning_grid"
 
 #' Lookup Table for markers and channels in our dataset
 #'

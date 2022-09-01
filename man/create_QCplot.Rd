@@ -54,6 +54,8 @@ channel, defaults to 0, negative values are ignored}
 
 \item{geomrug}{Call ggplot2::geom_rug}
 
+\item{progressbar}{logical(1), Display progress bar Y/N}
+
 \item{print_plots}{logical(1), Print plots}
 }
 \value{

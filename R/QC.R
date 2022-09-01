@@ -5,6 +5,7 @@
 #' @param fcs diagnFCS object
 #' @param fu Filter-Creating Function
 #' @param funname For internal use, only relevant for progress messages
+#' @param filter_name Name of filter to be constructed
 #' @param filter_list List of filters as provided by a previous call to
 #'   [apply_QC2ff()]
 #' @param return_flowset Automatically set to TRUE if filter_list is passed
@@ -260,7 +261,7 @@ QC_sat <- function(fcs, cutoff = 1e-3,
   }
 
   # Apply filters and return
-  return(apply_QC2fs(fcs, Subset, fcs$filt$obj$sat,
+  return(apply_QC2fs(fcs, flowCore::Subset, fcs$filt$obj$sat,
                      slot_in = slot_in,
                      slot_out = slot_out
   ))
@@ -334,31 +335,32 @@ QC_doub2 <- function(fcs,
 #'
 #' @return diagnFCS file
 QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
-                      cutoff = 0.5e5, slot_in = "clean",
-                      scale = 5,
-                      slot_out = "clean", verbose = FALSE,
+                      slot_in = "clean",slot_out = "clean", verbose = FALSE,
+                      ...,
                       QC_plots = FALSE, output_dir = NULL,
                       y_transform = ggcyto::scale_y_flowjo_biexp) {
   if (verbose) message("Create debris filter")
   if (modality == "openCyto::gate_mindensity2") {
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity2, "FSC.A",
-                         # gate_range = c(0,cutoff),
+                         ...,
                          verbose = verbose, pivot = TRUE,
                          slot_in = slot_in, filterId = "Debris",
                          filter_name = "Debris"
     )
   } else if (modality == "openCyto::gate_mindensity") {
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity, "FSC.A",
-                         # gate_range = c(0,cutoff),
+                         ...,
                          verbose = verbose, pivot = TRUE,
                          slot_in = slot_in, filterId = "Debris",
                          filter_name = "Debris"
     )
   } else if (modality == "cutoff") {
+    passed_params <- rlang::dots_list(...)
     fcs <- create_QCfilt(fcs, flowCore::rectangleGate,
-                         "FSC.A" = cutoff,
+                         "FSC.A" = passed_params$cutoff,
                          verbose = verbose,
                          slot_in = slot_in,
+                         ...,
                          filterId = "Debris",
                          filter_name = "Debris"
     )
@@ -368,6 +370,7 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
                          verbose = verbose,
                          scale = scale,
                          slot_in = slot_in,
+                         ...,
                          filterId = "Debris",
                          filter_name = "Debris"
     )
@@ -376,6 +379,7 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
                          xChannel = "FSC.A",
                          yChannel = "SSC.A",
                          K = 1, usePrior = "no",
+                         ...,
                          verbose = verbose,
                          scale = scale,
                          slot_in = slot_in,
@@ -436,7 +440,7 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
 
 
   if (verbose) message("Apply debris filter")
-  apply_QC2ff(fcs, Subset,
+  apply_QC2ff(fcs, flowCore::Subset,
               filter_list = fcs$filt$obj$tubes,
               verbose = verbose,
               slot_in = slot_in,

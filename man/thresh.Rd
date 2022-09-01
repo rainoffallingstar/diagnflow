@@ -8,7 +8,7 @@ thresh(
   marker,
   tubepos,
   rawdata,
-  gating_method = "quantile",
+  gate_method = "quantile",
   data = NULL,
   gaterange = 1000,
   quantiles = c(1 - 10^(-3), 1 - 5 * 10^(-3), 1 - 10^(-2))
@@ -17,21 +17,21 @@ thresh(
 \arguments{
 \item{marker}{Antibody}
 
+\item{tubepos}{positon of tube, passed to \code{\link[=lookup_chan]{lookup_chan()}}}
+
 \item{rawdata}{Unstained flowFrame}
 
-\item{gating_method}{Used gating Method}
+\item{gate_method}{Used gating Method}
 
-\item{data}{Stained flowFrame, not necessary for gating_method = "quantile"}
+\item{data}{Stained flowFrame, not necessary for gate_method = "quantile"}
 
 \item{gaterange}{Range in channel where the gate may be placed for
-gating_method = "mindens"}
+gate_method = "mindens"}
 
-\item{quantiles}{Quantiles for gating_method = "quantile"}
-
-\item{tube}{Tube}
+\item{quantiles}{Quantiles for gate_method = "quantile"}
 }
 \value{
-rectangleGate for gating_method = "quantile"
+rectangleGate for gate_method = "quantile"
 }
 \description{
 To implement: Use basic clustering here.

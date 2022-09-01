@@ -10,9 +10,12 @@
 #' @param ... Parameters to function 'fu'
 #' @param slot_in slot of fcs to use for
 #' @param verbose logical(1), Should the function print progress messages
+#' @param progressbar logical(1), Display progressbar Y/N
 #'
 apply2ff <- function(fcs, fu, ..., slot_in = "clean",
                      verbose = FALSE, progressbar = FALSE){
+  . <- "Prevent R CMD CHECK Note"
+
   # funname <- as.character(substitute(fu))
   # # # Use that bit of purrr magic (esp. anonymous functions)
   # # fu <- purrr::as_mapper(fu)

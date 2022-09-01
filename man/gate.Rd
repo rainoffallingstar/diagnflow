@@ -6,7 +6,7 @@
 \usage{
 gate(
   fcs,
-  gating_method = NULL,
+  gate_method = NULL,
   ...,
   directory = NULL,
   id = NULL,
@@ -20,24 +20,29 @@ gate(
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
 
-\item{gating_method}{Gating Function evaluated by \code{thresh()}}
+\item{gate_method}{Gating Function evaluated by \code{\link[=thresh]{thresh()}}}
 
-\item{...}{Parameters passed to \code{thresh()},}
+\item{...}{Parameters passed to \code{\link[=thresh]{thresh()}},}
 
 \item{directory}{character(1), path to save output to, checked for existence,
 defaults to \code{file.path(fcs$dir, fcs$id$preprocess)}}
 
 \item{id}{Folder name of output folder, folder generated if not existent,
-defaults to \code{gating_method}, saved to \code{fcs$id$gate} concatenated with the
-parameters passed to \code{thresh}}
+defaults to \code{gate_method}, saved to \code{fcs$id$gate} concatenated with the
+parameters passed to \code{\link[=thresh]{thresh()}}}
 
 \item{QC_plots}{Visualize every performed gating step}
 
-\item{progressbar}{logical(1), display progress bar Y/N}
+\item{verbose}{logical(1), Display progress messages Y/N}
 
-\item{load}{}
+\item{progressbar}{logical(1), Display a progress bar Y/N}
 
-\item{save}{logical(1), Save under \code{file.path(directory, id, "filt")} Y/N}
+\item{load}{logical(1), Load data from
+\code{file.path(fcs$dir, fcs$id$preprocess, id)}
+if it exists Y/N}
+
+\item{save}{logical(1), Saved to \code{file.path(fcs$dir, fcs$id$preprocess, id)}
+Y/N}
 }
 \value{
 diagnFCS object
@@ -51,5 +56,5 @@ Gated subpopulations are saved in \code{fcs$filt$tubes} and
 
 The folder specified in id can be identical to the one specified in
 \code{\link[=preprocess]{preprocess()}}, which might be a good idea to keep a clear folder
-structure. The wrapper \code{\link[=evaluate_grid]{evaluate_grid()}} implements this.
+structure. The wrapper \code{\link[=run_diagnFlow]{run_diagnFlow()}} implements this.
 }

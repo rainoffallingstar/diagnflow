@@ -6,7 +6,7 @@
 \usage{
 generate_mat(
   fcs,
-  use_methods,
+  generate_mat_methods,
   ...,
   slot_in = "clean",
   directory = NULL,
@@ -21,23 +21,27 @@ generate_mat(
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slots "clean" and "filt"}
 
-\item{use_methods}{character vector of function names, e.g. "binning" for
+\item{generate_mat_methods}{character vector of function names, e.g. "binning" for
 \code{\link[=use_binning]{use_binning()}}}
 
 \item{...}{Passed to called methods}
 
 \item{slot_in}{slot of fcs with data to use}
 
-\item{directory}{character(1), path to save output to, checked for existence}
+\item{directory}{character(1), defaults to \code{file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)}}
 
-\item{id}{folder name of output folder, generated if not existent}
+\item{id}{folder name of output folder, generated if \code{NULL}}
 
 \item{own_functions}{logical(1), Does the user also provide their own
-functions in use_methods}
+functions in generate_mat_methods}
 
 \item{verbose}{logical(1), Should the function output progress messages}
 
-\item{save}{Save output to directory?}
+\item{progressbar}{logical(1), Should the function display a progress bar}
+
+\item{load}{Load output from directory Y/N}
+
+\item{save}{Save output to directory Y/N}
 }
 \value{
 diagnFCS object
@@ -52,17 +56,17 @@ if "clean" is empty and is designed to be used in conjunction with
 \code{\link[=preprocess]{preprocess()}} and possibly \code{\link[=gate]{gate()}}. The matrix is saved in a slot named
 "mat".
 
-If multiple use_* functions are specified in use_methods, the results
+If multiple use_* functions are specified in generate_mat_methods, the results
 of each function are concatenated using \code{\link[dplyr:bind]{dplyr::bind_cols()}}
 
 The folder specified in id can be identical to the one specified in
 \code{\link[=preprocess]{preprocess()}} or \code{\link[=gate]{gate()}} which might be a good idea to keep a clear
-folder structure. The wrapper \code{\link[=evaluate_grid]{evaluate_grid()}} implements this.
+folder structure. The wrapper \code{\link[=run_diagnFlow]{run_diagnFlow()}} implements this.
 
 The parameters specified in ... should be named according to the
-corresponding QC function as specified in QC_methods in the form of:
+corresponding QC function as specified in preprocess_methods in the form of:
 \emph{(Name of used method)}_\emph{(Parameter Name)}.
 As noted in \code{\link[=preprocess]{preprocess()}}, it may be worthwhile to change the expected
 input of ... to a nested named list:
-\verb{names(list) = function_names, names(list[[function_name]] = parameter_names)}
+\verb{names(paramlist) = function_names, names(paramlist[[function_name]] = parameter_names)}
 }

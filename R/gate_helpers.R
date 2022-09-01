@@ -19,6 +19,7 @@
 #' @param dens_x,dens_y Whether to append a density plot to the x- or y-axis
 #' @param geomrug Call ggplot2::geom_rug
 #' @param verbose logical(1), Progress messages Y/N
+#' @param progressbar logical(1), Display progress bar Y/N
 #'
 #' @return Invisibly returns a list of ggplots, also prints them if print_plots
 #'   is TRUE
@@ -502,17 +503,17 @@ lookup_chan <- function(antibody, tubename = NULL, tubepos = NULL) {
 #' To implement: Use basic clustering here.
 #'
 #' @param marker Antibody
-#' @param tube Tube
-#' @param quantiles Quantiles for gating_method = "quantile"
+#' @param quantiles Quantiles for gate_method = "quantile"
 #' @param rawdata Unstained flowFrame
-#' @param gating_method Used gating Method
-#' @param data Stained flowFrame, not necessary for gating_method = "quantile"
+#' @param gate_method Used gating Method
+#' @param data Stained flowFrame, not necessary for gate_method = "quantile"
 #' @param gaterange Range in channel where the gate may be placed for
-#'   gating_method = "mindens"
+#'   gate_method = "mindens"
+#' @param tubepos positon of tube, passed to [lookup_chan()]
 #'
-#' @return rectangleGate for gating_method = "quantile"
+#' @return rectangleGate for gate_method = "quantile"
 thresh <- function(marker, tubepos,
-                   rawdata, gating_method = "quantile",
+                   rawdata, gate_method = "quantile",
                    data = NULL, gaterange = 1e3,
                    quantiles = c(
                      1 - 10^(-3),
@@ -523,7 +524,7 @@ thresh <- function(marker, tubepos,
   chan <- lookup_chan(antibody = marker, tubepos = tubepos)
 
   # Calculate threshold from raw data
-  if (gating_method == "quantile") {
+  if (gate_method == "quantile") {
     if (nrow(rawdata) == 0) {
       filt_thresh <- 0
     } else {
@@ -535,13 +536,13 @@ thresh <- function(marker, tubepos,
 
     # Return FilterObject
     # Using rlang::exec to use quasi-quotation of channel name
-    rlang::exec("rectangleGate",
+    rlang::exec("flowCore::rectangleGate",
       filterId = marker,
       !!chan := c(filt_thresh, Inf)
     )
-  } else if (gating_method == "norm2") {
+  } else if (gate_method == "norm2") {
     flowStats::norm2Filter(chan, "FSC.A", filterId = marker)
-  } else if (gating_method == "tail") {
+  } else if (gate_method == "tail") {
     openCyto::gate_tail(
       fr = rawdata,
       tol = 0.01,
@@ -549,7 +550,7 @@ thresh <- function(marker, tubepos,
       filterId = marker,
       channel = chan
     )
-  } else if (gating_method == "mindens2") {
+  } else if (gate_method == "mindens2") {
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
@@ -567,12 +568,12 @@ thresh <- function(marker, tubepos,
         )
         thresh(
           marker = marker, tubepos = tubepos,
-          rawdata = rawdata, gating_method = "quantile",
+          rawdata = rawdata, gate_method = "quantile",
           data = data, gaterange = gaterange, quantiles = quantiles
         )
       }
     )
-  } else if (gating_method == "tailstained") {
+  } else if (gate_method == "tailstained") {
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
@@ -589,12 +590,12 @@ thresh <- function(marker, tubepos,
         )
         thresh(
           marker = marker, tubepos = tubepos,
-          rawdata = rawdata, gating_method = "quantile",
+          rawdata = rawdata, gate_method = "quantile",
           data = data, gaterange = gaterange, quantiles = quantiles
         )
       }
     )
-  } else if (gating_method == "flowclust1d") {
+  } else if (gate_method == "flowclust1d") {
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
@@ -611,12 +612,12 @@ thresh <- function(marker, tubepos,
         )
         thresh(
           marker = marker, tubepos = tubepos,
-          rawdata = rawdata, gating_method = "quantile",
+          rawdata = rawdata, gate_method = "quantile",
           data = data, gaterange = gaterange, quantiles = quantiles
         )
       }
     )
-  } else if (gating_method == "mindens") {
+  } else if (gate_method == "mindens") {
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
@@ -633,7 +634,7 @@ thresh <- function(marker, tubepos,
         )
         thresh(
           marker = marker, tubepos = tubepos,
-          rawdata = rawdata, gating_method = "quantile",
+          rawdata = rawdata, gate_method = "quantile",
           data = data, gaterange = gaterange, quantiles = quantiles
         )
       }

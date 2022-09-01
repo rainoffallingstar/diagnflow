@@ -3,7 +3,7 @@
 #' @param fcs A diagnFCS object
 #' @param directory character(1), path to save output to, checked for existence
 #' @param id folder name of output folder, generated if not existent
-#' @param model_methods character vector of function names that receive and
+#' @param classify_method character vector of function names that receive and
 #'   output a matrix, may be a formula
 #' @param ... Passed to called methods, will be -in contrast to [preprocess()]
 #'   and [generate_mat]- directly passed to the model_ function
@@ -13,10 +13,11 @@
 #' @param verbose logical(1), Should the function output progress messages
 #' @param save Save result of CV as *.RDS
 #' @param folds Number of folds for k-fold CV
+#' @param load Load result of CV from directory
 #'
 #' @return A diagnFCS object
 #' @export
-model <- function(fcs, model_methods, ...,
+classify <- function(fcs, classify_method, ...,
                   id = NULL, directory = NULL,
                   cv_repeats = 100, folds = 10,
                   own_functions = FALSE,
@@ -47,7 +48,7 @@ model <- function(fcs, model_methods, ...,
   model_parameters <- rlang::list2(...)
   if (verbose & length(model_parameters) != 0) {
     message(
-      "Passing parameters to ", model_methods, ': "',
+      "Passing parameters to ", classify_method, ': "',
       utils::capture.output(utils::str(model_parameters)), '"'
     )
   }
@@ -64,13 +65,13 @@ model <- function(fcs, model_methods, ...,
   if (!is.null(id)) {
     if (is.numeric(id)) id <- as.character(id)
     stopifnot(is.character(id) && length(id) == 1)
-    fcs$id$model <- file.path(id, id_param_col)
+    fcs$id$classify <- file.path(id, id_param_col)
   } else {
-    fcs$id$model <- file.path(classify_method, id_param_col)
+    fcs$id$classify <- file.path(classify_method, id_param_col)
   }
 
   # Create directory for downstream output
-  output_dir <- file.path(directory, fcs$id$model)
+  output_dir <- file.path(directory, fcs$id$classify)
 
   if(load & dir.exists(file.path(output_dir, "mod", "train"))){
     if(verbose) message("Loading previously generated CV results")
@@ -94,8 +95,8 @@ model <- function(fcs, model_methods, ...,
   # model function should exist
   if (!own_functions) {
     if (verbose) message("Only using functions defined in diagnFlow")
-    model_methods <- match.arg(
-      model_methods, c(
+    classify_method <- match.arg(
+      classify_method, c(
         "glmnet",
         "e1071",
         "nnet",
@@ -109,14 +110,14 @@ model <- function(fcs, model_methods, ...,
   } else {
     if (verbose) message("Using user-defined function")
     # Checking that these function at least exist
-    stopifnot((exists(paste0("use_", model_methods),
+    stopifnot((exists(paste0("use_", classify_method),
                       mode = "function"
     )))
   }
   if (verbose) {
     message(
       "Chosen model: ", '"',
-      (model_methods), '"'
+      (classify_method), '"'
     )
   }
 
@@ -156,7 +157,7 @@ model <- function(fcs, model_methods, ...,
           # if (verbose) message("Create models")
           set.seed(seed)
           cv_model <- lapply(seq(folds), function(i) {
-            rlang::exec(paste0("model_", model_methods),
+            rlang::exec(paste0("model_", classify_method),
                         X = fcs$mod$train$clean[foldno != i, ],
                         y = fcs$metadata$dlbclYN[foldno != i],
                         verbose = verbose, ...
@@ -205,13 +206,13 @@ model <- function(fcs, model_methods, ...,
   # Fit same classifier over all samples
 
   if (length(model_parameters) == 0) {
-    fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
+    fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
                                  X = fcs$mod$train$clean,
                                  y = fcs$metadata$dlbclYN,
                                  verbose = verbose
     )
   } else {
-    fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
+    fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
                                  X = fcs$mod$train$clean,
                                  y = fcs$metadata$dlbclYN,
                                  !!!model_parameters,
@@ -229,24 +230,24 @@ model <- function(fcs, model_methods, ...,
       vctrs::vec_count()
     message(
       "! ", length(fu_warnings),
-      " calls to ", paste0("model_", model_methods), " produced warnings !\n",
+      " calls to ", paste0("model_", classify_method), " produced warnings !\n",
       apply(
         fu_warning_messages, 1,
         function(ro) {
           paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
         }
       ), "\n",
-      "Please refer to fcs$warnings$", paste0("model_", model_methods), " for all original messages."
+      "Please refer to fcs$warnings$", paste0("model_", classify_method), " for all original messages."
     )
-    fcs$warnings[[paste0("model_", model_methods)]] <-
-      c(fcs$warnings[[paste0("model_", model_methods)]], fu_warnings)
+    fcs$warnings[[paste0("model_", classify_method)]] <-
+      c(fcs$warnings[[paste0("model_", classify_method)]], fu_warnings)
   }
 
   return(fcs)
 }
 
 #' Generate test metrics for the model tested in the CV step implemented in
-#' [model()]
+#' [classify()]
 #'
 #' @param fcs A diagnFCS object
 #'
@@ -274,7 +275,7 @@ score_cv <- function(fcs) {
 }
 
 #' Generate a figure for the model tested in the CV step implemented in
-#' [model()]
+#' [classify()]
 #'
 #' @param fcs A diagnFCS object
 #' @param directory character(1), path to save output to, checked for existence

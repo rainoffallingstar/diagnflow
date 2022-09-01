@@ -7,8 +7,8 @@ fcs$metadata <- tibble::tibble(
     c(rep(1, 25)) %>%
     as.numeric())
 
-test_that("model() works as intended with test data", {
-  outp <- model(fcs = fcs,
+test_that("classify() works as intended with test data", {
+  outp <- classify(fcs = fcs,
                 directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
                 id = "test", "glmnet", verbose = FALSE, cv_repeats = 10)
   expect_gt(mean(score_cv(outp)$auc), 0.95)

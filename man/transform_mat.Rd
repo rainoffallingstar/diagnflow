@@ -30,7 +30,7 @@ output a matrix, may be a formula, TODO}
 \item{filt}{Logical(1), Append parameters generated from \code{\link[=gate]{gate()}}?}
 
 \item{own_functions}{logical(1), Does the user also provide their own
-functions in use_methods, TODO}
+functions in generate_mat_methods, TODO}
 
 \item{verbose}{logical(1), Should the function output progress messages}
 }
