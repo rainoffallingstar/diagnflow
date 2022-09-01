@@ -6,30 +6,31 @@
 \usage{
 generate_mat(
   fcs,
-  directory,
-  id,
-  slot_in = "clean",
   use_methods,
   ...,
+  slot_in = "clean",
+  directory = NULL,
+  id = NULL,
   own_functions = FALSE,
   verbose = FALSE,
   progressbar = FALSE,
+  load = TRUE,
   save = TRUE
 )
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slots "clean" and "filt"}
 
-\item{directory}{character(1), path to save output to, checked for existence}
-
-\item{id}{folder name of output folder, generated if not existent}
-
-\item{slot_in}{slot of fcs with data to use}
-
 \item{use_methods}{character vector of function names, e.g. "binning" for
 \code{\link[=use_binning]{use_binning()}}}
 
 \item{...}{Passed to called methods}
+
+\item{slot_in}{slot of fcs with data to use}
+
+\item{directory}{character(1), path to save output to, checked for existence}
+
+\item{id}{folder name of output folder, generated if not existent}
 
 \item{own_functions}{logical(1), Does the user also provide their own
 functions in use_methods}

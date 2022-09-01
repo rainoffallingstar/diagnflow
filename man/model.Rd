@@ -6,29 +6,30 @@
 \usage{
 model(
   fcs,
-  directory,
-  id,
   model_methods,
   ...,
+  id = NULL,
+  directory = NULL,
   cv_repeats = 100,
   folds = 10,
   own_functions = FALSE,
   verbose = FALSE,
+  load = TRUE,
   save = TRUE
 )
 }
 \arguments{
 \item{fcs}{A diagnFCS object}
 
-\item{directory}{character(1), path to save output to, checked for existence}
-
-\item{id}{folder name of output folder, generated if not existent}
-
 \item{model_methods}{character vector of function names that receive and
 output a matrix, may be a formula}
 
 \item{...}{Passed to called methods, will be -in contrast to \code{\link[=preprocess]{preprocess()}}
 and \link{generate_mat}- directly passed to the model_ function}
+
+\item{id}{folder name of output folder, generated if not existent}
+
+\item{directory}{character(1), path to save output to, checked for existence}
 
 \item{cv_repeats}{Number of cross-validation repeats}
 

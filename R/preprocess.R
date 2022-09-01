@@ -108,7 +108,7 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
   }
 
   fcs$id$preprocess <- file.path(id, id_param_col)
-  if(QC_methods == "none") fcs$id$preprocess <- "none"
+  if(QC_methods[1] == "none") fcs$id$preprocess <- "none"
 
   # Create directory for downstream output
   output_dir <- file.path(fcs$dir, fcs$id$preprocess)
@@ -118,7 +118,7 @@ preprocess <- function(fcs, directory, id = NULL, QC_methods = NULL,
   # TODO
   # -----------------------------------------
   # fcs$filt <- list()
-  if (QC_methods != "none") {
+  if (QC_methods[1] != "none") {
     if (verbose) {
       message(
         "Chosen QC methods: ", '"',
