@@ -15,6 +15,7 @@ apply_QC2ff(
   filter_list = NULL,
   slot_in = "clean",
   slot_out = "clean",
+  filter_name = NULL,
   verbose = FALSE
 )
 

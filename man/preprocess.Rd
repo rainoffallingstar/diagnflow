@@ -7,19 +7,25 @@
 preprocess(
   fcs,
   directory,
-  id,
-  QC_methods,
+  id = NULL,
+  QC_methods = NULL,
   ...,
   own_functions = FALSE,
-  verbose = FALSE
+  verbose = FALSE,
+  load = TRUE,
+  save = TRUE
 )
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "data"}
 
-\item{directory}{character(1), path to save output to, checked for existence}
+\item{directory}{character(1), path to save output to, checked for existence,
+saved to \code{fcs$dir} and used for all downstream functions if not specified
+otherwise}
 
-\item{id}{Folder name of output folder, folder generated if not existent}
+\item{id}{Folder name of output folder, folder generated if not existent,
+defaults to concatenated QC_methods, concatenated with parameters passed to
+QC functions and saved to \code{fcs$id$preprocess}}
 
 \item{QC_methods}{Character Vector of the QC methods to be applied in order}
 
@@ -30,6 +36,10 @@ function}
 functions in QC_methods?}
 
 \item{verbose}{logical(1), Should the function output progress messages}
+
+\item{load}{logical(1), Load fcs$clean instead of generating it anew Y/N}
+
+\item{save}{logical(1), Save fcs$clean Y/N}
 }
 \value{
 diagnFCS object
@@ -46,8 +56,8 @@ to a slot named "clean". The ID and directory are noted in the slots "dir"
 and "id."
 
 The parameters specified in ... should be named according to the
-corresponding QC function as specified in QC_methods in the form of:
-\emph{(Name of QC method)}_\emph{(Parameter Name)}.
+corresponding QC function as specified in QC_methods in the form of: \emph{(Name
+of QC method)}_\emph{(Parameter Name)}.
 }
 \examples{
 \dontrun{

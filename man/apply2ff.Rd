@@ -4,7 +4,7 @@
 \alias{apply2ff}
 \title{Functional to directly apply functions}
 \usage{
-apply2ff(fcs, fu, ..., slot_in = "clean", verbose = FALSE)
+apply2ff(fcs, fu, ..., slot_in = "clean", verbose = FALSE, progressbar = FALSE)
 }
 \arguments{
 \item{fcs}{diagnFCS object}

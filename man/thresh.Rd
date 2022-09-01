@@ -6,7 +6,7 @@
 \usage{
 thresh(
   marker,
-  tube,
+  tubepos,
   rawdata,
   gating_method = "quantile",
   data = NULL,
@@ -16,8 +16,6 @@ thresh(
 }
 \arguments{
 \item{marker}{Antibody}
-
-\item{tube}{Tube}
 
 \item{rawdata}{Unstained flowFrame}
 
@@ -29,6 +27,8 @@ thresh(
 gating_method = "mindens"}
 
 \item{quantiles}{Quantiles for gating_method = "quantile"}
+
+\item{tube}{Tube}
 }
 \value{
 rectangleGate for gating_method = "quantile"

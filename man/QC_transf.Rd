@@ -2,11 +2,12 @@
 % Please edit documentation in R/QC.R
 \name{QC_transf}
 \alias{QC_transf}
-\title{Title}
+\title{Apply tranformation}
 \usage{
 QC_transf(
   fcs,
-  fun = "mclMultivArcSinh",
+  fun.scatter = "mclMultivArcSinh",
+  fun.fluor = "mclMultivBiexp",
   slot_in = "clean",
   slot_out = "clean",
   verbose = FALSE
@@ -15,17 +16,18 @@ QC_transf(
 \arguments{
 \item{fcs}{A diagnFCS object}
 
-\item{fun}{Transformation}
+\item{fun.scatter, fun.fluor}{Transformation method passed to flowTrans::flowTrans}
 
-\item{slot_in}{Passed to QC_transf}
+\item{slot_in}{Passed to apply_QC2fs}
 
-\item{slot_out}{Passed to QC_transf}
+\item{slot_out}{Passed to apply_QC2fs}
 
-\item{verbose}{Passed to QC_transf}
+\item{verbose}{Passed to apply_QC2fs}
 }
 \value{
 A diagnFCS object
 }
 \description{
-Title
+As described in
+https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-546#Sec12
 }

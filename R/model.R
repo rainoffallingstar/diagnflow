@@ -16,27 +16,79 @@
 #'
 #' @return A diagnFCS object
 #' @export
-model <- function(fcs, directory, id, model_methods, ...,
+model <- function(fcs, model_methods, ...,
+                  id = NULL, directory = NULL,
                   cv_repeats = 100, folds = 10,
                   own_functions = FALSE,
-                  verbose = FALSE,
-                  save = TRUE) {
+                  verbose = FALSE, load = TRUE, save = TRUE) {
   # TODO Which columns of the tibble in the slot metadat constitute what?
   # -> Either implement parameters for this or impose specific column names in
   # [diagnFCS()]
 
-  # Create directory for downstream output
-  output_dir <- file.path(directory, id)
-  if (!dir.exists(output_dir)) dir.create(output_dir)
+  if (!is.null(directory)) {
+    stopifnot(length(directory) == 1)
+    stopifnot(dir.exists(directory))
+    directory <- path.expand(directory)
+  } else {
+    stopifnot(
+      !is.null(fcs$dir),
+      !is.null(fcs$id$preprocess),
+      !is.null(fcs$id$gate),
+      !is.null(fcs$id$generate_mat)
+    )
+    directory <- file.path(
+      fcs$dir, fcs$id$preprocess,
+      fcs$id$gate, fcs$id$generate_mat
+    )
+  }
 
-  if (!dir.exists(file.path(output_dir, "mod", "train"))) {
+  # Passed parameters
+  # Evaluate and store ... arguments
+  model_parameters <- rlang::list2(...)
+  if (verbose & length(model_parameters) != 0) {
+    message(
+      "Passing parameters to ", model_methods, ': "',
+      utils::capture.output(utils::str(model_parameters)), '"'
+    )
+  }
+
+  id_param <- unlist(model_parameters)
+  if (length(id_param) != 0) {
+    names(id_param) <- gsub("_", "", names(id_param))
+    id_param <- id_param[order(names(id_param))]
+    id_param_col <- paste0(c(names(id_param), id_param), collapse = "_")
+  } else {
+    id_param_col <- "noparam"
+  }
+
+  if (!is.null(id)) {
+    if (is.numeric(id)) id <- as.character(id)
+    stopifnot(is.character(id) && length(id) == 1)
+    fcs$id$model <- file.path(id, id_param_col)
+  } else {
+    fcs$id$model <- file.path(classify_method, id_param_col)
+  }
+
+  # Create directory for downstream output
+  output_dir <- file.path(directory, fcs$id$model)
+
+  if(load & dir.exists(file.path(output_dir, "mod", "train"))){
+    if(verbose) message("Loading previously generated CV results")
+    fcs$mod$cv$pred <- readRDS(file.path(
+      output_dir, "mod", "cv", "pred.RDS"
+    ))
+    fcs$mod$model <- readRDS(file.path(output_dir, "mod", "model.RDS"))
+    return(fcs)
+  }
+
+  if (save & !dir.exists(file.path(output_dir, "mod", "cv"))) {
     if (verbose) {
       message(paste(
         "Creating folder",
-        file.path(output_dir, "mod", "train")
+        file.path(output_dir, "mod", "cv")
       ))
     }
-    dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
+    dir.create(file.path(output_dir, "mod", "cv"), recursive = TRUE)
   }
 
   # model function should exist
@@ -58,23 +110,13 @@ model <- function(fcs, directory, id, model_methods, ...,
     if (verbose) message("Using user-defined function")
     # Checking that these function at least exist
     stopifnot((exists(paste0("use_", model_methods),
-      mode = "function"
+                      mode = "function"
     )))
   }
   if (verbose) {
     message(
       "Chosen model: ", '"',
       (model_methods), '"'
-    )
-  }
-
-  # Passed parameters
-  # Evaluate and store ... arguments
-  model_parameters <- rlang::list2(...)
-  if (verbose & length(model_parameters) != 0) {
-    message(
-      "Passing parameters to ", model_methods, ': "',
-      utils::capture.output(utils::str(model_parameters)), '"'
     )
   }
 
@@ -88,7 +130,7 @@ model <- function(fcs, directory, id, model_methods, ...,
     message(
       'Columns with NA values: "',
       paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
-        collapse = '", "'
+             collapse = '", "'
       ), '"'
     )
   }
@@ -104,69 +146,54 @@ model <- function(fcs, directory, id, model_methods, ...,
   fcs$mod$cv$pred <-
     withCallingHandlers(
       {
-        future.apply::future_sapply(1:cv_repeats,
-          future.seed = 453,
-          function(seed) {
-            # if (verbose) message("Construct k-folds")
-            set.seed(seed)
-            foldno <- sample(rep(seq(folds),
-              length = nrow(fcs$mod$train$clean)
-            ))
+        future.apply::future_mapply(function(seed, folds, ...) {
+          # if (verbose) message("Construct k-folds")
+          set.seed(seed)
+          foldno <- sample(rep(seq(folds),
+                               length = nrow(fcs$mod$train$clean)
+          ))
 
-            # if (verbose) message("Create models")
-            set.seed(seed)
-            cv_model <- lapply(seq(folds), function(i) {
-              if (length(model_parameters) == 0) {
-                rlang::exec(paste0("model_", model_methods),
-                  X = fcs$mod$train$clean[foldno != i, ],
-                  y = fcs$metadata$dlbclYN[foldno != i],
-                  verbose = verbose
-                )
-              } else {
-                rlang::exec(paste0("model_", model_methods),
-                  X = fcs$mod$train$clean[foldno != i, ],
-                  y = fcs$metadata$dlbclYN[foldno != i],
-                  !!!model_parameters,
-                  verbose = verbose
-                )
-              }
-            })
+          # if (verbose) message("Create models")
+          set.seed(seed)
+          cv_model <- lapply(seq(folds), function(i) {
+            rlang::exec(paste0("model_", model_methods),
+                        X = fcs$mod$train$clean[foldno != i, ],
+                        y = fcs$metadata$dlbclYN[foldno != i],
+                        verbose = verbose, ...
+            )
+          })
 
-            # if (verbose) message("Apply generated models")
-            cv_predict <- lapply(seq(folds), function(i) {
-              rlang::exec(
-                function(model_output, newX) {
-                  cv_model[[i]]$model(model_output, newX,
-                    verbose = verbose
-                  )[foldno == i]
-                },
-                model_output = cv_model[[i]],
-                newX = fcs$mod$train$clean
-              )
-            })
+          # if (verbose) message("Apply generated models")
+          cv_predict <- lapply(seq(folds), function(i) {
+            rlang::exec(
+              function(model_output, newX) {
+                cv_model[[i]]$model(model_output, newX,
+                                    verbose = verbose
+                )[foldno == i]
+              },
+              model_output = cv_model[[i]],
+              newX = fcs$mod$train$clean
+            )
+          })
 
-            pred <- numeric()
-            for (i in seq(folds)) {
-              pred[which(foldno == i)] <- cv_predict[[i]]
-            }
-
-            return(pred)
+          pred <- numeric()
+          for (i in seq(folds)) {
+            pred[which(foldno == i)] <- cv_predict[[i]]
           }
+
+          return(pred)
+        },
+        seed = 1:cv_repeats,
+        MoreArgs = list(
+          folds = folds,
+          ...
+        ),
+        future.seed = 453
         )
       },
       warning = warn_handler
     )
 
-
-  if (!dir.exists(file.path(output_dir, "mod", "cv"))) {
-    if (verbose) {
-      message(paste(
-        "Creating folder",
-        file.path(output_dir, "mod", "cv")
-      ))
-    }
-    dir.create(file.path(output_dir, "mod", "cv"), recursive = TRUE)
-  }
   if (save) {
     if (verbose) message("Saving output from CV")
     saveRDS(fcs$mod$cv$pred, file.path(
@@ -179,16 +206,16 @@ model <- function(fcs, directory, id, model_methods, ...,
 
   if (length(model_parameters) == 0) {
     fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
-      X = fcs$mod$train$clean,
-      y = fcs$metadata$dlbclYN,
-      verbose = verbose
+                                 X = fcs$mod$train$clean,
+                                 y = fcs$metadata$dlbclYN,
+                                 verbose = verbose
     )
   } else {
     fcs$mod$model <- rlang::exec(paste0("model_", model_methods),
-      X = fcs$mod$train$clean,
-      y = fcs$metadata$dlbclYN,
-      !!!model_parameters,
-      verbose = verbose
+                                 X = fcs$mod$train$clean,
+                                 y = fcs$metadata$dlbclYN,
+                                 !!!model_parameters,
+                                 verbose = verbose
     )
   }
   if (save) {
@@ -230,7 +257,7 @@ score_cv <- function(fcs) {
   pred <- ROCR::prediction(
     fcs$mod$cv$pred,
     matrix(rep(fcs$metadata$dlbclYN, ncol(fcs$mod$cv$pred)),
-      nrow = nrow(fcs$metadata)
+           nrow = nrow(fcs$metadata)
     )
   )
   perf <- tibble::tibble(
@@ -274,7 +301,7 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100) {
           cv_repeats * 100,
         y = .data$count,
         fill = ifelse(.data$key.ground_truth == 1,
-          "DLBCL", "Non-DLBCL"
+                      "DLBCL", "Non-DLBCL"
         )
       )
     ) +
@@ -323,7 +350,7 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
                              standardized = TRUE) {
   . <- "Prevent R CMD CHECK note"
   coefs <- stats::coef(fcs$mod$model$object$glmnet.fit,
-    s = fcs$mod$model$object$lambda.min
+                       s = fcs$mod$model$object$lambda.min
   ) %>%
     as.matrix() %>%
     tibble::as_tibble(rownames = "antibody") %>%

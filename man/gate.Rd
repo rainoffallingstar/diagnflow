@@ -6,37 +6,38 @@
 \usage{
 gate(
   fcs,
+  gating_method = NULL,
+  ...,
   directory = NULL,
   id = NULL,
-  verbose = TRUE,
-  gating_method = NULL,
-  quantiles = c(0.7, 0.8, 0.9),
-  gaterange = c(0, 1000),
-  alpha = NULL,
   QC_plots = FALSE,
-  ...
+  verbose = TRUE,
+  progressbar = FALSE,
+  load = TRUE,
+  save = TRUE
 )
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
 
-\item{directory}{character(1), path to save output to, checked for existence}
+\item{gating_method}{Gating Function evaluated by \code{thresh()}}
 
-\item{id}{Folder name of output folder, folder generated if not existent}
+\item{...}{Parameters passed to \code{thresh()},}
 
-\item{verbose}{Print error messages?}
+\item{directory}{character(1), path to save output to, checked for existence,
+defaults to \code{file.path(fcs$dir, fcs$id$preprocess)}}
 
-\item{gating_method}{Gating Function, TODO}
-
-\item{quantiles}{Quantiles used for quantile gating}
-
-\item{gaterange}{Passed to methods such as ggcyto::gate_mindensity2}
-
-\item{alpha}{Gating parameters as a named list; overwrites quantiles and gaterange}
+\item{id}{Folder name of output folder, folder generated if not existent,
+defaults to \code{gating_method}, saved to \code{fcs$id$gate} concatenated with the
+parameters passed to \code{thresh}}
 
 \item{QC_plots}{Visualize every performed gating step}
 
-\item{...}{Parameters for used gating function, TODO}
+\item{progressbar}{logical(1), display progress bar Y/N}
+
+\item{load}{}
+
+\item{save}{logical(1), Save under \code{file.path(directory, id, "filt")} Y/N}
 }
 \value{
 diagnFCS object
@@ -45,7 +46,8 @@ diagnFCS object
 Wrapper for various flow cytometry gating functions
 }
 \details{
-Gated subpopulations are saved in slot "filt".
+Gated subpopulations are saved in \code{fcs$filt$tubes} and
+\code{fcs$filt$pos}, filter objects in \code{fcs$filt$obj}
 
 The folder specified in id can be identical to the one specified in
 \code{\link[=preprocess]{preprocess()}}, which might be a good idea to keep a clear folder

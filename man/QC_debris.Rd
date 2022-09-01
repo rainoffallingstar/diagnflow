@@ -6,9 +6,10 @@
 \usage{
 QC_debris(
   fcs,
-  modality = "openCyto::gate_mindensity2",
+  modality = "openCyto::gate_mindensity",
   cutoff = 50000,
   slot_in = "clean",
+  scale = 5,
   slot_out = "clean",
   verbose = FALSE,
   QC_plots = FALSE,

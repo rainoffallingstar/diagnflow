@@ -16,6 +16,10 @@ create_QCplot(
   verbose = FALSE,
   slot_in = "clean",
   exclude_n_cells = 0,
+  dens_x = FALSE,
+  dens_y = FALSE,
+  geomrug = FALSE,
+  progressbar = FALSE,
   print_plots = TRUE
 )
 }
@@ -30,8 +34,8 @@ a fluorophore or antibody name}
 \item{tube_pos_stained}{Integer(1), Tube Position in \code{fcs[[slot_in]]}}
 
 \item{filter_names}{character(n), Names under which the filters to be plotted
-are saved in fcs$filt$obj; Beware that this is not the name specified in
-the flowCore::filter call.}
+are saved in \code{fcs$filt$obj[[tube_pos_stained]]}; Beware that this is not
+the name specified in the flowCore::filter call.}
 
 \item{align_scales}{logical(1), Should the y scales be aligned? Calls
 aplot::ylim2}
@@ -45,6 +49,10 @@ aplot::ylim2}
 
 \item{exclude_n_cells}{numeric(1), Exclude n top and n bottom cells in every
 channel, defaults to 0, negative values are ignored}
+
+\item{dens_x, dens_y}{Whether to append a density plot to the x- or y-axis}
+
+\item{geomrug}{Call ggplot2::geom_rug}
 
 \item{print_plots}{logical(1), Print plots}
 }

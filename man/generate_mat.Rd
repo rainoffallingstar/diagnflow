@@ -13,6 +13,7 @@ generate_mat(
   ...,
   own_functions = FALSE,
   verbose = FALSE,
+  progressbar = FALSE,
   save = TRUE
 )
 }

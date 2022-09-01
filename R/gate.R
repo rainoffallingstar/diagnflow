@@ -28,19 +28,23 @@ gate <- function(fcs, gating_method = NULL, ...,
                  load = TRUE, save = TRUE) {
 
   # Gating modality
-  if (length(gating_method) != 1 |
-      !gating_method[[1]] %in% c(
-        "quantile", "norm2", "mindens",
-        "tail", "mindens2", "flowclust1d",
-        "tailstained"
-      )) {
-    stop(paste0(
-      "'",
-      paste0(gating_method, collapse = "', '"),
-      "'", " is not a valid gating method."
-    ))
-  }
-  if (verbose) message("Using gating method \"", gating_method, "\"")
+  if(is.null(gating_method)){
+    gating_method <- "none"
+  } else {
+    if (length(gating_method) != 1 |
+        !gating_method[[1]] %in% c(
+          "quantile", "norm2", "mindens",
+          "tail", "mindens2", "flowclust1d",
+          "tailstained"
+        )) {
+      stop(paste0(
+        "'",
+        paste0(gating_method, collapse = "', '"),
+        "'", " is not a valid gating method."
+      ))
+    }
+    if (verbose) message("Using gating method \"", gating_method, "\"")
+    }
 
   # Checking the output folder
   # Bare minimum of bad value handling
@@ -56,8 +60,13 @@ gate <- function(fcs, gating_method = NULL, ...,
 
   # ID
   id_param <- unlist(rlang::dots_list(...))
-  id_param <- id_param[order(names(id_param))]
-  id_param_col <- paste0(c(names(id_param), id_param), collapse = "_")
+  if (length(id_param) != 0) {
+    names(id_param) <- gsub("_", "", names(id_param))
+    id_param <- id_param[order(names(id_param))]
+    id_param_col <- paste0(c(names(id_param), id_param), collapse = "_")
+  } else {
+    id_param_col <- "noparam"
+  }
 
   if (!is.null(id)) {
     if (is.numeric(id)) id <- as.character(id)
@@ -67,25 +76,31 @@ gate <- function(fcs, gating_method = NULL, ...,
     fcs$id$gate <- file.path(gating_method, id_param_col)
   }
 
+  if(gating_method == "none") fcs$id$gate <- "none"
+
   # Create directory for downstream output
   output_dir <- file.path(directory, fcs$id$gate)
 
   if (save & !dir.exists(file.path(output_dir))) {
-    dir.create(file.path(output_dir))
+    dir.create(file.path(output_dir), recursive = TRUE)
   }
+
+  # --------- Finally exiting if no gating_method was NULL intially ------
+  if(gating_method == "none"){
+    message("Not gating data as gating_method is NULL")
+    return(fcs)}
 
   if (QC_plots & !dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
     dir.create(file.path(output_dir, "filt", "QC_plots"), recursive = TRUE)
   }
 
-
-  if(load & file.exists(file.path(output_dir, "filt.RDS"))){
-    if(verbose) message("Reading in previously saved gated data")
+  if (load & file.exists(file.path(output_dir, "filt.RDS"))) {
+    if (verbose) message("Reading in previously saved gated data")
     fcs$filt <- readRDS(file.path(output_dir, "filt.RDS"))
   } else if (!load | !file.exists(file.path(output_dir, "filt.RDS"))) {
-    if(!file.exists(file.path(output_dir, "filt.RDS"))){
+    if (!file.exists(file.path(output_dir, "filt.RDS"))) {
       message("No previously saved gated data")
-    } else if(!load){
+    } else if (!load) {
       message("Not loading previously saved gated data")
     }
 
@@ -681,13 +696,15 @@ gate <- function(fcs, gating_method = NULL, ...,
       )
       fcs$warnings$thresh <- c(fcs$warnings$thresh, thresh_warnings)
     }
-    if(save){
-      if(verbose) message("Saving gated data")
+    if (save) {
+      if (verbose) message("Saving gated data")
       saveRDS(fcs$filt, file = file.path(output_dir, "filt.RDS"))
     }
   } else {
-    stop("An unexpected error occurred checking ",
-         "whether the data can be loaded from file.")
+    stop(
+      "An unexpected error occurred checking ",
+      "whether the data can be loaded from file."
+    )
   }
 
   # QC
