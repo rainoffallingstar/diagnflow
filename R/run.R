@@ -113,17 +113,25 @@ run_diagnFlow <- function(fcs,
       load = load, save = save, QC_plots = FALSE
     )
 
+
+
+  # Generate matrix
+
   if(is.null(generate_mat_methods)){
     if(verbose) message("Skipping generate_mat() and classify() ",
                         "as generate_mat_methods is NULL")
     return(fcs)}
-  # Generate matrix
+
+  if(is.null(gate_method)) generate_mat_slot_in <- "clean" else{
+    generate_mat_slot_in <- c("filt", "tubes")
+  }
+
   fcs <- rlang::exec(
     .fn = generate_mat,
     fcs = fcs,
     generate_mat_methods = generate_mat_methods,
     !!!generate_mat_params,
-    slot_in = ifelse(is.null(gate_method), "clean", c("filt", "tubes")),
+    slot_in = generate_mat_slot_in,
     verbose = verbose, progressbar = progressbar,
     load = load, save = save
   ) %>%

@@ -10,9 +10,9 @@ run_diagnFlow(
   preprocess_params = NULL,
   gate_method = NULL,
   gate_params = NULL,
-  generate_mat_methods,
+  generate_mat_methods = NULL,
   generate_mat_params = NULL,
-  classify_method,
+  classify_method = NULL,
   classify_params = NULL,
   id_prefix = NULL,
   id = NULL,
@@ -21,7 +21,8 @@ run_diagnFlow(
   progressbar = TRUE,
   directory = NULL,
   load = TRUE,
-  save = TRUE
+  save = TRUE,
+  only_return_id = FALSE
 )
 }
 \arguments{
@@ -67,6 +68,8 @@ parameter Y/N}
 
 \item{save}{logical(1), Save generated data in a folder structure reflecting
 the applied methods and parameters Y/N}
+
+\item{only_return_id}{Just generate the ID and return it}
 }
 \value{
 A diagnFlow with all analysis steps saved in their respondent slots

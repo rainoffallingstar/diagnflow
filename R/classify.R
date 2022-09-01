@@ -14,14 +14,16 @@
 #' @param save Save result of CV as *.RDS
 #' @param folds Number of folds for k-fold CV
 #' @param load Load result of CV from directory
+#' @param progressbar TODO Display progress bar using progressr Y/N
 #'
 #' @return A diagnFCS object
 #' @export
 classify <- function(fcs, classify_method, ...,
-                  id = NULL, directory = NULL,
-                  cv_repeats = 100, folds = 10,
-                  own_functions = FALSE,
-                  verbose = FALSE, load = TRUE, save = TRUE) {
+                     id = NULL, directory = NULL,
+                     cv_repeats = 100,
+                     own_functions = FALSE,
+                     verbose = FALSE, progressbar = FALSE,
+                     load = TRUE, save = TRUE) {
   # TODO Which columns of the tibble in the slot metadat constitute what?
   # -> Either implement parameters for this or impose specific column names in
   # [diagnFCS()]
@@ -73,175 +75,174 @@ classify <- function(fcs, classify_method, ...,
   # Create directory for downstream output
   output_dir <- file.path(directory, fcs$id$classify)
 
-  if(load & dir.exists(file.path(output_dir, "mod", "train"))){
+  if(load & file.exists(file.path(output_dir, "mod", "model.RDS")) &
+     file.exists(file.path(output_dir, "mod", "cv", "pred.RDS"))){
     if(verbose) message("Loading previously generated CV results")
     fcs$mod$cv$pred <- readRDS(file.path(
       output_dir, "mod", "cv", "pred.RDS"
     ))
     fcs$mod$model <- readRDS(file.path(output_dir, "mod", "model.RDS"))
-    return(fcs)
-  }
+  } else {
 
-  if (save & !dir.exists(file.path(output_dir, "mod", "cv"))) {
+    if (save & !dir.exists(file.path(output_dir, "mod", "cv"))) {
+      if (verbose) {
+        message(paste(
+          "Creating folder",
+          file.path(output_dir, "mod", "cv")
+        ))
+      }
+      dir.create(file.path(output_dir, "mod", "cv"), recursive = TRUE)
+    }
+
+    # model function should exist
+    if (!own_functions) {
+      if (verbose) message("Only using functions defined in diagnFlow")
+      classify_method <- match.arg(
+        classify_method, c(
+          "glmnet",
+          "e1071",
+          "nnet",
+          "caret"
+        ),
+        # In difference to generate_mat multiple methods make no sense here
+        # Ensembles will be evaluated in tune()
+        # after all hyperparameters are tuned
+        several.ok = FALSE
+      )
+    } else {
+      if (verbose) message("Using user-defined function")
+      # Checking that these function at least exist
+      stopifnot((exists(paste0("use_", classify_method),
+                        mode = "function"
+      )))
+    }
     if (verbose) {
-      message(paste(
-        "Creating folder",
-        file.path(output_dir, "mod", "cv")
+      message(
+        "Chosen model: ", '"',
+        (classify_method), '"'
+      )
+    }
+
+    # Check missiness in NA
+    tmp_NA <- sapply(fcs$mod$train$clean, function(co) {
+      co %>%
+        is.na() %>%
+        sum()
+    }) != 0
+    if (verbose) {
+      message(
+        'Columns with NA values: "',
+        paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
+               collapse = '", "'
+        ), '"'
+      )
+    }
+    stopifnot(all(!tmp_NA))
+    rm(tmp_NA)
+
+    fu_warnings <- NULL
+    warn_handler <- function(w) {
+      fu_warnings <<- c(fu_warnings, list(w))
+      invokeRestart("muffleWarning")
+    }
+
+    fcs$mod$cv$pred <-
+      withCallingHandlers(
+        {
+          future.apply::future_mapply(function(seed, folds, ...) {
+            # if (verbose) message("Construct k-folds")
+            set.seed(seed)
+            foldno <- sample(rep(seq(folds),
+                                 length = nrow(fcs$mod$train$clean)
+            ))
+
+            # if (verbose) message("Create models")
+            set.seed(seed)
+            cv_model <- lapply(seq(folds), function(i) {
+              rlang::exec(paste0("model_", classify_method),
+                          X = fcs$mod$train$clean[foldno != i, ],
+                          y = fcs$metadata$dlbclYN[foldno != i],
+                          verbose = verbose, ...
+              )
+            })
+
+            # if (verbose) message("Apply generated models")
+            cv_predict <- lapply(seq(folds), function(i) {
+              rlang::exec(
+                function(model_output, newX) {
+                  cv_model[[i]]$model(model_output, newX,
+                                      verbose = verbose
+                  )[foldno == i]
+                },
+                model_output = cv_model[[i]],
+                newX = fcs$mod$train$clean
+              )
+            })
+
+            pred <- numeric()
+            for (i in seq(folds)) {
+              pred[which(foldno == i)] <- cv_predict[[i]]
+            }
+
+            return(pred)
+          },
+          seed = 1:cv_repeats,
+          MoreArgs = list(
+            ...
+          ),
+          future.seed = 453
+          )
+        },
+        warning = warn_handler
+      )
+
+    if (save) {
+      if (verbose) message("Saving output from CV")
+      saveRDS(fcs$mod$cv$pred, file.path(
+        output_dir, "mod", "cv",
+        "pred.RDS"
       ))
     }
-    dir.create(file.path(output_dir, "mod", "cv"), recursive = TRUE)
-  }
 
-  # model function should exist
-  if (!own_functions) {
-    if (verbose) message("Only using functions defined in diagnFlow")
-    classify_method <- match.arg(
-      classify_method, c(
-        "glmnet",
-        "e1071",
-        "nnet",
-        "caret"
-      ),
-      # In difference to generate_mat multiple methods make no sense here
-      # Ensembles will be evaluated in tune()
-      # after all hyperparameters are tuned
-      several.ok = FALSE
-    )
-  } else {
-    if (verbose) message("Using user-defined function")
-    # Checking that these function at least exist
-    stopifnot((exists(paste0("use_", classify_method),
-                      mode = "function"
-    )))
-  }
-  if (verbose) {
-    message(
-      "Chosen model: ", '"',
-      (classify_method), '"'
-    )
-  }
+    # Fit same classifier over all samples
 
-  # Check missiness in NA
-  tmp_NA <- sapply(fcs$mod$train$clean, function(co) {
-    co %>%
-      is.na() %>%
-      sum()
-  }) != 0
-  if (verbose) {
-    message(
-      'Columns with NA values: "',
-      paste0(colnames(fcs$mod$train$clean)[which(tmp_NA)],
-             collapse = '", "'
-      ), '"'
-    )
-  }
-  stopifnot(all(!tmp_NA))
-  rm(tmp_NA)
+    if (length(model_parameters) == 0) {
+      fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
+                                   X = fcs$mod$train$clean,
+                                   y = fcs$metadata$dlbclYN,
+                                   verbose = verbose
+      )
+    } else {
+      fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
+                                   X = fcs$mod$train$clean,
+                                   y = fcs$metadata$dlbclYN,
+                                   !!!model_parameters,
+                                   verbose = verbose
+      )
+    }
+    if (save) {
+      if (verbose) message("Saving classifier learned over all samples")
+      saveRDS(fcs$mod$model, file.path(output_dir, "mod", "model.RDS"))
+    }
 
-  fu_warnings <- NULL
-  warn_handler <- function(w) {
-    fu_warnings <<- c(fu_warnings, list(w))
-    invokeRestart("muffleWarning")
-  }
-
-  fcs$mod$cv$pred <-
-    withCallingHandlers(
-      {
-        future.apply::future_mapply(function(seed, folds, ...) {
-          # if (verbose) message("Construct k-folds")
-          set.seed(seed)
-          foldno <- sample(rep(seq(folds),
-                               length = nrow(fcs$mod$train$clean)
-          ))
-
-          # if (verbose) message("Create models")
-          set.seed(seed)
-          cv_model <- lapply(seq(folds), function(i) {
-            rlang::exec(paste0("model_", classify_method),
-                        X = fcs$mod$train$clean[foldno != i, ],
-                        y = fcs$metadata$dlbclYN[foldno != i],
-                        verbose = verbose, ...
-            )
-          })
-
-          # if (verbose) message("Apply generated models")
-          cv_predict <- lapply(seq(folds), function(i) {
-            rlang::exec(
-              function(model_output, newX) {
-                cv_model[[i]]$model(model_output, newX,
-                                    verbose = verbose
-                )[foldno == i]
-              },
-              model_output = cv_model[[i]],
-              newX = fcs$mod$train$clean
-            )
-          })
-
-          pred <- numeric()
-          for (i in seq(folds)) {
-            pred[which(foldno == i)] <- cv_predict[[i]]
+    if (!is.null(fu_warnings)) {
+      fu_warning_messages <-
+        sapply(fu_warnings, function(wn) wn$message) %>%
+        vctrs::vec_count()
+      message(
+        "! ", length(fu_warnings),
+        " calls to ", paste0("model_", classify_method), " produced warnings !\n",
+        apply(
+          fu_warning_messages, 1,
+          function(ro) {
+            paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
           }
-
-          return(pred)
-        },
-        seed = 1:cv_repeats,
-        MoreArgs = list(
-          folds = folds,
-          ...
-        ),
-        future.seed = 453
-        )
-      },
-      warning = warn_handler
-    )
-
-  if (save) {
-    if (verbose) message("Saving output from CV")
-    saveRDS(fcs$mod$cv$pred, file.path(
-      output_dir, "mod", "cv",
-      "pred.RDS"
-    ))
-  }
-
-  # Fit same classifier over all samples
-
-  if (length(model_parameters) == 0) {
-    fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
-                                 X = fcs$mod$train$clean,
-                                 y = fcs$metadata$dlbclYN,
-                                 verbose = verbose
-    )
-  } else {
-    fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
-                                 X = fcs$mod$train$clean,
-                                 y = fcs$metadata$dlbclYN,
-                                 !!!model_parameters,
-                                 verbose = verbose
-    )
-  }
-  if (save) {
-    if (verbose) message("Saving classifier learned over all samples")
-    saveRDS(fcs$mod$model, file.path(output_dir, "mod", "model.RDS"))
-  }
-
-  if (!is.null(fu_warnings)) {
-    fu_warning_messages <-
-      sapply(fu_warnings, function(wn) wn$message) %>%
-      vctrs::vec_count()
-    message(
-      "! ", length(fu_warnings),
-      " calls to ", paste0("model_", classify_method), " produced warnings !\n",
-      apply(
-        fu_warning_messages, 1,
-        function(ro) {
-          paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
-        }
-      ), "\n",
-      "Please refer to fcs$warnings$", paste0("model_", classify_method), " for all original messages."
-    )
-    fcs$warnings[[paste0("model_", classify_method)]] <-
-      c(fcs$warnings[[paste0("model_", classify_method)]], fu_warnings)
-  }
+        ), "\n",
+        "Please refer to fcs$warnings$", paste0("model_", classify_method), " for all original messages."
+      )
+      fcs$warnings[[paste0("model_", classify_method)]] <-
+        c(fcs$warnings[[paste0("model_", classify_method)]], fu_warnings)
+    }}
 
   return(fcs)
 }
@@ -350,7 +351,7 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100) {
 visualize_glmnet <- function(fcs, restrictto = NULL,
                              standardized = TRUE) {
   . <- "Prevent R CMD CHECK note"
-  coefs <- stats::coef(fcs$mod$model$object$glmnet.fit,
+  coefs <- glmnet::coef.glmnet(fcs$mod$model$object$glmnet.fit,
                        s = fcs$mod$model$object$lambda.min
   ) %>%
     as.matrix() %>%

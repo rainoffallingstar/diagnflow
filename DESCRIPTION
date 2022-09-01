@@ -1,5 +1,5 @@
 Package: diagnFlow
-Title: Machine Learning Framework for Flow Cytometry Data
+Title: Machine Learning Workflow for Clinical Multi-Tube Flow Cytometry Data
 Version: 0.0.1.0000
 Authors@R: 
     person(given = "Johannes",
@@ -7,7 +7,7 @@ Authors@R:
            role = c("aut", "cre"),
            email = "johannes.mammen@med.uni-heidelberg.de",
            comment = c(ORCID = "0000-0002-0749-4360"))
-Description: Provides Preprocessing, Modelling and Cross-Validation Methods for Clinical Flow Cytometry Data.
+Description: Provides an all-in-one Preprocessing, Gating, Modelling and Cross-Validation Workflow for Clinical Multi-Tube Flow Cytometry Data.
 License: file LICENSE
 Encoding: UTF-8
 LazyData: true
@@ -18,12 +18,9 @@ Imports:
     caret,
     dplyr,
     e1071,
-    flowCore,
     flowClust,
     flowStats,
     flowTrans,
-    future,
-    future.apply,
     ggplot2,
     ggcyto,
     ggpubr,
@@ -45,7 +42,8 @@ Imports:
     colorspace,
     openCyto,
     grDevices,
-    gtable
+    gtable,
+    future.apply
 Suggests: 
     rmarkdown,
     knitr,
@@ -53,4 +51,5 @@ Suggests:
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Depends: 
-    R (>= 3.5.0)
+    R (>= 3.5.0),
+    flowCore

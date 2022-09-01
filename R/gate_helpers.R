@@ -514,12 +514,8 @@ lookup_chan <- function(antibody, tubename = NULL, tubepos = NULL) {
 #' @return rectangleGate for gate_method = "quantile"
 thresh <- function(marker, tubepos,
                    rawdata, gate_method = "quantile",
-                   data = NULL, gaterange = 1e3,
-                   quantiles = c(
-                     1 - 10^(-3),
-                     1 - 5 * 10^(-3),
-                     1 - 10^(-2)
-                   )) {
+                   data = NULL, gaterange = NULL,
+                   quantiles = NULL) {
   # Look up fluorophore for antibody
   chan <- lookup_chan(antibody = marker, tubepos = tubepos)
 
@@ -536,7 +532,7 @@ thresh <- function(marker, tubepos,
 
     # Return FilterObject
     # Using rlang::exec to use quasi-quotation of channel name
-    rlang::exec("flowCore::rectangleGate",
+    rlang::exec(flowCore::rectangleGate,
       filterId = marker,
       !!chan := c(filt_thresh, Inf)
     )
@@ -569,7 +565,7 @@ thresh <- function(marker, tubepos,
         thresh(
           marker = marker, tubepos = tubepos,
           rawdata = rawdata, gate_method = "quantile",
-          data = data, gaterange = gaterange, quantiles = quantiles
+          data = data, quantiles = quantiles
         )
       }
     )
@@ -613,7 +609,7 @@ thresh <- function(marker, tubepos,
         thresh(
           marker = marker, tubepos = tubepos,
           rawdata = rawdata, gate_method = "quantile",
-          data = data, gaterange = gaterange, quantiles = quantiles
+          data = data, quantiles = quantiles
         )
       }
     )
