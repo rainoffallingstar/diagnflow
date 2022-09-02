@@ -90,7 +90,7 @@ run_diagnFlow <- function(fcs,
 
   if(verbose) message("Pipeline Code: ", fcs$id$pipeline)
 
-  if(only_return_id) return(fcs$id$pipeline)
+  if(!only_return_id) {
 
   # Preprocess
   fcs <- fcs %>%
@@ -151,6 +151,7 @@ run_diagnFlow <- function(fcs,
   )
 
   # TODO optionally return plots and metrics
+  }
 
   # Return diagnFCS object
   return(fcs)

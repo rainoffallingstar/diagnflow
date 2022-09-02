@@ -44,6 +44,8 @@ create_QCplot <- function(fcs, chan_x, chan_y,
     chan_y <- lookup_chan(chan_y, tubepos = tube_pos_stained)
   }
 
+  if(length(filter_names) == 0) filter_names <- NULL
+
   filter_channels <- sapply(filter_names, lookup_chan,
     tubepos = tube_pos_stained
   )

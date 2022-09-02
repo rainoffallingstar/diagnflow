@@ -79,6 +79,7 @@ validate_diagnFCS <- function(objec) {
   invisible(objec)
 }
 
+#' @method print diagnFCS
 #' @export
 print.diagnFCS <- function(x, ...) {
   # Weirdly roxygen2 doesn't recognise this as a method, which makes the
