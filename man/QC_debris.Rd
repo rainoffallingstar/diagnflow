@@ -27,13 +27,13 @@ QC_debris(
 
 \item{verbose}{logical(1)}
 
+\item{...}{Passed to \code{\link[=create_QCfilt]{create_QCfilt()}}}
+
 \item{QC_plots}{logical(1)}
 
 \item{output_dir}{character(1)}
 
 \item{y_transform}{function, applied to QC plot ggplot object}
-
-\item{cutoff}{numeric(2), used to construct flowCore::rectangleGate if modality == cutoff}
 }
 \value{
 diagnFCS file

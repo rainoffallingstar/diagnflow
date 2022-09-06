@@ -10,8 +10,8 @@ thresh(
   rawdata,
   gate_method = "quantile",
   data = NULL,
-  gaterange = 1000,
-  quantiles = c(1 - 10^(-3), 1 - 5 * 10^(-3), 1 - 10^(-2))
+  gaterange = NULL,
+  quantiles = NULL
 )
 }
 \arguments{

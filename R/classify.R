@@ -12,7 +12,6 @@
 #'   functions in use_methods
 #' @param verbose logical(1), Should the function output progress messages
 #' @param save Save result of CV as *.RDS
-#' @param folds Number of folds for k-fold CV
 #' @param load Load result of CV from directory
 #' @param progressbar TODO Display progress bar using progressr Y/N
 #'

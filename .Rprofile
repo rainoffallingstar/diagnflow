@@ -1,6 +1,3 @@
-
-source("renv/activate.R")
-
 # This will set version specific user library paths to overcome
 # package conflicts when using different R versions.
 #
@@ -26,10 +23,17 @@ if (match != R.home()) {
 
 R_USER_LIB_PATH <- paste0(R_LIB_ROOT, r_version)
 dir.create(R_USER_LIB_PATH, showWarnings = FALSE, recursive = TRUE)
+
 if (!is.element(R_USER_LIB_PATH, .libPaths())) {
-  # .libPaths(c(R_USER_LIB_PATH, .libPaths()))
-  .libPaths(c(.libPaths()[[1]], R_USER_LIB_PATH, .libPaths()[[2]]))
+  libs <- c(R_USER_LIB_PATH, .libPaths())
+} else {
+  libs <- .libPaths()
 }
 
 options(bitmapType = "cairo")
 rm(match, r_version, R_LIB_ROOT, R_USER_LIB_PATH, USERNAME)
+
+source("renv/activate.R")
+
+.libPaths(c(.libPaths()[[1]], libs[[1]], libs[[length(libs)]]),
+          include.site = FALSE)

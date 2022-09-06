@@ -1,6 +1,6 @@
 .onAttach <- function(libname, pkgname) {
   packageStartupMessage(
-    "Welcome to diagnFlow Version 1.0! Get started with ?diagnFlow\n",
+    "Welcome to diagnFlow! Get started with ?diagnFlow\n",
     'Cite as specified in citation("diagnFlow") if possible\n',
     "Feel free to contact me if you encounter any issues"
   )
@@ -41,7 +41,3 @@
 #' @importFrom methods as new
 NULL
 
-#' Lookup Table for markers and channels in our dataset
-#'
-#' @format A data frame
-"lookup_matrix"

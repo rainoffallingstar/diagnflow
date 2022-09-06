@@ -325,13 +325,13 @@ QC_doub2 <- function(fcs,
 #'
 #' @param fcs diagnFCS file
 #' @param modality character(1), method to use to gate out debris in FSC.A, defaults to openCyto::gate_mindensity2
-#' @param cutoff numeric(2), used to construct flowCore::rectangleGate if modality == cutoff
 #' @param slot_in character(1)
 #' @param slot_out character(1)
 #' @param verbose logical(1)
 #' @param QC_plots logical(1)
 #' @param output_dir character(1)
 #' @param y_transform function, applied to QC plot ggplot object
+#' @param ... Passed to [create_QCfilt()]
 #'
 #' @return diagnFCS file
 QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",

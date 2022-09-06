@@ -11,9 +11,9 @@ classify(
   id = NULL,
   directory = NULL,
   cv_repeats = 100,
-  folds = 10,
   own_functions = FALSE,
   verbose = FALSE,
+  progressbar = FALSE,
   load = TRUE,
   save = TRUE
 )
@@ -33,12 +33,12 @@ and \link{generate_mat}- directly passed to the model_ function}
 
 \item{cv_repeats}{Number of cross-validation repeats}
 
-\item{folds}{Number of folds for k-fold CV}
-
 \item{own_functions}{logical(1), Does the user also provide their own
 functions in use_methods}
 
 \item{verbose}{logical(1), Should the function output progress messages}
+
+\item{progressbar}{TODO Display progress bar using progressr Y/N}
 
 \item{load}{Load result of CV from directory}
 
