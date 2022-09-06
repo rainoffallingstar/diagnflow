@@ -380,7 +380,6 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
                          K = 1, usePrior = "no",
                          ...,
                          verbose = verbose,
-                         scale = scale,
                          slot_in = slot_in,
                          filterId = "Debris",
                          filter_name = "Debris"

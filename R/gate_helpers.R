@@ -92,7 +92,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
         geomrug = geomrug, progressbar = progressbar,
         print_plots = print_plots, pb = pb
       ),
-      SIMPLIFY = FALSE
+      SIMPLIFY = FALSE, future.seed=TRUE
     )
   } else { # make two plots
     # Progress Bar
@@ -130,7 +130,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
         geomrug = geomrug, progressbar = progressbar,
         print_plots = print_plots, pb = pb
       ),
-      SIMPLIFY = FALSE
+      SIMPLIFY = FALSE, future.seed=TRUE
     )
   }
 

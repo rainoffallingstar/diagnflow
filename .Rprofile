@@ -37,3 +37,4 @@ source("renv/activate.R")
 
 .libPaths(c(.libPaths()[[1]], libs[[1]], libs[[length(libs)]]),
           include.site = FALSE)
+rm(libs)
