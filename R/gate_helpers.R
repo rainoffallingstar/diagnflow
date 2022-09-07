@@ -47,8 +47,15 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   if(length(filter_names) == 0) filter_names <- NULL
 
   filter_channels <- sapply(filter_names, lookup_chan,
-    tubepos = tube_pos_stained
+                            tubepos = tube_pos_stained
   )
+
+  filtobjs <- lapply(seq_along(flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]])),
+                     function(elemno){
+                       lapply(fcs$filt$obj$tubes[[tube_pos_stained]],
+                              function(filtlis) filtlis[[elemno]])
+                     })
+  names(filtobjs) <- flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]])
 
   if (verbose) {
     message(
@@ -65,34 +72,22 @@ create_QCplot <- function(fcs, chan_x, chan_y,
       max = length(fcs[[slot_in]][[tube_pos_stained]]),
       style = 3
     )}
-    plotlist <- future.apply::future_mapply(
+    plotlist <- mapply( #future.apply::future_mapply(
       create_QCbiplot,
       sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
       ff = fcs[[slot_in]][[tube_pos_stained]],
-      filtobjs = ifelse(is.null(filter_names),
-        rep(NA, length(fcs[[slot_in]][[tube_pos_stained]])),
-        mapply(function(nam) {
-          lapply(
-            fcs$filt$obj$tubes[[tube_pos_stained]],
-            function(fil) fil[[nam]]
-          )
-        }, flowCore::sampleNames(
-          fcs[[slot_in]][[tube_pos_stained]]
-        ),
-        SIMPLIFY = FALSE
-        )
-      ),
-      MoreArgs = list(
-        exclude_n_cells = exclude_n_cells,
-        chan_x = chan_x, chan_y = chan_y,
-        filter_names = filter_names,
-        filter_channels = filter_channels,
-        transform = transform, verbose = verbose,
-        dens_x = dens_x, dens_y = dens_y,
-        geomrug = geomrug, progressbar = progressbar,
-        print_plots = print_plots, pb = pb
-      ),
-      SIMPLIFY = FALSE, future.seed=TRUE
+      filtobj = filtobjs,
+    MoreArgs = list(
+      exclude_n_cells = exclude_n_cells,
+      chan_x = chan_x, chan_y = chan_y,
+      filter_names = filter_names,
+      filter_channels = filter_channels,
+      transform = transform, verbose = verbose,
+      dens_x = dens_x, dens_y = dens_y,
+      geomrug = geomrug, progressbar = progressbar,
+      print_plots = print_plots, pb = pb
+    ),
+    SIMPLIFY = FALSE#, future.seed = TRUE
     )
   } else { # make two plots
     # Progress Bar
@@ -106,19 +101,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
       sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
       unstained = fcs[[slot_in]][[tube_pos_unstained]],
       stained = fcs[[slot_in]][[tube_pos_stained]],
-      filtobjs = ifelse(is.null(filter_names),
-        rep(NA, length(fcs[[slot_in]][[tube_pos_unstained]])),
-        mapply(function(nam) {
-          lapply(
-            fcs$filt$obj$tubes[[tube_pos_stained]],
-            function(fil) fil[[nam]]
-          )
-        }, flowCore::sampleNames(
-          fcs[[slot_in]][[tube_pos_stained]]
-        ),
-        SIMPLIFY = FALSE
-        )
-      ),
+      filtobj = filtobjs,
       MoreArgs = list(
         exclude_n_cells = exclude_n_cells,
         chan_x = chan_x, chan_y = chan_y,
@@ -140,7 +123,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   invisible(plotlist)
 }
 
-create_QCbiplot <- function(sample_names, ff, filtobjs,
+create_QCbiplot <- function(sample_names, ff, filtobj,
                             exclude_n_cells, chan_x, chan_y,
                             filter_names, filter_channels, transform,
                             dens_x = FALSE, dens_y = FALSE,
@@ -168,7 +151,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
   # Plot gates
   for (filter_name in filter_names) {
     plo <- plo +
-      ggcyto::geom_gate(filtobjs[[filter_name]])
+      ggcyto::geom_gate(filtobj[[filter_name]])
 
     # if (dens_x & filter_name == chan_x_orig) {
     #   plo_x <- plo_x +
@@ -286,7 +269,7 @@ create_QCbiplot <- function(sample_names, ff, filtobjs,
   invisible(plo)
 }
 
-create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
+create_QCbiplots <- function(sample_names, unstained, stained, filtobj,
                              exclude_n_cells, chan_x, chan_y,
                              filter_names, filter_channels,
                              transform, align_scales,
@@ -296,7 +279,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
   plot1 <- create_QCbiplot(
     sample_names = sample_names,
     ff = unstained,
-    filtobjs = filtobjs,
+    filtobj = filtobj,
     exclude_n_cells = exclude_n_cells,
     chan_x = chan_x, chan_y = chan_y,
     filter_names = filter_names,
@@ -309,7 +292,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobjs,
   plot2 <- create_QCbiplot(
     sample_names = sample_names,
     ff = stained,
-    filtobjs = filtobjs,
+    filtobj = filtobj,
     exclude_n_cells = exclude_n_cells,
     chan_x = chan_x, chan_y = chan_y,
     filter_names = filter_names,
@@ -367,8 +350,8 @@ create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$") {
         # Maybe unnecessary
         antib <- tibble::as_tibble_row(antib, .name_repair = "unique")
         colnames(antib) <- vctrs::vec_as_names(colnames(antib),
-          repair = "unique",
-          quiet = TRUE
+                                               repair = "unique",
+                                               quiet = TRUE
         )
       }
       return(antib)
@@ -535,8 +518,8 @@ thresh <- function(marker, tubepos,
     # Return FilterObject
     # Using rlang::exec to use quasi-quotation of channel name
     rlang::exec(flowCore::rectangleGate,
-      filterId = marker,
-      !!chan := c(filt_thresh, Inf)
+                filterId = marker,
+                !!chan := c(filt_thresh, Inf)
     )
   } else if (gate_method == "norm2") {
     flowStats::norm2Filter(chan, "FSC.A", filterId = marker)
@@ -553,10 +536,10 @@ thresh <- function(marker, tubepos,
     tryCatch(
       {
         openCyto::gate_mindensity2(data, chan,
-          filterId = marker,
-          gate_range = gaterange,
-          positive = TRUE,
-          pivot = TRUE
+                                   filterId = marker,
+                                   gate_range = gaterange,
+                                   positive = TRUE,
+                                   pivot = TRUE
         )
       },
       error = function(e) {
@@ -576,9 +559,9 @@ thresh <- function(marker, tubepos,
     tryCatch(
       {
         openCyto::gate_tail(data, chan,
-          filterId = marker, strict = FALSE,
-          side = "left", auto_tol = TRUE,
-          positive = TRUE
+                            filterId = marker, strict = FALSE,
+                            side = "left", auto_tol = TRUE,
+                            positive = TRUE
         )
       },
       error = function(e) {
@@ -598,9 +581,9 @@ thresh <- function(marker, tubepos,
     tryCatch(
       {
         openCyto::gate_flowclust_1d(data, chan,
-          filterId = marker,
-          K = 2,
-          cutpoint_method = "min_density"
+                                    filterId = marker,
+                                    K = 2,
+                                    cutpoint_method = "min_density"
         ) %>% suppressMessages()
       },
       error = function(e) {
@@ -620,9 +603,9 @@ thresh <- function(marker, tubepos,
     tryCatch(
       {
         openCyto::gate_mindensity(data, chan,
-          filterId = marker,
-          positive = TRUE,
-          pivot = TRUE
+                                  filterId = marker,
+                                  positive = TRUE,
+                                  pivot = TRUE
         )
       },
       error = function(e) {
