@@ -61,6 +61,97 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   )
   names(filtobjs) <- flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]])
 
+  if(!is.null(tube_pos_unstained)){
+    unstainedtubes <- fcs[[slot_in]][[tube_pos_unstained]]}
+  stainedtubes <- fcs[[slot_in]][[tube_pos_stained]]
+
+  # Transform Data if not transformed and gate based on transrformed data
+  if (slot_in == "data" & # Check 1a: Data not transformed
+      # Check 1b: Gates based on transformed data
+      grepl("_transf_",
+            strsplit(fcs$id$preprocess, "/",
+                     fixed = TRUE)[[1]][[1]])) {
+    # Check 2: Which gates
+    # TODO check channels of filter objects instead of hard-coding filter names
+    if ("Debris" %in% filter_names) {
+      fun_scatter <- regexpr(pattern = "(?<=transf\\.fun\\.scatter_)[^_]*",
+                             fcs$id$preprocess, perl = TRUE) %>%
+        regmatches(fcs$id$preprocess, .)
+      if (!grepl("mclMultiv", fun_scatter)){
+        if(verbose) message("Transforming channels ",
+                            paste(c(chan_x, chan_y)[c(chan_x, chan_y) %in%
+                                                      c("FSC.A", "FSC.H", "SSC.A")],
+                                  sep = ", "),
+                            " using ", fun_scatter, " to match the gate ",
+                            filter_names)
+        stainedtubes <- flowCore::transform(
+          stainedtubes,
+          flowCore::transformList(
+            from = c(chan_x, chan_y)[c(chan_x, chan_y) %in%
+                                       c("FSC.A", "FSC.H", "SSC.A")],
+            to =  c(chan_x, chan_y)[c(chan_x, chan_y) %in%
+                                      c("FSC.A", "FSC.H", "SSC.A")],
+            tfun = do.call(fun_scatter, list()),
+            transformationId = fun_scatter
+          ))
+        if(!is.null(tube_pos_unstained)){
+          unstainedtubes <- flowCore::transform(
+            unstainedtubes,
+            flowCore::transformList(
+              from = c(chan_x, chan_y)[c(chan_x, chan_y) %in%
+                                         c("FSC.A", "FSC.H", "SSC.A")],
+              to =  c(chan_x, chan_y)[c(chan_x, chan_y) %in%
+                                        c("FSC.A", "FSC.H", "SSC.A")],
+              tfun = do.call(fun_scatter, list()),
+              transformationId = fun_scatter
+            ))}
+      } else {
+        if(verbose) message("mclMultiv* transformations are quite cost-intensive",
+                            "and thus not automatially applied here.\n",
+                            "Gates might be plotted wrongly.")
+      }
+    } else {
+      fun_fluor <- regexpr(pattern = "(?<=transf\\.fun\\.fluor_)([^_]*)",
+                           fcs$id$preprocess, perl = TRUE) %>%
+        regmatches(fcs$id$preprocess, .)
+      if (!grepl("mclMultiv", fun_fluor)){
+        if(verbose) message("Transforming channels ",
+                            paste(c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
+                                                      c("FSC.A", "FSC.H", "SSC.A")],
+                                  sep = ", "),
+                            " using ", fun_fluor, " to match the gate ",
+                            filter_names)
+        warning("Automatic transformation of fluorescence channels",
+                "isn't officially supported yet, use with caution.")
+        stainedtubes <- flowCore::transform(
+          stainedtubes,
+          flowCore::transformList(
+            from = c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
+                                       c("FSC.A", "FSC.H", "SSC.A")],
+            to =  c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
+                                      c("FSC.A", "FSC.H", "SSC.A")],
+            tfun = do.call(fun_fluor, list()),
+            transformationId = fun_fluor
+          ))
+        if(!is.null(tube_pos_unstained)){
+          unstainedtubes <- flowCore::transform(
+            unstainedtubes,
+            flowCore::transformList(
+              from = c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
+                                         c("FSC.A", "FSC.H", "SSC.A")],
+              to =  c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
+                                        c("FSC.A", "FSC.H", "SSC.A")],
+              tfun = do.call(fun_fluor, list()),
+              transformationId = fun_fluor
+            ))}
+      } else {
+        if(verbose) message("mclMultiv* transformations are quite cost-intensive",
+                            "and thus not automatially applied here.\n",
+                            "Gates might be plotted wrongly.")
+      }
+    }
+  }
+
   if (verbose) {
     message(
       "Plotting QC plots for ", chan_y_orig, " vs. ",
@@ -81,7 +172,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
     plotlist <- future.apply::future_mapply(
       create_QCbiplot,
       sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
-      ff = fcs[[slot_in]][[tube_pos_stained]],
+      ff = stainedtubes,
       filtobj = filtobjs,
       MoreArgs = list(
         exclude_n_cells = exclude_n_cells,
@@ -106,8 +197,8 @@ create_QCplot <- function(fcs, chan_x, chan_y,
     plotlist <- future.apply::future_mapply(
       create_QCbiplots,
       sample_names = flowCore::sampleNames(fcs[[slot_in]][[tube_pos_stained]]),
-      unstained = fcs[[slot_in]][[tube_pos_unstained]],
-      stained = fcs[[slot_in]][[tube_pos_stained]],
+      unstained = unstainedtubes,
+      stained = stainedtubes,
       filtobj = filtobjs,
       MoreArgs = list(
         exclude_n_cells = exclude_n_cells,
@@ -161,48 +252,6 @@ create_QCbiplot <- function(sample_names, ff, filtobj,
 
   # Plot gates
   for (filter_name in filter_names) {
-
-    # Transform Gate if necessary
-    if (grepl("_transf_",
-              strsplit(fcs$id$preprocess, "/",
-                       fixed = TRUE)[[1]][[1]])) {
-      if (all(names(filtobj[[filter_name]]@parameters) %in%
-              c("FSC.A", "FSC.H", "SSC.A"))) {
-        fun_scatter <- regexpr(pattern = "(?<=transf\\.fun\\.scatter_)[^_]*",
-                               fcs$id$preprocess, perl = TRUE) %>%
-          regmatches(fcs$id$preprocess, .)
-        if (!grepl("mclMultiv", fun_scatter)){
-          if(verbose) message("Transforming gate ", filter_name,
-                              " using: ", fun_scatter)
-          filtobj[[filter_name]] <- ggcyto::transform(
-            filtobj[[filter_name]],
-            flowCore::transformList(
-              from = c("FSC.A", "FSC.H", "SSC.A"),
-              to =  c("FSC.A", "FSC.H", "SSC.A"),
-              tfun = do.call(fun.scatter, list()),
-              transformationId = fun.scatter
-            ))
-        }
-      } else {
-        fun_fluor <- regexpr(pattern = "(?<=transf\\.fun\\.fluor_)([^_]*)",
-                             fcs$id$preprocess, perl = TRUE) %>%
-          regmatches(fcs$id$preprocess, .)
-        if (!grepl("mclMultiv", fun_fluor)){
-          if(verbose) message("Transforming gate ", filter_name,
-                              " using: ", fun_fluor)
-          warning("Automatic transformation is not sufficiently tested yet")
-          filtobj[[filter_name]] <- ggcyto::transform(
-            filtobj[[filter_name]],
-            flowCore::transformList(
-              from = rownames(lookup_matrix[-(1:4),]),
-              to =  rownames(lookup_matrix[-(1:4),]),
-              tfun = do.call(fun.scatter, list()),
-              transformationId = fun.scatter
-            ))
-        }
-      }
-    }
-
     plo <- plo +
       ggcyto::geom_gate(filtobj[[filter_name]])
 
