@@ -470,14 +470,16 @@ QC_transf <- function(fcs,
                       # fun.fluor = "biexponentialTransform",
                       fun.scatter = "mclMultivArcSinh",
                       fun.fluor = "mclMultivBiexp", # "mclMultivBoxCox",
-                      normalise_channels = FALSE,
-                      normalize_channels = normalise_channels,
+                      normalise_scatter = FALSE,
+                      normalize_scatter = normalise_scatter,
+                      normalise_fluor = FALSE,
+                      normalize_fluor = normalise_fluor,
                       normalise_markers = c("CD19", "CD20", "CD3"),
                       normalize_markers = normalise_markers,
                       slot_in = "clean", slot_out = "clean",
                       verbose = FALSE) {
   fcs[[slot_out]] <- fcs[[slot_in]]
-  if (normalize_channels) {
+  if (normalize_scatter) {
     if (verbose) message("Normalizing scatter channels ")
     fcs <- apply_QC2fs(
       fcs = fcs,
@@ -569,7 +571,7 @@ QC_transf <- function(fcs,
     if (verbose) message("Successfully applied flowCore::transform")
   }
 
-  if (normalize_channels) {
+  if (normalize_fluor) {
     if (verbose) {
       message(
         "Normalizing channels ",
