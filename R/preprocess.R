@@ -102,7 +102,8 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
   if (length(id_param) != 0) {
     names(id_param) <- gsub("_", "", names(id_param))
     id_param <- id_param[order(names(id_param))]
-    id_param_col <- paste0(c(names(id_param), id_param), collapse = "_")
+    id_param_col <- paste(names(id_param), id_param,
+                          collapse = "_", sep = "_")
   } else {
     id_param_col <- "noparam"
   }
@@ -251,7 +252,8 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
   if (length(id_param) != 0) {
     names(id_param) <- gsub("_", "", names(id_param))
     id_param <- id_param[order(names(id_param))]
-    id_param_col <- paste0(c(names(id_param), id_param), collapse = "_")
+    id_param_col <- paste(names(id_param), id_param,
+                          collapse = "_", sep = "_")
   } else {
     id_param_col <- "noparam"
   }

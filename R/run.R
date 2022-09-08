@@ -57,25 +57,21 @@ run_diagnFlow <- function(fcs,
     # ID is NULL, generating it from methods and parameters
     id <- paste(
       paste0(preprocess_methods, collapse = ""),
-      gsub(":", "", paste0(c(
-        names(unlist(preprocess_params)),
-        unlist(preprocess_params)
-      ), collapse = "_")),
+      gsub(":", "", paste(
+        names(unlist(preprocess_params)), unlist(preprocess_params),
+        collapse = "_", sep = "_")),
       gate_method,
-      gsub(":", "", paste0(c(
-        names(unlist(gate_params)),
-        unlist(gate_params)
-      ), collapse = "_")),
+      gsub(":", "", paste(
+        names(unlist(gate_params)), unlist(gate_params),
+        collapse = "_", sep = "_")),
       generate_mat_methods,
-      gsub(":", "", paste0(c(
-        names(unlist(generate_mat_params)),
-        unlist(generate_mat_params)
-      ), collapse = "_")),
+      gsub(":", "", paste(
+        names(unlist(generate_mat_params)), unlist(generate_mat_params),
+        collapse = "_", sep = "_")),
       classify_method,
-      gsub(":", "", paste0(c(
-        names(unlist(classify_params)),
-        unlist(classify_params)
-      ), collapse = "_")),
+      gsub(":", "", paste(
+        names(unlist(classify_params)), unlist(classify_params),
+        collapse = "_", sep = "_")),
       sep = "_"
     )
   }
@@ -92,65 +88,65 @@ run_diagnFlow <- function(fcs,
 
   if(!only_return_id) {
 
-  # Preprocess
-  fcs <- fcs %>%
-    rlang::exec(
-      .fn = preprocess,
-      directory = directory,
-      preprocess_methods = preprocess_methods,
-      !!!preprocess_params, own_functions = FALSE,
+    # Preprocess
+    fcs <- fcs %>%
+      rlang::exec(
+        .fn = preprocess,
+        directory = directory,
+        preprocess_methods = preprocess_methods,
+        !!!preprocess_params, own_functions = FALSE,
+        verbose = verbose, progressbar = progressbar,
+        load = load, save = save
+      )
+
+    # Gate
+    fcs <- fcs %>%
+      rlang::exec(
+        .fn = gate,
+        gate_method = gate_method,
+        !!!gate_params,
+        verbose = verbose, progressbar = progressbar,
+        load = load, save = save, QC_plots = FALSE
+      )
+
+
+
+    # Generate matrix
+
+    if(is.null(generate_mat_methods)){
+      if(verbose) message("Skipping generate_mat() and classify() ",
+                          "as generate_mat_methods is NULL")
+      return(fcs)}
+
+    if(is.null(gate_method)) generate_mat_slot_in <- "clean" else{
+      generate_mat_slot_in <- c("filt", "tubes")
+    }
+
+    fcs <- rlang::exec(
+      .fn = generate_mat,
+      fcs = fcs,
+      generate_mat_methods = generate_mat_methods,
+      !!!generate_mat_params,
+      slot_in = generate_mat_slot_in,
+      verbose = verbose, progressbar = progressbar,
+      load = load, save = save
+    ) %>%
+      transform_mat(filt = !is.null(gate_method))
+
+    if(is.null(classify_method)){
+      if(verbose) message("Skipping classify() ",
+                          "as classify_method is NULL.")
+      return(fcs)}
+    # Train classifier
+    fcs <- rlang::exec(
+      .fn = classify, fcs = fcs,
+      classify_method = classify_method, !!!classify_params,
+      cv_repeats = 100, own_functions = FALSE,
       verbose = verbose, progressbar = progressbar,
       load = load, save = save
     )
 
-  # Gate
-  fcs <- fcs %>%
-    rlang::exec(
-      .fn = gate,
-      gate_method = gate_method,
-      !!!gate_params,
-      verbose = verbose, progressbar = progressbar,
-      load = load, save = save, QC_plots = FALSE
-    )
-
-
-
-  # Generate matrix
-
-  if(is.null(generate_mat_methods)){
-    if(verbose) message("Skipping generate_mat() and classify() ",
-                        "as generate_mat_methods is NULL")
-    return(fcs)}
-
-  if(is.null(gate_method)) generate_mat_slot_in <- "clean" else{
-    generate_mat_slot_in <- c("filt", "tubes")
-  }
-
-  fcs <- rlang::exec(
-    .fn = generate_mat,
-    fcs = fcs,
-    generate_mat_methods = generate_mat_methods,
-    !!!generate_mat_params,
-    slot_in = generate_mat_slot_in,
-    verbose = verbose, progressbar = progressbar,
-    load = load, save = save
-  ) %>%
-    transform_mat(filt = !is.null(gate_method))
-
-  if(is.null(classify_method)){
-    if(verbose) message("Skipping classify() ",
-                        "as classify_method is NULL.")
-    return(fcs)}
-  # Train classifier
-  fcs <- rlang::exec(
-    .fn = classify, fcs = fcs,
-    classify_method = classify_method, !!!classify_params,
-    cv_repeats = 100, own_functions = FALSE,
-    verbose = verbose, progressbar = progressbar,
-    load = load, save = save
-  )
-
-  # TODO optionally return plots and metrics
+    # TODO optionally return plots and metrics
   }
 
   # Return diagnFCS object

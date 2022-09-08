@@ -461,8 +461,8 @@ QC_debris <- function(fcs, modality = "openCyto::gate_mindensity",
 #'
 #' @return A diagnFCS object
 QC_transf <- function(fcs,
-                      # fun.scatter = "arcsinh",
-                      # fun.fluor = "biexp",
+                      # fun.scatter = "arcsinhTransform",
+                      # fun.fluor = "biexponentialTransform",
                       fun.scatter = "mclMultivArcSinh",
                       fun.fluor = "mclMultivBiexp", # "mclMultivBoxCox",
                       slot_in = "clean", slot_out = "clean",
@@ -482,16 +482,22 @@ QC_transf <- function(fcs,
     )
   } else {
     fcs <- apply_QC2ff(fcs, function(tube) {
-      transform(flowCore::transformList(flowCore::biexponentialTransform()))
+      flowCore::transform(tube,
+                          flowCore::transformList(
+                            from = c("FSC.A", "FSC.H", "SSC.A"),
+                            to =  c("FSC.A", "FSC.H", "SSC.A"),
+                            tfun = do.call(fun.scatter, list()),
+                            transformationId = fun.scatter
+                          ))
     },
     slot_in = slot_in, slot_out = slot_out, verbose = verbose,
-    return_flowset = TRUE, funname = "flowTrans::flowTrans"
+    return_flowset = TRUE, funname = "flowCore::transform"
     )
   }
   # Apply to channels with antibodies "CD3" and "CD19" in stained tubes
 
   if (verbose) message("Transforming fluorescence channels using ", fun.fluor)
-  if (verbose) message("Applying ", "flowTrans::flowTrans")
+  if (verbose) message("Applying ", fun.fluor)
   fcs$clean <- mapply(function(tube, antibodies) {
     if (any(!is.na(antibodies))) {
       outp <- mapply(
@@ -504,7 +510,13 @@ QC_transf <- function(fcs,
               parameters.only = FALSE
             )$result
           } else {
-            transform()
+            flowCore::transform(ff,
+                                flowCore::transformList(
+                                  from = rownames(lookup_matrix)[!is.na(antibodies)],
+                                  to =  rownames(lookup_matrix)[!is.na(antibodies)],
+                                  tfun = do.call(fun.fluor, list()),
+                                  transformationId = fun.fluor
+                                ))
           }
         },
         ff = tube
@@ -519,7 +531,7 @@ QC_transf <- function(fcs,
   tube = fcs$clean,
   antibodies = as.list(lookup_matrix)
   )
-  if(verbose) message("Successfully applied ", "flowTrans::flowTrans")
+  if(verbose) message("Successfully applied ", fun.fluor)
 
   return(fcs)
 }

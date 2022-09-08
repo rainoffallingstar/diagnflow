@@ -48,7 +48,7 @@ gate <- function(fcs, gate_method = NULL, ...,
       ))
     }
     if (verbose) message("Using gating method \"", gate_method, "\"")
-    }
+  }
 
   # Checking the output folder
   # Bare minimum of bad value handling
@@ -67,7 +67,8 @@ gate <- function(fcs, gate_method = NULL, ...,
   if (length(id_param) != 0) {
     names(id_param) <- gsub("_", "", names(id_param))
     id_param <- id_param[order(names(id_param))]
-    id_param_col <- paste0(c(names(id_param), id_param), collapse = "_")
+    id_param_col <- paste(names(id_param), id_param,
+                          collapse = "_", sep = "_")
   } else {
     id_param_col <- "noparam"
   }
