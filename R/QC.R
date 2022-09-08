@@ -107,8 +107,8 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
       sapply(fu_warnings, function(wn) wn$message) %>%
       vctrs::vec_count()
     message(
-      "! ", length(fu_warnings),
-      " calls to ", funname, " produced warnings !\n",
+      "! The calls to ", funname, " produced", length(fu_warnings),
+      "warnings !\n",
       apply(
         fu_warning_messages, 1,
         function(ro) {
@@ -125,8 +125,8 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
       sapply(fu_messages, function(wn) wn$message) %>%
       vctrs::vec_count()
     message(
-      "! ", length(fu_messages),
-      " calls to ", funname, " produced messages !\n",
+      "! The calls to ", funname, " produced ", length(fu_messages),
+      " messages !\n",
       apply(
         fu_message_texts, 1,
         function(ro) {
