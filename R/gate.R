@@ -53,7 +53,6 @@ gate <- function(fcs, gate_method = NULL, ...,
   # Checking the output folder
   # Bare minimum of bad value handling
   # Directory
-  orig_dir <- directory
   if (!is.null(directory)) {
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
@@ -78,7 +77,7 @@ gate <- function(fcs, gate_method = NULL, ...,
 
   if(!is.null(directory)) {
     fcs$id$gate <- create_id(id_string = fcs$id$gate,
-                             directory = orig_dir,
+                             directory = directory,
                              category = "gate",
                              verbose = verbose)
   }

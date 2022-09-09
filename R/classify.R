@@ -27,8 +27,6 @@ classify <- function(fcs, classify_method, ...,
   # -> Either implement parameters for this or impose specific column names in
   # [diagnFCS()]
 
-  orig_dir <- directory
-
   if (!is.null(directory)) {
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
@@ -69,7 +67,7 @@ classify <- function(fcs, classify_method, ...,
 
   if(!is.null(directory)) {
     fcs$id$classify <- create_id(id_string = fcs$id$classify,
-                                 directory = orig_dir,
+                                 directory = directory,
                                  category = "classify",
                                  verbose = verbose)
   }

@@ -235,7 +235,6 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
                          verbose = FALSE, progressbar = FALSE,
                          load = TRUE, save = TRUE) {
 
-  orig_dir <- directory
   if (!is.null(directory)) {
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
@@ -259,7 +258,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
 
   if(!is.null(directory)) {
     fcs$id$generate_mat <- create_id(id_string = fcs$id$generate_mat,
-                                     directory = orig_dir,
+                                     directory = directory,
                                      category = "generate_mat",
                                      verbose = verbose)
   }
