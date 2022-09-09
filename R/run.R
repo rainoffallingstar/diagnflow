@@ -214,21 +214,20 @@ create_id <- function(id_string, directory, category,
     string2id <- readRDS(file.path(directory,
                                    paste0(category, "_string2id.RDS")))
     # Is the specified string already noted in the table?
-    if(verbose) message(maphash(string2id, function(x,y) print(c(x,y))))
-    id <- utils::gethash(string2id, id_string, nomatch = NULL)
+    id <- string2id[[id_string]]
     if(is.null(id)){
       # hash the string
       if(verbose) message("Hashing string to create ID")
       id <- rlang::exec(hash_fu, id_string)
       # Check if generated hash already present using id2string
       # Append "Z" until no more hash collision
-      while(!is.null(utils::gethash(id2string, id, nomatch = NULL))){
+      while(!is.null(id2string[[id]])){
         if(verbose) message("Hash collision, appending suffix")
         id <- paste0(id, "z")
       }
       # Save in hash table
-      utils::sethash(id2string, id, id_string)
-      utils::sethash(string2id, id_string, id)
+      id2string[[id]] <- id_string
+      string2id[[id_string]] <- id
       # Save hash table to file
       saveRDS(id2string, file.path(directory,
                                    paste0(category, "_id2string.RDS")),
@@ -243,14 +242,14 @@ create_id <- function(id_string, directory, category,
   } else{
     # Create hash table
     if(verbose) message("No previous hashtable found, creating a new one")
-    id2string <- utils::hashtab(type = "identical", size = 1)
-    string2id <- utils::hashtab(type = "identical", size = 1)
+    id2string <- new.env(hash = TRUE)
+    string2id <- new.env(hash = TRUE)
     # hash the string
     if(verbose) message("Hashing string to create ID")
     id <- rlang::exec(hash_fu, id_string)
     # Save in hash table
-    utils::sethash(id2string, id, id_string)
-    utils::sethash(string2id, id_string, id)
+    id2string[[id]] <- id_string
+    string2id[[id_string]] <- id
     # Save hash table to file
     saveRDS(id2string, file.path(directory,
                                  paste0(category, "_id2string.RDS")))
