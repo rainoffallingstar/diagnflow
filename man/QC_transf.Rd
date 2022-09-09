@@ -6,8 +6,14 @@
 \usage{
 QC_transf(
   fcs,
-  fun.scatter = "mclMultivArcSinh",
-  fun.fluor = "mclMultivBiexp",
+  fun_scatter = "mclMultivArcSinh",
+  fun_fluor = "mclMultivBiexp",
+  normalise_scatter = FALSE,
+  normalize_scatter = normalise_scatter,
+  normalise_fluor = FALSE,
+  normalize_fluor = normalise_fluor,
+  normalise_markers = c("CD19", "CD20", "CD3"),
+  normalize_markers = normalise_markers,
   slot_in = "clean",
   slot_out = "clean",
   verbose = FALSE
@@ -16,13 +22,19 @@ QC_transf(
 \arguments{
 \item{fcs}{A diagnFCS object}
 
-\item{fun.scatter, fun.fluor}{Transformation method passed to flowTrans::flowTrans}
+\item{fun_scatter, fun_fluor}{Transformation method passed to
+flowTrans::flowTrans}
+
+\item{normalise_markers}{Antibody names of which channels should be
+normalised if normalise_channels is \code{TRUE}}
 
 \item{slot_in}{Passed to apply_QC2fs}
 
 \item{slot_out}{Passed to apply_QC2fs}
 
 \item{verbose}{Passed to apply_QC2fs}
+
+\item{normalise_channels}{Normalise channels using \code{\link[flowStats:gaussNorm]{flowStats::gaussNorm()}}}
 }
 \value{
 A diagnFCS object

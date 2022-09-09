@@ -7,6 +7,7 @@
 thresh(
   marker,
   tubepos,
+  ...,
   rawdata,
   gate_method = "quantile",
   data = NULL,
@@ -18,6 +19,8 @@ thresh(
 \item{marker}{Antibody}
 
 \item{tubepos}{positon of tube, passed to \code{\link[=lookup_chan]{lookup_chan()}}}
+
+\item{...}{Passed to the called gating method}
 
 \item{rawdata}{Unstained flowFrame}
 

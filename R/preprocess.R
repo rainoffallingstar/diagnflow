@@ -98,18 +98,16 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
     stopifnot(is.character(id) && length(id) == 1)
   }
 
-  id_param <- unlist(QC_param_list)
-  if (length(id_param) != 0) {
-    names(id_param) <- gsub("_", "", names(id_param))
-    id_param <- id_param[order(names(id_param))]
-    id_param_col <- paste(names(id_param), id_param,
-                          collapse = "_", sep = "_")
-  } else {
-    id_param_col <- "noparam"
-  }
+  id_param_col <- params2string(QC_param_list)
 
   fcs$id$preprocess <- file.path(id, id_param_col)
   if(preprocess_methods[1] == "none") fcs$id$preprocess <- "none"
+  if(!is.null(directory)) {
+    fcs$id$preprocess <- create_id(id_string = fcs$id$preprocess,
+                                   directory = directory,
+                                   category = "preprocess",
+                                   verbose = verbose)
+  }
 
   # Create directory for downstream output
   output_dir <- file.path(fcs$dir, fcs$id$preprocess)
@@ -237,6 +235,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
                          verbose = FALSE, progressbar = FALSE,
                          load = TRUE, save = TRUE) {
 
+  orig_dir <- directory
   if (!is.null(directory)) {
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
@@ -248,15 +247,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     directory <- file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)
   }
 
-  id_param <- unlist(rlang::dots_list(...))
-  if (length(id_param) != 0) {
-    names(id_param) <- gsub("_", "", names(id_param))
-    id_param <- id_param[order(names(id_param))]
-    id_param_col <- paste(names(id_param), id_param,
-                          collapse = "_", sep = "_")
-  } else {
-    id_param_col <- "noparam"
-  }
+  id_param_col <- params2string(rlang::dots_list(...))
 
   if (!is.null(id)) {
     if (is.numeric(id)) id <- as.character(id)
@@ -264,6 +255,13 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     fcs$id$generate_mat <- file.path(id, id_param_col)
   } else {
     fcs$id$generate_mat <- file.path(generate_mat_methods, id_param_col)
+  }
+
+  if(!is.null(directory)) {
+    fcs$id$generate_mat <- create_id(id_string = fcs$id$generate_mat,
+                                     directory = orig_dir,
+                                     category = "generate_mat",
+                                     verbose = verbose)
   }
 
   # Create directory for downstream output
@@ -280,106 +278,106 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     )
   } else if (!load |
              !file.exists(file.path(output_dir, "mod", "train", "raw.RDS"))) {
-               if (!file.exists(file.path(output_dir, "mod", "train", "raw.RDS"))) {
-                 message("No previously saved matrix")
-               } else if (!load) {
-                 message("Not loading previously saved matrix")
-               }
+    if (!file.exists(file.path(output_dir, "mod", "train", "raw.RDS"))) {
+      message("No previously saved matrix")
+    } else if (!load) {
+      message("Not loading previously saved matrix")
+    }
 
-               # Run feature extraction
-               if (save & !dir.exists(file.path(output_dir, "mod", "train"))) {
-                 if (verbose) {
-                   message(paste(
-                     "Creating folder",
-                     file.path(output_dir, "mod", "train")
-                   ))
-                 }
-                 dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
-               }
-               # use_ functions should exist
-               if (!own_functions) {
-                 if (verbose) message("Only using functions defined in diagnFlow")
-                 generate_mat_methods <- match.arg(
-                   generate_mat_methods, c(
-                     "binning", "metrics"
-                   ),
-                   several.ok = TRUE
-                 )
-               } else {
-                 if (verbose) message("Using user-defined functions")
-                 # Checking that these function at least exist
-                 stopifnot(all(sapply(paste0("use_", generate_mat_methods), exists,
-                                      mode = "function"
-                 )))
-               }
+    # Run feature extraction
+    if (save & !dir.exists(file.path(output_dir, "mod", "train"))) {
+      if (verbose) {
+        message(paste(
+          "Creating folder",
+          file.path(output_dir, "mod", "train")
+        ))
+      }
+      dir.create(file.path(output_dir, "mod", "train"), recursive = TRUE)
+    }
+    # use_ functions should exist
+    if (!own_functions) {
+      if (verbose) message("Only using functions defined in diagnFlow")
+      generate_mat_methods <- match.arg(
+        generate_mat_methods, c(
+          "binning", "metrics"
+        ),
+        several.ok = TRUE
+      )
+    } else {
+      if (verbose) message("Using user-defined functions")
+      # Checking that these function at least exist
+      stopifnot(all(sapply(paste0("use_", generate_mat_methods), exists,
+                           mode = "function"
+      )))
+    }
 
-               if (verbose & length(generate_mat_methods) != 1) {
-                 message(
-                   "Chosen feature extraction methods: ", '"',
-                   paste(generate_mat_methods, collapse = '", "'), '"'
-                 )
-               }
+    if (verbose & length(generate_mat_methods) != 1) {
+      message(
+        "Chosen feature extraction methods: ", '"',
+        paste(generate_mat_methods, collapse = '", "'), '"'
+      )
+    }
 
-               # Passed parameters
-               # Evaluate and store ... arguments
-               use_parameters <- rlang::list2(...)
-               # better solved in evaluate_grid
-               # TODO resolve redundant structure
-               use_param_list <- lapply(generate_mat_methods, function(nam) {
-                 params <- use_parameters[
-                   stringr::str_detect(names(use_parameters), paste0("^", nam))
-                 ]
-                 # Value Handling for length(params) == 0 necessary?
-                 names(params) <- stringr::str_replace(
-                   names(params),
-                   paste0("^", nam, "_"),
-                   ""
-                 )
-                 return(params)
-               })
-               names(use_param_list) <- generate_mat_methods
+    # Passed parameters
+    # Evaluate and store ... arguments
+    use_parameters <- rlang::list2(...)
+    # better solved in evaluate_grid
+    # TODO resolve redundant structure
+    use_param_list <- lapply(generate_mat_methods, function(nam) {
+      params <- use_parameters[
+        stringr::str_detect(names(use_parameters), paste0("^", nam))
+      ]
+      # Value Handling for length(params) == 0 necessary?
+      names(params) <- stringr::str_replace(
+        names(params),
+        paste0("^", nam, "_"),
+        ""
+      )
+      return(params)
+    })
+    names(use_param_list) <- generate_mat_methods
 
-               # Apply functions
-               fcs$mod$train$raw <- lapply(generate_mat_methods, function(meth) {
-                 if (verbose) message("Applying method: ", meth)
+    # Apply functions
+    fcs$mod$train$raw <- lapply(generate_mat_methods, function(meth) {
+      if (verbose) message("Applying method: ", meth)
 
-                 if (length(use_param_list[[meth]]) == 0) {
-                   apply2ff(
-                     fcs = fcs, fu = paste0("use_", meth),
-                     verbose = verbose, slot_in = slot_in,
-                     progressbar = progressbar
-                   )
-                 } else {
-                   # if(verbose) {
-                   #   message("Passing parameters ")
-                   #   utils::capture.output(utils::str(use_param_list[[meth]]))}
-                   apply2ff(
-                     fcs = fcs, fu = paste0("use_", meth),
-                     !!!use_param_list[[meth]],
-                     verbose = verbose, slot_in = slot_in,
-                     progressbar = progressbar
-                   )
-                 }
-               }) %>%
-                 # TODO Manage multiple methods by appending the method to the column names
-                 dplyr::bind_cols()
+      if (length(use_param_list[[meth]]) == 0) {
+        apply2ff(
+          fcs = fcs, fu = paste0("use_", meth),
+          verbose = verbose, slot_in = slot_in,
+          progressbar = progressbar
+        )
+      } else {
+        # if(verbose) {
+        #   message("Passing parameters ")
+        #   utils::capture.output(utils::str(use_param_list[[meth]]))}
+        apply2ff(
+          fcs = fcs, fu = paste0("use_", meth),
+          !!!use_param_list[[meth]],
+          verbose = verbose, slot_in = slot_in,
+          progressbar = progressbar
+        )
+      }
+    }) %>%
+      # TODO Manage multiple methods by appending the method to the column names
+      dplyr::bind_cols()
 
-               if (save) {
-                 saveRDS(
-                   fcs$mod$train$raw,
-                   file.path(output_dir, "mod", "train", "raw.RDS")
-                 )
-               }
-               if (verbose) message("Matrix with extracted features generated",
-                                    ifelse(save, " and saved to file", ""))
-             } else {
-               stop(
-                 "An unexpected error occurred checking ",
-                 "whether the data can be loaded from file."
-               )
-             }
+    if (save) {
+      saveRDS(
+        fcs$mod$train$raw,
+        file.path(output_dir, "mod", "train", "raw.RDS")
+      )
+    }
+    if (verbose) message("Matrix with extracted features generated",
+                         ifelse(save, " and saved to file", ""))
+  } else {
+    stop(
+      "An unexpected error occurred checking ",
+      "whether the data can be loaded from file."
+    )
+  }
 
-             return(fcs)
+  return(fcs)
 }
 
 #' Transform the matrix generated in generate_mat

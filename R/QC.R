@@ -499,7 +499,7 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 #' https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-11-546#Sec12
 #'
 #' @param fcs A diagnFCS object
-#' @param fun.scatter,fun.fluor Transformation method passed to
+#' @param fun_scatter,fun_fluor Transformation method passed to
 #'   flowTrans::flowTrans
 #' @param normalise_channels Normalise channels using [flowStats::gaussNorm()]
 #' @param normalise_markers Antibody names of which channels should be
@@ -510,10 +510,10 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 #'
 #' @return A diagnFCS object
 QC_transf <- function(fcs,
-                      # fun.scatter = "arcsinhTransform",
-                      # fun.fluor = "biexponentialTransform",
-                      fun.scatter = "mclMultivArcSinh",
-                      fun.fluor = "mclMultivBiexp", # "mclMultivBoxCox",
+                      # fun_scatter = "arcsinhTransform",
+                      # fun_fluor = "biexponentialTransform",
+                      fun_scatter = "mclMultivArcSinh",
+                      fun_fluor = "mclMultivBiexp", # "mclMultivBoxCox",
                       normalise_scatter = FALSE,
                       normalize_scatter = normalise_scatter,
                       normalise_fluor = FALSE,
@@ -536,11 +536,11 @@ QC_transf <- function(fcs,
     )
   }
 
-  if (verbose) message("Transforming scatter channels using ", fun.scatter)
-  if (grepl("mclMultiv", fun.scatter)) {
+  if (verbose) message("Transforming scatter channels using ", fun_scatter)
+  if (grepl("mclMultiv", fun_scatter)) {
     # Apply to scatter channels of all tubes
     fcs <- apply_QC2ff(fcs, function(tube) {
-      flowTrans::flowTrans(tube, fun.scatter,
+      flowTrans::flowTrans(tube, fun_scatter,
                            c("FSC.A", "FSC.H", "SSC.A"),
                            n2f = FALSE,
                            parameters.only = FALSE
@@ -556,8 +556,8 @@ QC_transf <- function(fcs,
         flowCore::transformList(
           from = c("FSC.A", "FSC.H", "SSC.A"),
           to = c("FSC.A", "FSC.H", "SSC.A"),
-          tfun = do.call(fun.scatter, list()),
-          transformationId = fun.scatter
+          tfun = do.call(fun_scatter, list()),
+          transformationId = fun_scatter
         )
       )
     },
@@ -567,8 +567,8 @@ QC_transf <- function(fcs,
   }
   # Apply to channels with antibodies "CD3" and "CD19" in stained tubes
 
-  if (verbose) message("Transforming fluorescence channels using ", fun.fluor)
-  if (grepl("mclMultiv", fun.fluor)) {
+  if (verbose) message("Transforming fluorescence channels using ", fun_fluor)
+  if (grepl("mclMultiv", fun_fluor)) {
     if (verbose) message("Applying flowTrans::flowTrans")
   } else {
     if (verbose) message("Applying flowCore::transform")
@@ -577,9 +577,9 @@ QC_transf <- function(fcs,
     if (any(!is.na(antibodies))) {
       outp <- mapply(
         function(ff) {
-          if (grepl("mclMultiv", fun.fluor)) {
+          if (grepl("mclMultiv", fun_fluor)) {
             flowTrans::flowTrans(
-              ff, fun.fluor,
+              ff, fun_fluor,
               rownames(lookup_matrix)[!is.na(antibodies)],
               n2f = FALSE,
               parameters.only = FALSE
@@ -590,8 +590,8 @@ QC_transf <- function(fcs,
               flowCore::transformList(
                 from = rownames(lookup_matrix)[!is.na(antibodies)],
                 to = rownames(lookup_matrix)[!is.na(antibodies)],
-                tfun = do.call(fun.fluor, list()),
-                transformationId = fun.fluor
+                tfun = do.call(fun_fluor, list()),
+                transformationId = fun_fluor
               )
             )
           }
@@ -609,7 +609,7 @@ QC_transf <- function(fcs,
   antibodies = as.list(lookup_matrix)
   )
 
-  if (grepl("mclMultiv", fun.fluor)) {
+  if (grepl("mclMultiv", fun_fluor)) {
     if (verbose) message("Successfully applied flowTrans::flowTrans")
   } else {
     if (verbose) message("Successfully applied flowCore::transform")

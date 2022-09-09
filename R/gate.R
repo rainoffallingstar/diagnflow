@@ -53,6 +53,7 @@ gate <- function(fcs, gate_method = NULL, ...,
   # Checking the output folder
   # Bare minimum of bad value handling
   # Directory
+  orig_dir <- directory
   if (!is.null(directory)) {
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
@@ -63,15 +64,7 @@ gate <- function(fcs, gate_method = NULL, ...,
   }
 
   # ID
-  id_param <- unlist(rlang::dots_list(...))
-  if (length(id_param) != 0) {
-    names(id_param) <- gsub("_", "", names(id_param))
-    id_param <- id_param[order(names(id_param))]
-    id_param_col <- paste(names(id_param), id_param,
-                          collapse = "_", sep = "_")
-  } else {
-    id_param_col <- "noparam"
-  }
+  id_param_col <- params2string(rlang::dots_list(...))
 
   if (!is.null(id)) {
     if (is.numeric(id)) id <- as.character(id)
@@ -82,6 +75,13 @@ gate <- function(fcs, gate_method = NULL, ...,
   }
 
   if(gate_method == "none") fcs$id$gate <- "none"
+
+  if(!is.null(directory)) {
+    fcs$id$gate <- create_id(id_string = fcs$id$gate,
+                             directory = orig_dir,
+                             category = "gate",
+                             verbose = verbose)
+  }
 
   # Create directory for downstream output
   output_dir <- file.path(directory, fcs$id$gate)

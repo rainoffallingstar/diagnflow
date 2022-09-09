@@ -6,7 +6,7 @@
 \usage{
 QC_debris(
   fcs,
-  modality = "openCyto::gate_mindensity",
+  modality = "flowStats::lymphGate",
   slot_in = "clean",
   slot_out = "clean",
   verbose = FALSE,
@@ -19,7 +19,8 @@ QC_debris(
 \arguments{
 \item{fcs}{diagnFCS file}
 
-\item{modality}{character(1), method to use to gate out debris in FSC.A, defaults to openCyto::gate_mindensity2}
+\item{modality}{character(1), method to use to gate out debris in FSC.A,
+defaults to flowStats::lymphGate}
 
 \item{slot_in}{character(1)}
 

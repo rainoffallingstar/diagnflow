@@ -27,6 +27,8 @@ classify <- function(fcs, classify_method, ...,
   # -> Either implement parameters for this or impose specific column names in
   # [diagnFCS()]
 
+  orig_dir <- directory
+
   if (!is.null(directory)) {
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
@@ -54,15 +56,8 @@ classify <- function(fcs, classify_method, ...,
     )
   }
 
-  id_param <- unlist(model_parameters)
-  if (length(id_param) != 0) {
-    names(id_param) <- gsub("_", "", names(id_param))
-    id_param <- id_param[order(names(id_param))]
-    id_param_col <- paste(names(id_param), id_param,
-                          collapse = "_", sep = "_")
-  } else {
-    id_param_col <- "noparam"
-  }
+
+  id_param_col <- params2string(model_parameters)
 
   if (!is.null(id)) {
     if (is.numeric(id)) id <- as.character(id)
@@ -70,6 +65,13 @@ classify <- function(fcs, classify_method, ...,
     fcs$id$classify <- file.path(id, id_param_col)
   } else {
     fcs$id$classify <- file.path(classify_method, id_param_col)
+  }
+
+  if(!is.null(directory)) {
+    fcs$id$classify <- create_id(id_string = fcs$id$classify,
+                                 directory = orig_dir,
+                                 category = "classify",
+                                 verbose = verbose)
   }
 
   # Create directory for downstream output
@@ -352,7 +354,7 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
                              standardized = TRUE) {
   . <- "Prevent R CMD CHECK note"
   coefs <- glmnet::coef.glmnet(fcs$mod$model$object$glmnet.fit,
-                       s = fcs$mod$model$object$lambda.min
+                               s = fcs$mod$model$object$lambda.min
   ) %>%
     as.matrix() %>%
     tibble::as_tibble(rownames = "antibody") %>%
