@@ -100,13 +100,12 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
             if (!is.null(filter_name)) filts <- filts[[filter_name]]
             outp <- future.apply::future_mapply(function(elem, filt) {
               fu(elem, filt)
-            }, tube, filts) %>%
+            }, tube, filts, future.seed = TRUE) %>%
               flowCore::flowSet()
             flowCore::sampleNames(outp) <- flowCore::sampleNames(tube)
             return(outp)
           }, fcs[[slot_in]],
-          filter_list,
-          future.seed = TRUE
+          filter_list
         )
       },
       warning = warn_handler,
