@@ -6,9 +6,9 @@
 \usage{
 QC_transf(
   fcs,
-  fun_scatter = "mclMultivArcSinh",
+  fun_scatter = NULL,
   fun_scatter_params = list(),
-  fun_fluor = "mclMultivBiexp",
+  fun_fluor = NULL,
   fun_fluor_params = list(),
   normalise_scatter = FALSE,
   normalize_scatter = normalise_scatter,
@@ -38,11 +38,11 @@ should be normalised if normalise_channels is \code{TRUE}}
 
 \item{normalize_markers}{Markers to normalize if \code{normalize_fluor} is \code{TRUE}}
 
-\item{slot_in}{Passed to apply_QC2fs}
+\item{slot_in}{Passed to \code{\link[=apply_QC2fs]{apply_QC2fs()}}}
 
-\item{slot_out}{Passed to apply_QC2fs}
+\item{slot_out}{Passed to \code{\link[=apply_QC2fs]{apply_QC2fs()}}}
 
-\item{verbose}{Passed to apply_QC2fs}
+\item{verbose}{Passed to \code{\link[=apply_QC2fs]{apply_QC2fs()}}}
 }
 \value{
 A diagnFCS object

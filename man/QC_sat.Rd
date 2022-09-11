@@ -6,7 +6,7 @@
 \usage{
 QC_sat(
   fcs,
-  cutoff = 0.001,
+  cutoff = 262144 - 0.001 * 262144,
   channels = c("FSC.A", "SSC.A"),
   slot_in = "clean",
   slot_out = "clean",

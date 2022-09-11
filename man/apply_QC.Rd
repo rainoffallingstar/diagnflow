@@ -23,6 +23,7 @@ apply_QC2fs(
   fcs,
   fu,
   ...,
+  funname = NULL,
   slot_in = "clean",
   slot_out = "clean",
   verbose = FALSE
