@@ -95,10 +95,10 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
   } else {
     fcs[[slot_out]] <- withCallingHandlers(
       {
-        future.apply::future_mapply(
+        mapply(
           function(tube, filts) {
             if (!is.null(filter_name)) filts <- filts[[filter_name]]
-            outp <- mapply(function(elem, filt) {
+            outp <- future.apply::future_mapply(function(elem, filt) {
               fu(elem, filt)
             }, tube, filts) %>%
               flowCore::flowSet()
