@@ -47,7 +47,7 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
   if (is.null(funname)) funname <- as.character(substitute(fu))
   if (paste0(funname, collapse = "") == "fu") funname <- "function"
   # Use that bit of purrr magic (esp. anonymous functions)
-  fu <- purrr::as_mapper(fu)
+  fu <- rlang::as_function(fu)
   if (verbose) message("Applying ", funname)
   # Create slot structure
   for (i in seq_along(slot_out)) {
@@ -137,15 +137,15 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
   return(fcs)
 }
 #' @describeIn apply_QC Apply the function directly to the flowSets in the slot
-apply_QC2fs <- function(fcs, fu,
+apply_QC2fs <- function(fcs, fu, funname = NULL,
                         ...,
                         slot_in = "clean",
                         slot_out = "clean",
                         verbose = FALSE) {
-  funname <- as.character(substitute(fu))
-  # Use that bit of purrr magic (esp. anonymous functions)
+  if(is.null(funname)) funname <- as.character(substitute(fu))
   if (paste0(funname, collapse = "") == "fu") funname <- "function"
-  fu <- purrr::as_mapper(fu)
+  # Use that bit of purrr magic (esp. anonymous functions)
+  fu <- rlang::as_function(fu)
   if (verbose) message("Applying ", funname)
   fcs[[slot_out]] <- future.apply::future_lapply(
     fcs[[slot_in]],
@@ -500,20 +500,25 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 #'
 #' @param fcs A diagnFCS object
 #' @param fun_scatter,fun_fluor Transformation method passed to
-#'   flowTrans::flowTrans
-#' @param normalise_channels Normalise channels using [flowStats::gaussNorm()]
-#' @param normalise_markers Antibody names of which channels should be
-#'   normalised if normalise_channels is `TRUE`
-#' @param slot_in Passed to apply_QC2fs
-#' @param slot_out Passed to apply_QC2fs
-#' @param verbose Passed to apply_QC2fs
+#'   [flowCore::transform()] [flowTrans::flowTrans()] if `grepl("mclMultiv",
+#'   fun)` is `TRUE`
+#' @param fun_scatter_params,fun_fluor_params Transformation method passed to
+#'   [flowCore::transform()] if `grepl("mclMultiv", fun)` is `FALSE`
+#' @param normalise_scatter,normalise_fluor, Antibody names of which channels
+#'   should be normalised if normalise_channels is `TRUE`
+#' @param normalize_scatter,normalize_fluor Default to `normalise_scatter` /
+#'   `normalise_fluor` respectively, equivalent
+#' @param normalize_markers Markers to normalize if `normalize_fluor` is `TRUE`
+#' @param slot_in Passed to [apply_QC2fs()]
+#' @param slot_out Passed to [apply_QC2fs()]
+#' @param verbose Passed to [apply_QC2fs()]
 #'
 #' @return A diagnFCS object
 QC_transf <- function(fcs,
-                      # fun_scatter = "arcsinhTransform",
-                      # fun_fluor = "biexponentialTransform",
                       fun_scatter = "mclMultivArcSinh",
-                      fun_fluor = "mclMultivBiexp", # "mclMultivBoxCox",
+                      fun_scatter_params = list(),
+                      fun_fluor = "mclMultivBiexp",
+                      fun_fluor_params = list(),
                       normalise_scatter = FALSE,
                       normalize_scatter = normalise_scatter,
                       normalise_fluor = FALSE,
@@ -550,13 +555,13 @@ QC_transf <- function(fcs,
     return_flowset = TRUE, funname = "flowTrans::flowTrans"
     )
   } else {
-    fcs <- apply_QC2ff(fcs, function(tube) {
+    fcs <- apply_QC2fs(fcs, function(tube, ...) {
       flowCore::transform(
         tube,
         flowCore::transformList(
           from = c("FSC.A", "FSC.H", "SSC.A"),
           to = c("FSC.A", "FSC.H", "SSC.A"),
-          tfun = do.call(fun_scatter, list()),
+          tfun = do.call(fun_scatter, fun_scatter_params),
           transformationId = fun_scatter
         )
       )
@@ -568,38 +573,57 @@ QC_transf <- function(fcs,
   # Apply to channels with antibodies "CD3" and "CD19" in stained tubes
 
   if (verbose) message("Transforming fluorescence channels using ", fun_fluor)
-  if (grepl("mclMultiv", fun_fluor)) {
+
+  is_flowtrans <- grepl("mclMultiv", fun_fluor)
+  # is_flowcore <- grepl("Transform$", fun_fluor)
+  # is_flowWorkspace <- grepl("^flowWorkspace::", fun_fluor)
+
+  if (is_flowtrans) {
     if (verbose) message("Applying flowTrans::flowTrans")
   } else {
     if (verbose) message("Applying flowCore::transform")
   }
+
+  if(is.character(fun_fluor)) transfun <- str2lang(fun_fluor)
+  transfun <- rlang::exec(transfun, !!!fun_fluor_params)
+
   fcs[[slot_out]] <- mapply(function(tube, antibodies) {
     if (any(!is.na(antibodies))) {
-      outp <- mapply(
-        function(ff) {
-          if (grepl("mclMultiv", fun_fluor)) {
+      if (is_flowtrans) {
+        outp <- mapply(
+          function(ff) {
             flowTrans::flowTrans(
               ff, fun_fluor,
               rownames(lookup_matrix)[!is.na(antibodies)],
               n2f = FALSE,
               parameters.only = FALSE
             )$result
-          } else {
-            flowCore::transform(
-              ff,
-              flowCore::transformList(
-                from = rownames(lookup_matrix)[!is.na(antibodies)],
-                to = rownames(lookup_matrix)[!is.na(antibodies)],
-                tfun = do.call(fun_fluor, list()),
-                transformationId = fun_fluor
-              )
-            )
-          }
-        },
-        ff = tube
-      ) %>%
-        as("flowSet")
-      flowCore::sampleNames(outp) <- flowCore::sampleNames(tube)
+          }, ff = tube
+        ) %>%
+          as("flowSet")
+        flowCore::sampleNames(outp) <- flowCore::sampleNames(tube)
+      }  else {
+        if(fun_fluor == "biexponentialTransform"){
+          warning("Parameters not automatically adjusted,",
+                  "artefacts such as splitting of populations around 0 possible")
+          # Adjust parameter w
+          smallest_val <- mapply(
+            function(elem) apply(elem@exprs, 2, min), tube) %>%
+            apply(2, min)
+          # TODO Create transfun as list with element for each channel
+          # lapply()
+        }
+
+        outp <- flowCore::transform(
+          tube,
+          flowCore::transformList(
+            from = rownames(lookup_matrix)[!is.na(antibodies)],
+            to = rownames(lookup_matrix)[!is.na(antibodies)],
+            tfun = transfun,
+            transformationId = fun_fluor
+          )
+        )
+      }
       return(outp)
     } else {
       return(tube)
@@ -609,7 +633,7 @@ QC_transf <- function(fcs,
   antibodies = as.list(lookup_matrix)
   )
 
-  if (grepl("mclMultiv", fun_fluor)) {
+  if (is_flowtrans) {
     if (verbose) message("Successfully applied flowTrans::flowTrans")
   } else {
     if (verbose) message("Successfully applied flowCore::transform")
@@ -640,5 +664,59 @@ QC_transf <- function(fcs,
     )
   }
 
+  return(fcs)
+}
+
+#' Remove outliers
+#'
+#' @param fcs
+#' @param lower_quantile Quantile used to identify cells to be removed on the
+#'   left-side of each flowFrame, defaults to 0
+#' @param upper_quantile Quantile used to identify cells to be removed on the
+#'   left-side of each flowFrame, defaults to 1
+#' @param slot_in Slot with data to be used
+#' @param slot_out Slot to save data to
+#' @param verbose Print progress messages
+#'
+#' @return
+QC_outlier <- function(fcs, lower_quantile = 0, upper_quantile = 1,
+                       slot_in = "clean", slot_out = "clean",
+                       verbose = TRUE){
+  if(lower_quantile < 0 | lower_quantile > 1){
+    stop("Parameter lower_quantile must be in [0,1]")
+  } else if (lower_quantile != 0){
+    if(verbose) message("Discarding cells below ", lower_quantile*100,
+                        "% quantile")}
+  if(upper_quantile < 0 | upper_quantile > 1){
+    stop("Parameter upper_quantile must be in [0,1]")
+  } else if(upper_quantile != 1){
+    if(verbose) message("Discarding cells over ", upper_quantile*100,
+                        "% quantile")}
+
+  fcs[[slot_out]] <- mapply(function(tube, antibodies) {
+    if (any(!is.na(antibodies))) {
+      # Create Named List of Filters
+      filterlis <- mapply(function(nam, elem){
+        # - Create cutoff
+        cutoffs <- elem@exprs[,!is.na(antibodies)] %>%
+          apply(2, function(chan) c(
+            ifelse(lower_quantile == 0,
+                   -Inf, stats::quantile(chan, lower_quantile)),
+            ifelse(upper_quantile == 1,
+                   Inf, stats::quantile(chan, upper_quantile))),
+            simplify = FALSE)
+        # - Create filter
+        flowCore::rectangleGate(cutoffs, filterId = "Outliers")
+      }, sampleNames(tube), tube, SIMPLIFY = FALSE)
+      # Subset flowSet
+      outp <- flowCore::Subset(tube, subset = filterlis)
+      return(outp)
+    } else {
+      return(tube)
+    }
+  },
+  tube = fcs[[slot_in]],
+  antibodies = as.list(lookup_matrix)
+  )
   return(fcs)
 }

@@ -34,7 +34,7 @@ gate <- function(fcs, gate_method = NULL, ...,
   # Gating modality
   if(is.null(gate_method)){
     gate_method <- "none"
-  } else {
+  } else if (gate_method != "none") {
     if (length(gate_method) != 1 |
         !gate_method[[1]] %in% c(
           "quantile", "norm2", "mindens",
@@ -69,17 +69,19 @@ gate <- function(fcs, gate_method = NULL, ...,
     if (is.numeric(id)) id <- as.character(id)
     stopifnot(is.character(id) && length(id) == 1)
     fcs$id$gate <- file.path(id, id_param_col)
+
+    if(gate_method == "none") fcs$id$gate <- "none"
   } else {
     fcs$id$gate <- file.path(gate_method, id_param_col)
-  }
 
-  if(gate_method == "none") fcs$id$gate <- "none"
+    if(gate_method == "none") fcs$id$gate <- "none"
 
-  if(!is.null(directory)) {
-    fcs$id$gate <- create_id(id_string = fcs$id$gate,
-                             directory = directory,
-                             category = "gate",
-                             verbose = verbose)
+    if(load | save) {
+      fcs$id$gate <- create_id(id_string = fcs$id$gate,
+                               directory = directory,
+                               category = "gate",
+                               verbose = verbose)
+    }
   }
 
   # Create directory for downstream output
@@ -688,8 +690,9 @@ gate <- function(fcs, gate_method = NULL, ...,
         sapply(thresh_warnings, function(wn) wn$message) %>%
         vctrs::vec_count()
       message(
-        "! ", length(thresh_warnings),
-        " calls to diagnFlow::thresh() produced warnings !\n",
+        "! The calls to diagnFlow::thresh() produced ",
+        length(thresh_warnings),
+        " warnings !\n",
         apply(
           thesh_warning_messages, 1,
           function(ro) {

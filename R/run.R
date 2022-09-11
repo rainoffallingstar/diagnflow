@@ -66,7 +66,7 @@ run_diagnFlow <- function(fcs,
       params2string(classify_params),
       sep = "_"
     )
-    if(!is.null(directory)) {
+    if(load | save) {
       id <- create_id(id_string = id,
                       directory = directory,
                       category = "pipeline",
@@ -90,7 +90,7 @@ run_diagnFlow <- function(fcs,
     fcs <- fcs %>%
       rlang::exec(
         .fn = preprocess,
-        directory = directory,
+        directory = directory, id = id,
         preprocess_methods = preprocess_methods,
         !!!preprocess_params, own_functions = FALSE,
         verbose = verbose, progressbar = progressbar,
@@ -100,7 +100,7 @@ run_diagnFlow <- function(fcs,
     # Gate
     fcs <- fcs %>%
       rlang::exec(
-        .fn = gate,
+        .fn = gate, id = id,
         gate_method = gate_method,
         !!!gate_params,
         verbose = verbose, progressbar = progressbar,
@@ -113,38 +113,40 @@ run_diagnFlow <- function(fcs,
     if(is.null(generate_mat_methods)){
       if(verbose) message("Skipping generate_mat() and classify() ",
                           "as generate_mat_methods is NULL")
-      return(fcs)}
+      return(fcs)
+    } else {
 
-    if(is.null(gate_method)) generate_mat_slot_in <- "clean" else{
-      generate_mat_slot_in <- c("filt", "tubes")
-    }
+      if(is.null(gate_method)) generate_mat_slot_in <- "clean" else{
+        generate_mat_slot_in <- c("filt", "tubes")
+      }
 
-    fcs <- rlang::exec(
-      .fn = generate_mat,
-      fcs = fcs,
-      generate_mat_methods = generate_mat_methods,
-      !!!generate_mat_params,
-      slot_in = generate_mat_slot_in,
-      verbose = verbose, progressbar = progressbar,
-      load = load, save = save
-    ) %>%
-      transform_mat(filt = !is.null(gate_method))
+      fcs <- rlang::exec(
+        .fn = generate_mat,
+        fcs = fcs,
+        generate_mat_methods = generate_mat_methods,
+        !!!generate_mat_params, id = id,
+        slot_in = generate_mat_slot_in,
+        verbose = verbose, progressbar = progressbar,
+        load = load, save = save
+      ) %>%
+        transform_mat(filt = !is.null(gate_method))
 
-    if(is.null(classify_method)){
-      if(verbose) message("Skipping classify() ",
-                          "as classify_method is NULL.")
-      return(fcs)}
-    # Train classifier
-    fcs <- rlang::exec(
-      .fn = classify, fcs = fcs,
-      classify_method = classify_method, !!!classify_params,
-      cv_repeats = 100, own_functions = FALSE,
-      verbose = verbose, progressbar = progressbar,
-      load = load, save = save
-    )
+      if(is.null(classify_method)){
+        if(verbose) message("Skipping classify() ",
+                            "as classify_method is NULL.")
+        return(fcs)
+      } else {
+        # Train classifier
+        fcs <- rlang::exec(
+          .fn = classify, fcs = fcs, id = id,
+          classify_method = classify_method, !!!classify_params,
+          cv_repeats = 100, own_functions = FALSE,
+          verbose = verbose, progressbar = progressbar,
+          load = load, save = save
+        )
 
-    # TODO optionally return plots and metrics
-  }
+        # TODO optionally return plots and metrics
+      }}}
 
   # Return diagnFCS object
   return(fcs)
@@ -161,11 +163,9 @@ params2string <- function(params){
   if (length(params) == 0 | is.null(params)) {
     return("noparam")
   } else {
-    # Order the values of each parameter and
-    # then transform them to a named character vector
-    unlis <- unlist(lapply(params, function(param){
-      if(is.list(param)) lapply(param, sort) else sort(param)
-    }))
+    # Transform the values to a named character vector
+    # TODO Sort values if character vector is a list to prevent unnecessary reruns
+    unlis <- unlist(params)
     # Order unlis based on names
     unlis <- unlis[order(names(unlis))]
     # return concatenated character vector

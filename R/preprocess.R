@@ -53,8 +53,8 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
       if (verbose) message("Only using functions defined in diagnFlow")
       preprocess_methods <- match.arg(
         preprocess_methods, c(
-          "comp", "sat",
-          "debris", "doub", "doub2", "transf"
+          "comp", "outlier", "transf", "debris",
+          "sat", "doub", "doub2"
         ),
         several.ok = TRUE
       )
@@ -91,22 +91,24 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
   fcs$dir <- path.expand(directory)
 
   # ID
-  if (is.null(id)) {
-    id <- paste0(gsub("_", "", preprocess_methods), collapse = "_")
-  } else {
-    if (is.numeric(id)) id <- as.character(id)
-    stopifnot(is.character(id) && length(id) == 1)
-  }
-
   id_param_col <- params2string(QC_param_list)
 
-  fcs$id$preprocess <- file.path(id, id_param_col)
-  if(preprocess_methods[1] == "none") fcs$id$preprocess <- "none"
-  if(!is.null(directory)) {
-    fcs$id$preprocess <- create_id(id_string = fcs$id$preprocess,
-                                   directory = directory,
-                                   category = "preprocess",
-                                   verbose = verbose)
+  if (!is.null(id)) {
+    if (is.numeric(id)) id <- as.character(id)
+    stopifnot(is.character(id) && length(id) == 1)
+    fcs$id$preprocess <- file.path(id, id_param_col)
+    if(preprocess_methods[1] == "none") fcs$id$preprocess <- "none"
+  } else {
+    fcs$id$preprocess <- file.path(
+      paste0(gsub("_", "", preprocess_methods), collapse = "_"),
+      id_param_col)
+    if(preprocess_methods[1] == "none") fcs$id$preprocess <- "none"
+    if((load | save)) {
+      fcs$id$preprocess <- create_id(id_string = fcs$id$preprocess,
+                                     directory = directory,
+                                     category = "preprocess",
+                                     verbose = verbose)
+    }
   }
 
   # Create directory for downstream output
@@ -254,13 +256,13 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     fcs$id$generate_mat <- file.path(id, id_param_col)
   } else {
     fcs$id$generate_mat <- file.path(generate_mat_methods, id_param_col)
-  }
 
-  if(!is.null(directory)) {
-    fcs$id$generate_mat <- create_id(id_string = fcs$id$generate_mat,
-                                     directory = directory,
-                                     category = "generate_mat",
-                                     verbose = verbose)
+    if(load | save) {
+      fcs$id$generate_mat <- create_id(id_string = fcs$id$generate_mat,
+                                       directory = directory,
+                                       category = "generate_mat",
+                                       verbose = verbose)
+    }
   }
 
   # Create directory for downstream output

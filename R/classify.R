@@ -63,13 +63,13 @@ classify <- function(fcs, classify_method, ...,
     fcs$id$classify <- file.path(id, id_param_col)
   } else {
     fcs$id$classify <- file.path(classify_method, id_param_col)
-  }
 
-  if(!is.null(directory)) {
-    fcs$id$classify <- create_id(id_string = fcs$id$classify,
-                                 directory = directory,
-                                 category = "classify",
-                                 verbose = verbose)
+    if(load | save) {
+      fcs$id$classify <- create_id(id_string = fcs$id$classify,
+                                   directory = directory,
+                                   category = "classify",
+                                   verbose = verbose)
+    }
   }
 
   # Create directory for downstream output

@@ -7,7 +7,9 @@
 QC_transf(
   fcs,
   fun_scatter = "mclMultivArcSinh",
+  fun_scatter_params = list(),
   fun_fluor = "mclMultivBiexp",
+  fun_fluor_params = list(),
   normalise_scatter = FALSE,
   normalize_scatter = normalise_scatter,
   normalise_fluor = FALSE,
@@ -23,18 +25,24 @@ QC_transf(
 \item{fcs}{A diagnFCS object}
 
 \item{fun_scatter, fun_fluor}{Transformation method passed to
-flowTrans::flowTrans}
+\code{\link[flowCore:transform]{flowCore::transform()}} \code{\link[flowTrans:flowTrans]{flowTrans::flowTrans()}} if \code{grepl("mclMultiv", fun)} is \code{TRUE}}
 
-\item{normalise_markers}{Antibody names of which channels should be
-normalised if normalise_channels is \code{TRUE}}
+\item{fun_scatter_params, fun_fluor_params}{Transformation method passed to
+\code{\link[flowCore:transform]{flowCore::transform()}} if \code{grepl("mclMultiv", fun)} is \code{FALSE}}
+
+\item{normalise_scatter, normalise_fluor, }{Antibody names of which channels
+should be normalised if normalise_channels is \code{TRUE}}
+
+\item{normalize_scatter, normalize_fluor}{Default to \code{normalise_scatter} /
+\code{normalise_fluor} respectively, equivalent}
+
+\item{normalize_markers}{Markers to normalize if \code{normalize_fluor} is \code{TRUE}}
 
 \item{slot_in}{Passed to apply_QC2fs}
 
 \item{slot_out}{Passed to apply_QC2fs}
 
 \item{verbose}{Passed to apply_QC2fs}
-
-\item{normalise_channels}{Normalise channels using \code{\link[flowStats:gaussNorm]{flowStats::gaussNorm()}}}
 }
 \value{
 A diagnFCS object
