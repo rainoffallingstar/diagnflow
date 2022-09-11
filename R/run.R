@@ -90,7 +90,7 @@ run_diagnFlow <- function(fcs,
     fcs <- fcs %>%
       rlang::exec(
         .fn = preprocess,
-        directory = directory, id = id,
+        directory = directory,
         preprocess_methods = preprocess_methods,
         !!!preprocess_params, own_functions = FALSE,
         verbose = verbose, progressbar = progressbar,
@@ -100,7 +100,7 @@ run_diagnFlow <- function(fcs,
     # Gate
     fcs <- fcs %>%
       rlang::exec(
-        .fn = gate, id = id,
+        .fn = gate,
         gate_method = gate_method,
         !!!gate_params,
         verbose = verbose, progressbar = progressbar,
@@ -124,7 +124,7 @@ run_diagnFlow <- function(fcs,
         .fn = generate_mat,
         fcs = fcs,
         generate_mat_methods = generate_mat_methods,
-        !!!generate_mat_params, id = id,
+        !!!generate_mat_params,
         slot_in = generate_mat_slot_in,
         verbose = verbose, progressbar = progressbar,
         load = load, save = save
@@ -138,7 +138,7 @@ run_diagnFlow <- function(fcs,
       } else {
         # Train classifier
         fcs <- rlang::exec(
-          .fn = classify, fcs = fcs, id = id,
+          .fn = classify, fcs = fcs,
           classify_method = classify_method, !!!classify_params,
           cv_repeats = 100, own_functions = FALSE,
           verbose = verbose, progressbar = progressbar,

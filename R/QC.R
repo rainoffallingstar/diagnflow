@@ -497,7 +497,7 @@ QC_transf <- function(fcs,
                       verbose = FALSE) {
   fcs[[slot_out]] <- fcs[[slot_in]]
   if (normalize_scatter) {
-    if (verbose) message("Normalizing scatter channels ")
+    if (verbose) message("- Normalizing scatter channels ")
     fcs <- apply_QC2fs(
       fcs = fcs,
       fu = function(..., verbose) {
@@ -511,7 +511,8 @@ QC_transf <- function(fcs,
   }
 
   if (!is.null(fun_scatter)) {
-    if (verbose) message("Transforming scatter channels using ", fun_scatter)
+    if (verbose) message("- Transforming scatter channels using ",
+                         fun_scatter)
     if (grepl("mclMultiv", fun_scatter)) {
       # Apply to scatter channels of all tubes
       fcs <- apply_QC2ff(fcs, function(tube) {
@@ -545,16 +546,17 @@ QC_transf <- function(fcs,
 
   # Apply to channels with antibodies "CD3" and "CD19" in stained tubes
   if (!is.null(fun_fluor)) {
-    if (verbose) message("Transforming fluorescence channels using ", fun_fluor)
+    if (verbose) message("- Transforming fluorescence channels using ",
+                         fun_fluor)
 
     is_flowtrans <- grepl("mclMultiv", fun_fluor)
     # is_flowcore <- grepl("Transform$", fun_fluor)
     # is_flowWorkspace <- grepl("^flowWorkspace::", fun_fluor)
 
     if (is_flowtrans) {
-      if (verbose) message("Applying flowTrans::flowTrans")
+      if (verbose) message("-- Applying flowTrans::flowTrans")
     } else {
-      if (verbose) message("Applying flowCore::transform")
+      if (verbose) message("-- Applying flowCore::transform")
       if (is.character(fun_fluor)) transfun <- str2lang(fun_fluor)
       transfun <- rlang::exec(transfun, !!!fun_fluor_params)
     }
@@ -611,15 +613,15 @@ QC_transf <- function(fcs,
     )
 
     if (is_flowtrans) {
-      if (verbose) message("Successfully applied flowTrans::flowTrans")
+      if (verbose) message("-- Successfully applied flowTrans::flowTrans")
     } else {
-      if (verbose) message("Successfully applied flowCore::transform")
+      if (verbose) message("-- Successfully applied flowCore::transform")
     }
 
     if (normalize_fluor) {
       if (verbose) {
         message(
-          "Normalizing channels ",
+          "-- Normalizing channels ",
           paste(normalize_markers, collapse = ", ")
         )
       }
@@ -628,6 +630,12 @@ QC_transf <- function(fcs,
           normalize_channel_names <- rownames(lookup_matrix)[
             antibodies %in% normalize_markers
           ]
+          if (verbose) {
+            message(
+              "--- Normalizing channels ",
+              paste(normalize_channel_names, collapse = ", ")
+            )
+          }
           return(
             suppressMessages(flowStats::gaussNorm(
               tube,
