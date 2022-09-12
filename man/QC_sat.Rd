@@ -6,13 +6,11 @@
 \usage{
 QC_sat(
   fcs,
-  cutoff = 262144 - 0.001 * 262144,
+  cutoff = 262144 - (0.001 * 262144),
   channels = c("FSC.A", "SSC.A"),
   slot_in = "clean",
   slot_out = "clean",
-  verbose = FALSE,
-  QC_plots = FALSE,
-  output_dir = NULL
+  verbose = FALSE
 )
 }
 \arguments{
@@ -27,10 +25,6 @@ QC_sat(
 \item{slot_out}{diagnFCS slot to output data to}
 
 \item{verbose}{Verbosity Y/N}
-
-\item{QC_plots}{Generate QC Plot Y/N}
-
-\item{output_dir}{Base directory for run}
 }
 \value{
 A diagnFCS object

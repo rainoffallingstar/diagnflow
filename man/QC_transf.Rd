@@ -8,6 +8,8 @@ QC_transf(
   fcs,
   fun_scatter = NULL,
   fun_scatter_params = list(),
+  discard_ssc_under = 4000,
+  scatter_channels = c("FSC.A", "FSC.H", "SSC.A"),
   fun_fluor = NULL,
   fun_fluor_params = list(),
   normalise_scatter = FALSE,
@@ -29,6 +31,11 @@ QC_transf(
 
 \item{fun_scatter_params, fun_fluor_params}{Transformation method passed to
 \code{\link[flowCore:transform]{flowCore::transform()}} if \code{grepl("mclMultiv", fun)} is \code{FALSE}}
+
+\item{discard_ssc_under}{numeric(1), Discard cells with a SSC.A value under
+the one specified}
+
+\item{scatter_channels}{Channels to be transformed by \code{fun_scatter}}
 
 \item{normalise_scatter, normalise_fluor, }{Antibody names of which channels
 should be normalised if normalise_channels is \code{TRUE}}

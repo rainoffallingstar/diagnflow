@@ -45,7 +45,7 @@ run_diagnFlow <- function(fcs,
                           id_prefix = NULL, id = NULL, id_suffix = NULL,
                           verbose = TRUE, progressbar = TRUE,
                           directory = NULL, load = TRUE, save = TRUE,
-                          only_return_id = FALSE){
+                          only_return_id = FALSE) {
   # just to simplify the pipeline code
   # redundant with parameter handling in functions
   if (is.null(preprocess_methods)) preprocess_params <- NULL
@@ -53,7 +53,7 @@ run_diagnFlow <- function(fcs,
   if (is.null(generate_mat_methods)) generate_mat_params <- NULL
   if (is.null(classify_method)) classify_params <- NULL
 
-  if(is.null(id)){
+  if (is.null(id)) {
     # ID is NULL, generating it from methods and parameters
     id <- paste(
       paste0(preprocess_methods, collapse = ""),
@@ -66,25 +66,27 @@ run_diagnFlow <- function(fcs,
       params2string(classify_params),
       sep = "_"
     )
-    if(load | save) {
-      id <- create_id(id_string = id,
-                      directory = directory,
-                      category = "pipeline",
-                      verbose = verbose)
+    if (load | save) {
+      id <- create_id(
+        id_string = id,
+        directory = directory,
+        category = "pipeline",
+        verbose = verbose
+      )
     }
   }
 
-  if(!is.null(id_prefix)) id <- paste(id_prefix, id, sep = "_")
-  if(!is.null(id_suffix)) id <- paste(id_suffix, id, sep = "_")
+  if (!is.null(id_prefix)) id <- paste(id_prefix, id, sep = "_")
+  if (!is.null(id_suffix)) id <- paste(id_suffix, id, sep = "_")
 
   # remove symbols that are awkward file names
   # Another good reason for:
   # TODO use hashes and a lookup table as folder names instead
   fcs$id$pipeline <- gsub("[:\\.-]", "", id)
 
-  if(verbose) message("Pipeline Code: ", fcs$id$pipeline)
+  if (verbose) message("Pipeline Code: ", fcs$id$pipeline)
 
-  if(!only_return_id) {
+  if (!only_return_id) {
 
     # Preprocess
     fcs <- fcs %>%
@@ -110,13 +112,18 @@ run_diagnFlow <- function(fcs,
 
 
     # Generate matrix
-    if(is.null(generate_mat_methods)){
-      if(verbose) message("Skipping generate_mat() and classify() ",
-                          "as generate_mat_methods is NULL")
+    if (is.null(generate_mat_methods)) {
+      if (verbose) {
+        message(
+          "Skipping generate_mat() and classify() ",
+          "as generate_mat_methods is NULL"
+        )
+      }
       return(fcs)
     } else {
-
-      if(is.null(gate_method)) generate_mat_slot_in <- "clean" else{
+      if (is.null(gate_method)) {
+        generate_mat_slot_in <- "clean"
+      } else {
         generate_mat_slot_in <- c("filt", "tubes")
       }
 
@@ -131,9 +138,13 @@ run_diagnFlow <- function(fcs,
       ) %>%
         transform_mat(filt = !is.null(gate_method))
 
-      if(is.null(classify_method)){
-        if(verbose) message("Skipping classify() ",
-                            "as classify_method is NULL.")
+      if (is.null(classify_method)) {
+        if (verbose) {
+          message(
+            "Skipping classify() ",
+            "as classify_method is NULL."
+          )
+        }
         return(fcs)
       } else {
         # Train classifier
@@ -146,7 +157,9 @@ run_diagnFlow <- function(fcs,
         )
 
         # TODO optionally return plots and metrics
-      }}}
+      }
+    }
+  }
 
   # Return diagnFCS object
   return(fcs)
@@ -159,7 +172,7 @@ run_diagnFlow <- function(fcs,
 #'
 #' @return character(1)
 #' @export
-params2string <- function(params){
+params2string <- function(params) {
   if (length(params) == 0 | is.null(params)) {
     return("noparam")
   } else {
@@ -167,11 +180,15 @@ params2string <- function(params){
     # TODO Sort values if character vector is a list to prevent unnecessary reruns
     unlis <- unlist(params)
     # Order unlis based on names
-    unlis <- unlis[order(names(unlis))]
-    # return concatenated character vector
-    # - one space between parameter name and parameter value
-    # - two spaces between different parameters
-    return(paste(names(unlis), unlis, sep = " ", collapse = "  "))
+    if (!is.null(unlis)) {
+      unlis <- unlis[order(names(unlis))]
+      # return concatenated character vector
+      # - one space between parameter name and parameter value
+      # - two spaces between different parameters
+      return(paste(names(unlis), unlis, sep = " ", collapse = "  "))
+    } else {
+      return("noparam")
+    }
   }
 }
 
@@ -188,14 +205,16 @@ params2string <- function(params){
 #' @return character(1), Pipeline ID
 #' @export
 create_id <- function(id_string, directory, category,
-                      hash_fu = ~digest::digest(.x, algo = "xxhash32"),
-                      verbose = TRUE){
+                      hash_fu = ~ digest::digest(.x, algo = "xxhash32"),
+                      verbose = TRUE) {
   # Checking if digest can be loaded
-  if(grepl("digest::digest", paste0(hash_fu, collapse = "")) &
-     !requireNamespace("digest")) {
-    warning("The hashing function defaults to digest::digest,",
-            "but the R package \"digest\" is not installed in your library.\n",
-            "Falling back to \"function(x) rnorm(10)\"")
+  if (grepl("digest::digest", paste0(hash_fu, collapse = "")) &
+    !requireNamespace("digest")) {
+    warning(
+      "The hashing function defaults to digest::digest,",
+      "but the R package \"digest\" is not installed in your library.\n",
+      "Falling back to \"function(x) rnorm(10)\""
+    )
     hash_fu <- function(x) rnorm(10)
   }
 
@@ -203,58 +222,76 @@ create_id <- function(id_string, directory, category,
   hash_fu <- rlang::as_function(hash_fu)
 
   # Is there an existing lookup_id.csv in the specified directory?
-  if(file.exists(file.path(directory,
-                           paste0(category, "_id2string.RDS"))) &
-     file.exists(file.path(directory,
-                           paste0(category, "_string2id.RDS")))){
+  if (file.exists(file.path(
+    directory,
+    paste0(category, "_id2string.RDS")
+  )) &
+    file.exists(file.path(
+      directory,
+      paste0(category, "_string2id.RDS")
+    ))) {
     # Read lookup table
-    if(verbose) message("Loading hashtable")
-    id2string <- readRDS(file.path(directory,
-                                   paste0(category, "_id2string.RDS")))
-    string2id <- readRDS(file.path(directory,
-                                   paste0(category, "_string2id.RDS")))
+    if (verbose) message("Loading hashtable")
+    id2string <- readRDS(file.path(
+      directory,
+      paste0(category, "_id2string.RDS")
+    ))
+    string2id <- readRDS(file.path(
+      directory,
+      paste0(category, "_string2id.RDS")
+    ))
     # Is the specified string already noted in the table?
     id <- string2id[[id_string]]
-    if(is.null(id)){
+    if (is.null(id)) {
       # hash the string
-      if(verbose) message("Hashing string to create ID")
+      if (verbose) message("Hashing string to create ID")
       id <- rlang::exec(hash_fu, id_string)
       # Check if generated hash already present using id2string
       # Append "Z" until no more hash collision
-      while(!is.null(id2string[[id]])){
-        if(verbose) message("Hash collision, appending suffix")
+      while (!is.null(id2string[[id]])) {
+        if (verbose) message("Hash collision, appending suffix")
         id <- paste0(id, "z")
       }
       # Save in hash table
       id2string[[id]] <- id_string
       string2id[[id_string]] <- id
       # Save hash table to file
-      saveRDS(id2string, file.path(directory,
-                                   paste0(category, "_id2string.RDS")),
-              compress = FALSE)
-      saveRDS(string2id, file.path(directory,
-                                   paste0(category, "_string2id.RDS")),
-              compress = FALSE)
+      saveRDS(id2string, file.path(
+        directory,
+        paste0(category, "_id2string.RDS")
+      ),
+      compress = FALSE
+      )
+      saveRDS(string2id, file.path(
+        directory,
+        paste0(category, "_string2id.RDS")
+      ),
+      compress = FALSE
+      )
     } else {
       # Return previously generated hash
-      if(verbose) message("Returning previously generated ID")
+      if (verbose) message("Returning previously generated ID")
     }
-  } else{
+  } else {
     # Create hash table
-    if(verbose) message("No previous hashtable found, creating a new one")
+    if (verbose) message("No previous hashtable found, creating a new one")
     id2string <- new.env(hash = TRUE)
     string2id <- new.env(hash = TRUE)
     # hash the string
-    if(verbose) message("Hashing string to create ID")
+    if (verbose) message("Hashing string to create ID")
     id <- rlang::exec(hash_fu, id_string)
     # Save in hash table
     id2string[[id]] <- id_string
     string2id[[id_string]] <- id
     # Save hash table to file
-    saveRDS(id2string, file.path(directory,
-                                 paste0(category, "_id2string.RDS")))
-    saveRDS(string2id, file.path(directory,
-                                 paste0(category, "_string2id.RDS")))
+    saveRDS(id2string, file.path(
+      directory,
+      paste0(category, "_id2string.RDS")
+    ))
+    saveRDS(string2id, file.path(
+      directory,
+      paste0(category, "_string2id.RDS")
+    ))
   }
   return(id)
 }
@@ -267,9 +304,11 @@ create_id <- function(id_string, directory, category,
 #'
 #' @return character(1), original string identifying pipeline or workflow step
 #' @export
-lookup_id <- function(id, directory, category){
-  id2string <- readRDS(file.path(directory,
-                                 paste0(category, "_id2string.RDS")))
+lookup_id <- function(id, directory, category) {
+  id2string <- readRDS(file.path(
+    directory,
+    paste0(category, "_id2string.RDS")
+  ))
   id_string <- utils::gethash(id2string, id, nomatch = NULL)
   return(id_string)
 }

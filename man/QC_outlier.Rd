@@ -10,12 +10,15 @@ QC_outlier(
   lower_quantile_fluor = 0,
   upper_quantile_scatter = 1,
   upper_quantile_fluor = 1,
+  scatter_channels = c("FSC.A", "SSC.A"),
   slot_in = "clean",
   slot_out = "clean",
   verbose = TRUE
 )
 }
 \arguments{
+\item{fcs}{diagnFCS object}
+
 \item{lower_quantile_fluor, lower_quantile_scatter}{Quantile of stained
 channels / scatter channels used to identify cells to be removed on the
 left-side of each flowFrame, defaults to 0}
@@ -23,6 +26,8 @@ left-side of each flowFrame, defaults to 0}
 \item{upper_quantile_fluor, upper_quantile_scatter}{Quantile of stained
 channels / scatter channels used to identify cells to be removed on the
 left-side of each flowFrame, defaults to 1}
+
+\item{scatter_channels}{Channels to consider besides stained channels}
 
 \item{slot_in}{Slot with data to be used}
 

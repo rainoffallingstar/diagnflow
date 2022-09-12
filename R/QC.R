@@ -192,10 +192,10 @@ create_QCfilt <- function(fcs, fu,
                             stringr::str_replace("QC_", "")) {
   if (is.null(funname)) funname <- as.character(substitute(fu))
   apply_QC2ff(fcs, fu, ...,
-    funname = funname,
-    slot_in = slot_in, return_flowset = FALSE,
-    slot_out = c("filt", "obj", "tubes"),
-    filter_name = filter_name
+              funname = funname,
+              slot_in = slot_in, return_flowset = FALSE,
+              slot_out = c("filt", "obj", "tubes"),
+              filter_name = filter_name
   )
 }
 
@@ -212,6 +212,7 @@ create_QCfilt <- function(fcs, fu,
 #' @param verbose Should the function print progress messages?
 #'
 #' @return a diagnFSC object
+#' @export
 #'
 QC_comp <- function(fcs,
                     slot_in = "data",
@@ -220,7 +221,7 @@ QC_comp <- function(fcs,
   # TODO also look at other usual slots
   # maybe use flowCore::spillover() here for convenience
   fcs <- apply_QC2ff(fcs, ~ flowCore::compensate(.x, .x@description$SPILL),
-    slot_in = slot_in, slot_out = slot_out, verbose = verbose
+                     slot_in = slot_in, slot_out = slot_out, verbose = verbose
   )
   if (verbose) message("Data compensated")
   return(fcs)
@@ -282,7 +283,7 @@ singlets <- function(rawdata, quant) {
   # We could also use ratio and transform
   ratios <-
     (flowCore::exprs(rawdata)[, "FSC.A"] -
-      flowCore::exprs(rawdata)[, "FSC.H"])^2
+       flowCore::exprs(rawdata)[, "FSC.H"])^2
 
   cutoff_doub <- ratios %>%
     stats::quantile(probs = quant, type = 7) %>%
@@ -299,8 +300,8 @@ QC_doub <- function(fcs,
                     slot_out = "clean") {
   message("Using singlets() with ", quant, " quantile")
   return(apply_QC2ff(fcs, singlets, quant,
-    slot_in = slot_in,
-    slot_out = slot_out
+                     slot_in = slot_in,
+                     slot_out = slot_out
   ))
 }
 
@@ -317,16 +318,16 @@ QC_doub2 <- function(fcs,
   }
   # Workflow
   fcs <- create_QCfilt(fcs, flowStats::gate_singlet, "FSC.A", "FSC.H",
-    sidescatter = use_sidescatter,
-    prediction_level = prediction_level,
-    slot_in = slot_in,
-    filter_name = "doub2"
+                       sidescatter = use_sidescatter,
+                       prediction_level = prediction_level,
+                       slot_in = slot_in,
+                       filter_name = "doub2"
   )
 
   apply_QC2ff(fcs, flowCore::Subset,
-    filter_list = fcs$filt$obj$tubes$doub2,
-    slot_in = slot_in,
-    slot_out = slot_out
+              filter_list = fcs$filt$obj$tubes$doub2,
+              slot_in = slot_in,
+              slot_out = slot_out
   ) %>%
     return()
 }
@@ -354,47 +355,47 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
   if (verbose) message("Create debris filter")
   if (modality == "openCyto::gate_mindensity2") {
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity2, "FSC.A",
-      ...,
-      verbose = verbose, pivot = TRUE,
-      slot_in = slot_in, filterId = "Debris",
-      filter_name = "Debris"
+                         ...,
+                         verbose = verbose, pivot = TRUE,
+                         slot_in = slot_in, filterId = "Debris",
+                         filter_name = "Debris"
     )
   } else if (modality == "openCyto::gate_mindensity") {
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity, "FSC.A",
-      ...,
-      verbose = verbose, pivot = TRUE,
-      slot_in = slot_in, filterId = "Debris",
-      filter_name = "Debris"
+                         ...,
+                         verbose = verbose, pivot = TRUE,
+                         slot_in = slot_in, filterId = "Debris",
+                         filter_name = "Debris"
     )
   } else if (modality == "cutoff") {
     passed_params <- rlang::dots_list(...)
     fcs <- create_QCfilt(fcs, flowCore::rectangleGate,
-      "FSC.A" = passed_params$cutoff,
-      verbose = verbose,
-      slot_in = slot_in,
-      ...,
-      filterId = "Debris",
-      filter_name = "Debris"
+                         "FSC.A" = passed_params$cutoff,
+                         verbose = verbose,
+                         slot_in = slot_in,
+                         ...,
+                         filterId = "Debris",
+                         filter_name = "Debris"
     )
   } else if (modality == "flowStats::lymphGate") {
     fcs <- create_QCfilt(fcs, flowStats::lymphGate,
-      channels = c("FSC.A", "SSC.A"),
-      verbose = verbose,
-      slot_in = slot_in,
-      ...,
-      filterId = "Debris",
-      filter_name = "Debris"
+                         channels = c("FSC.A", "SSC.A"),
+                         verbose = verbose,
+                         slot_in = slot_in,
+                         ...,
+                         filterId = "Debris",
+                         filter_name = "Debris"
     )
   } else if (modality == "openCyto::gate_flowclust_2d") {
     fcs <- create_QCfilt(fcs, openCyto::gate_flowclust_2d,
-      xChannel = "FSC.A",
-      yChannel = "SSC.A",
-      K = 1, usePrior = "no",
-      ...,
-      verbose = verbose,
-      slot_in = slot_in,
-      filterId = "Debris",
-      filter_name = "Debris"
+                         xChannel = "FSC.A",
+                         yChannel = "SSC.A",
+                         K = 1, usePrior = "no",
+                         ...,
+                         verbose = verbose,
+                         slot_in = slot_in,
+                         filterId = "Debris",
+                         filter_name = "Debris"
     )
   } else {
     stop("Modality \"", modality, "\"not implemented")
@@ -451,11 +452,11 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 
   if (verbose) message("Apply debris filter")
   apply_QC2ff(fcs, flowCore::Subset,
-    filter_list = fcs$filt$obj$tubes,
-    verbose = verbose,
-    slot_in = slot_in,
-    slot_out = slot_out,
-    filter_name = "Debris"
+              filter_list = fcs$filt$obj$tubes,
+              verbose = verbose,
+              slot_in = slot_in,
+              slot_out = slot_out,
+              filter_name = "Debris"
   ) %>%
     return()
 }
@@ -471,6 +472,9 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 #'   fun)` is `TRUE`
 #' @param fun_scatter_params,fun_fluor_params Transformation method passed to
 #'   [flowCore::transform()] if `grepl("mclMultiv", fun)` is `FALSE`
+#' @param discard_ssc_under numeric(1), Discard cells with a SSC.A value under
+#'   the one specified
+#' @param scatter_channels Channels to be transformed by `fun_scatter`
 #' @param normalise_scatter,normalise_fluor, Antibody names of which channels
 #'   should be normalised if normalise_channels is `TRUE`
 #' @param normalize_scatter,normalize_fluor Default to `normalise_scatter` /
@@ -484,6 +488,8 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 QC_transf <- function(fcs,
                       fun_scatter = NULL,
                       fun_scatter_params = list(),
+                      discard_ssc_under = 4e3, # = sinh(9)
+                      scatter_channels = c("FSC.A", "FSC.H", "SSC.A"),
                       fun_fluor = NULL,
                       fun_fluor_params = list(),
                       normalise_scatter = FALSE,
@@ -502,7 +508,7 @@ QC_transf <- function(fcs,
       fu = function(..., verbose) {
         suppressMessages(flowStats::gaussNorm(...))$flowset
       },
-      channel.names = c("FSC.A", "FSC.H", "SSC.A"),
+      channel.names = scatter_channels,
       max.lms = 1,
       slot_in = slot_out, slot_out = slot_out,
       verbose = verbose
@@ -516,21 +522,30 @@ QC_transf <- function(fcs,
       # Apply to scatter channels of all tubes
       fcs <- apply_QC2ff(fcs, function(tube) {
         flowTrans::flowTrans(tube, fun_scatter,
-          c("FSC.A", "FSC.H", "SSC.A"),
-          n2f = FALSE,
-          parameters.only = FALSE
+                             scatter_channels,
+                             n2f = FALSE,
+                             parameters.only = FALSE
         )$result
       },
       slot_in = slot_out, slot_out = slot_out, verbose = verbose,
       return_flowset = TRUE, funname = "flowTrans::flowTrans"
       )
     } else {
+      # Remove cells with SSC.A under discard_ssc_under
+      if(!is.null(discard_ssc_under)){
+        fcs <- apply_QC2fs(fcs, flowCore::Subset,
+                           flowCore::rectangleGate(
+                             "SSC.A" = c(discard_ssc_under, Inf)),
+                           slot_in = slot_out, slot_out = slot_out,
+                           verbose = verbose, return_flowset = TRUE,
+                           funname = "SSC.A Filter")}
+
       fcs <- apply_QC2fs(fcs, function(tube, ...) {
         flowCore::transform(
           tube,
           flowCore::transformList(
-            from = c("FSC.A", "FSC.H", "SSC.A"),
-            to = c("FSC.A", "FSC.H", "SSC.A"),
+            from = scatter_channels,
+            to = scatter_channels,
             tfun = do.call(fun_scatter, fun_scatter_params),
             transformationId = fun_scatter
           )
@@ -680,10 +695,10 @@ QC_outlier <- function(fcs, lower_quantile_scatter = 0,
     lower_quantile_scatter, lower_quantile_fluor,
     upper_quantile_scatter, upper_quantile_fluor
   ) < 0 |
-    max(
-      lower_quantile_scatter, lower_quantile_fluor,
-      upper_quantile_scatter, upper_quantile_fluor
-    ) > 1) {
+  max(
+    lower_quantile_scatter, lower_quantile_fluor,
+    upper_quantile_scatter, upper_quantile_fluor
+  ) > 1) {
     stop("Quantiles must be in [0,1]")
   }
 
@@ -708,10 +723,10 @@ QC_outlier <- function(fcs, lower_quantile_scatter = 0,
           apply(2, function(chan) {
             c(
               ifelse(lower_quantile_scatter == 0,
-                -Inf, stats::quantile(chan, lower_quantile_scatter)
+                     -Inf, stats::quantile(chan, lower_quantile_scatter)
               ),
               ifelse(upper_quantile_scatter == 1,
-                Inf, stats::quantile(chan, upper_quantile_scatter)
+                     Inf, stats::quantile(chan, upper_quantile_scatter)
               )
             )
           },
@@ -722,10 +737,10 @@ QC_outlier <- function(fcs, lower_quantile_scatter = 0,
           apply(2, function(chan) {
             c(
               ifelse(lower_quantile_fluor == 0,
-                -Inf, stats::quantile(chan, lower_quantile_fluor)
+                     -Inf, stats::quantile(chan, lower_quantile_fluor)
               ),
               ifelse(upper_quantile_fluor == 1,
-                Inf, stats::quantile(chan, upper_quantile_fluor)
+                     Inf, stats::quantile(chan, upper_quantile_fluor)
               )
             )
           },
@@ -733,7 +748,7 @@ QC_outlier <- function(fcs, lower_quantile_scatter = 0,
           )
         # - Create filter
         flowCore::rectangleGate(c(cutoffs_scatter, cutoffs_fluor),
-          filterId = "Outliers"
+                                filterId = "Outliers"
         )
       }, sampleNames(tube), tube, SIMPLIFY = FALSE)
       # Subset flowSet
