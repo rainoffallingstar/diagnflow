@@ -413,6 +413,16 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobj,
   invisible(patched)
 }
 
+# TODO
+# regate <- function(fcs){
+#   fcs <- QC_comp(fcs, slot_in = "data", slot_out = "notrans", verbose = TRUE) |>
+#     QC_outlier(lower_quantile_fluor = 1e-3,
+#                upper_quantile_fluor = 1 - 1e-3,
+#                slot_in = "notrans", slot_out = "notrans", verbose = TRUE) |>
+#     QC_sat(cutoff = 262144 - 1e-5 * 262144,
+#            slot_in = "notrans", slot_out = "notrans", verbose = TRUE)
+# }
+
 #' Create lookup matrix for antibodies used in each tube
 #'
 #' For convenience in the downstream workflow. Also serves as a quality control.
@@ -683,6 +693,27 @@ thresh <- function(marker, tubepos, ...,
                                     K = 2,
                                     cutpoint_method = "min_density",
                                     ...
+        ) %>% suppressMessages()
+      },
+      error = function(e) {
+        warning(
+          "openCyto::gate_flowclust_1d failed with error: ", e,
+          "\nFalling back to quantile gating."
+        )
+        thresh(
+          marker = marker, tubepos = tubepos,
+          rawdata = rawdata, gate_method = "quantile",
+          data = data, quantiles = quantiles
+        )
+      }
+    )
+  } else if (gate_method == "rangeGate") {
+    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
+    tryCatch(
+      {
+        flowStats::rangeGate(data, chan,
+                             filterId = marker,
+                             ...
         ) %>% suppressMessages()
       },
       error = function(e) {

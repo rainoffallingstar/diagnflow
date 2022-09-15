@@ -2,6 +2,11 @@
 
 S3method(print,diagnFCS)
 export(QC_comp)
+export(QC_outlier)
+export(QC_sat)
+export(QC_transf)
+export(apply_QC2ff)
+export(apply_QC2fs)
 export(classify)
 export(create_QCplot)
 export(create_id)

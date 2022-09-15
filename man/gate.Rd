@@ -10,7 +10,8 @@ gate(
   ...,
   directory = NULL,
   id = NULL,
-  QC_plots = FALSE,
+  return_ident = FALSE,
+  quadgate_fun = NULL,
   verbose = TRUE,
   progressbar = FALSE,
   load = TRUE,
@@ -31,15 +32,14 @@ defaults to \code{file.path(fcs$dir, fcs$id$preprocess)}}
 defaults to \code{gate_method}, saved to \code{fcs$id$gate} concatenated with the
 parameters passed to \code{\link[=thresh]{thresh()}}}
 
-\item{QC_plots}{Visualize every performed gating step}
+\item{return_ident}{Save subset vectors over cells for all gated channels and
+samples to \code{fcs$filt$ident}}
 
 \item{verbose}{logical(1), Display progress messages Y/N}
 
 \item{progressbar}{logical(1), Display a progress bar Y/N}
 
-\item{load}{logical(1), Load data from
-\code{file.path(fcs$dir, fcs$id$preprocess, id)}
-if it exists Y/N}
+\item{load}{logical(1), Load data from \code{file.path(fcs$dir, fcs$id$preprocess, id)} if it exists Y/N}
 
 \item{save}{logical(1), Saved to \code{file.path(fcs$dir, fcs$id$preprocess, id)}
 Y/N}

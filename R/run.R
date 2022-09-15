@@ -106,7 +106,7 @@ run_diagnFlow <- function(fcs,
         gate_method = gate_method,
         !!!gate_params,
         verbose = verbose, progressbar = progressbar,
-        load = load, save = save, QC_plots = FALSE
+        load = load, save = save
       )
 
 
@@ -159,10 +159,12 @@ run_diagnFlow <- function(fcs,
         # TODO optionally return plots and metrics
       }
     }
-  }
 
-  # Return diagnFCS object
-  return(fcs)
+    # Return diagnFCS object
+    return(fcs)
+  } else {
+    return(fcs$id$pipeline)
+  }
 }
 
 #' Concatenate method parameters to a string
@@ -209,7 +211,7 @@ create_id <- function(id_string, directory, category,
                       verbose = TRUE) {
   # Checking if digest can be loaded
   if (grepl("digest::digest", paste0(hash_fu, collapse = "")) &
-    !requireNamespace("digest")) {
+      !requireNamespace("digest")) {
     warning(
       "The hashing function defaults to digest::digest,",
       "but the R package \"digest\" is not installed in your library.\n",
@@ -226,10 +228,10 @@ create_id <- function(id_string, directory, category,
     directory,
     paste0(category, "_id2string.RDS")
   )) &
-    file.exists(file.path(
-      directory,
-      paste0(category, "_string2id.RDS")
-    ))) {
+  file.exists(file.path(
+    directory,
+    paste0(category, "_string2id.RDS")
+  ))) {
     # Read lookup table
     if (verbose) message("Loading hashtable")
     id2string <- readRDS(file.path(
@@ -293,6 +295,10 @@ create_id <- function(id_string, directory, category,
       paste0(category, "_string2id.RDS")
     ))
   }
+
+  if (verbose) message(toupper(substring(category, 1, 1)),
+                       tolower(substring(category, 2)),
+                       " Hash: ", id)
   return(id)
 }
 

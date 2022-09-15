@@ -8,12 +8,12 @@
 #' @param id Folder name of output folder, folder generated if not existent,
 #'   defaults to `gate_method`, saved to `fcs$id$gate` concatenated with the
 #'   parameters passed to [thresh()]
-#' @param QC_plots Visualize every performed gating step
+#' @param return_ident Save subset vectors over cells for all gated channels and
+#'   samples to `fcs$filt$ident`
 #' @param save logical(1), Saved to `file.path(fcs$dir, fcs$id$preprocess, id)`
 #'   Y/N
-#' @param load logical(1), Load data from
-#' `file.path(fcs$dir, fcs$id$preprocess, id)`
-#' if it exists Y/N
+#' @param load logical(1), Load data from `file.path(fcs$dir, fcs$id$preprocess,
+#'   id)` if it exists Y/N
 #' @param verbose logical(1), Display progress messages Y/N
 #' @param progressbar logical(1), Display a progress bar Y/N
 #'
@@ -27,7 +27,8 @@
 #' @return diagnFCS object
 #' @export
 gate <- function(fcs, gate_method = NULL, ...,
-                 directory = NULL, id = NULL, QC_plots = FALSE,
+                 directory = NULL, id = NULL,
+                 return_ident = FALSE, quadgate_fun = NULL,
                  verbose = TRUE, progressbar = FALSE,
                  load = TRUE, save = TRUE) {
 
@@ -37,7 +38,7 @@ gate <- function(fcs, gate_method = NULL, ...,
   } else if (gate_method != "none") {
     if (length(gate_method) != 1 |
         !gate_method[[1]] %in% c(
-          "quantile", "norm2", "mindens",
+          "quantile", "norm2", "mindens", "rangeGate",
           "tail", "mindens2", "flowclust1d",
           "tailstained"
         )) {
@@ -47,7 +48,7 @@ gate <- function(fcs, gate_method = NULL, ...,
         "'", " is not a valid gating method."
       ))
     }
-    if (verbose) message("Using gating method \"", gate_method, "\"")
+    if (verbose) message("- Using gating method \"", gate_method, "\"")
   }
 
   # Checking the output folder
@@ -93,199 +94,50 @@ gate <- function(fcs, gate_method = NULL, ...,
 
   # --------- Finally exiting if no gate_method was NULL intially ------
   if(gate_method == "none"){
-    message("Not gating data as gate_method is NULL")
-    return(fcs)}
+    message("- Not gating data as gate_method is NULL")
+    return(fcs)
+  } else {
+    # --------------- Load data if available ------------------
+    if (load & file.exists(file.path(output_dir, "filt.RDS"))) {
+      if (verbose) message("- Reading in previously saved gated data")
+      fcs$filt <- readRDS(file.path(output_dir, "filt.RDS"))
+    } else if (!load | !file.exists(file.path(output_dir, "filt.RDS"))) {
+      # -------------- Generate and Apply Gates ------------------------
+      if (!file.exists(file.path(output_dir, "filt.RDS"))) {
+        message("- No previously saved gated data")
+      } else if (!load) {
+        message("- Not loading previously saved gated data")
+      }
 
-  if (QC_plots & !dir.exists(file.path(output_dir, "filt", "QC_plots"))) {
-    dir.create(file.path(output_dir, "filt", "QC_plots"), recursive = TRUE)
-  }
+      # Calling handler for thresh() warnings
+      thresh_warnings <- NULL
+      warn_handler <- function(w) {
+        thresh_warnings <<- c(thresh_warnings, list(w))
+        invokeRestart("muffleWarning")
+      }
 
-  if (load & file.exists(file.path(output_dir, "filt.RDS"))) {
-    if (verbose) message("Reading in previously saved gated data")
-    fcs$filt <- readRDS(file.path(output_dir, "filt.RDS"))
-  } else if (!load | !file.exists(file.path(output_dir, "filt.RDS"))) {
-    if (!file.exists(file.path(output_dir, "filt.RDS"))) {
-      message("No previously saved gated data")
-    } else if (!load) {
-      message("Not loading previously saved gated data")
-    }
+      # ------------------------ Tube 1 -------------------------------
+      if (verbose) message("- Gating for CD19 in tube 1")
 
-    # Gating
-    # # ----loop-choose-quantile---------------------------------------------------
-    # if (!is.null(alpha$gate)) {
-    #   warning("Please use alpha$quantiles instead of alpha$gate.")
-    #   message("Replacing parameter quantiles", quantiles, "with alpha$gate")
-    #   quantiles <- alpha$gate
-    # } else if (!is.null(alpha$quantiles)) {
-    #   message(
-    #     "Replacing parameter quantiles", quantiles,
-    #     "with alpha$quantiles"
-    #   )
-    #   quantiles <- alpha$quantiles
-    # }
-    # if (!is.null(alpha$gaterange)) {
-    #   message(
-    #     "Replacing parameter gaterange", gaterange,
-    #     "with alpha$gaterange"
-    #   )
-    #   gaterange <- alpha$gaterange
-    # }
-    #
-    # if (verbose) {
-    #   message(
-    #     "Quantiles used for Quantile Gating: ",
-    #     paste(sort(quantiles), collapse = ", ")
-    #   )
-    #   message(
-    #     "Gate Range used for other gating: ",
-    #     paste(sort(gaterange), collapse = ", ")
-    #   )
-    # }
+      # Generate slots
+      if (is.null(fcs$filt$obj$tubes)) {
+        fcs$filt$obj$tubes <- list()
+        fcs$filt$obj$tubes[[2]] <- list()
+        fcs$filt$obj$tubes[[3]] <- list()
+      }
+      if(is.null(fcs$filt$ident) & return_ident) fcs$filt$ident <- list()
+      if(is.null(fcs$filt$ident$tubes) & return_ident){
+        fcs$filt$ident$tubes <- list()
+        fcs$filt$ident$tubes[[1]] <- TRUE
+      }
 
-
-
-    ## Threshold CD19-positive cells in tube 1
-    if (verbose) message("Gating for CD19 in tube 1")
-
-    ### ----loop-threshold-CD19--------------------------------------------------
-    thresh_warnings <- NULL
-    warn_handler <- function(w) {
-      thresh_warnings <<- c(thresh_warnings, list(w))
-      invokeRestart("muffleWarning")
-    }
-    if (is.null(fcs$filt$obj$tubes)) {
-      fcs$filt$obj$tubes <- list()
-      fcs$filt$obj$tubes[[2]] <- list()
-      fcs$filt$obj$tubes[[3]] <- list()
-    }
-    fcs$filt$obj$tubes[[2]]$CD19 <- withCallingHandlers(
-      {
-        mapply(function(sample_names, rawdata, data) {
-          thresh(
-            marker = "CD19",
-            tubepos = 2,
-            ...,
-            gate_method = gate_method,
-            rawdata = rawdata,
-            data = data
-          ) %>%
-            return()
-        },
-        flowCore::sampleNames(fcs$clean[[1]]),
-        rawdata = fcs$clean[[1]],
-        data = fcs$clean[[2]], SIMPLIFY = FALSE
-        )
-      },
-      warning = warn_handler
-    )
-
-    ### ----loop-use-threshold-CD19----------------------------------------------
-    fcs$filt$tubes <- lapply(rep("list", length(fcs$clean)), new)
-
-    fcs$filt$tubes[[1]] <- fcs$clean[[1]]
-    if (progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
-    fcs$filt$tubes[[2]] <- mapply(
-      function(data, filt) {
-        if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-        flowCore::Subset(data, filt)
-      },
-      fcs$clean[[2]],
-      fcs$filt$obj$tubes[[2]]$CD19,
-      SIMPLIFY = FALSE
-    ) %>%
-      as("flowSet")
-    if (progressbar) close(pb)
-
-    if (is.null(fcs$filt$amount)) {
-      fcs$filt$amount <- tibble::tibble(.rows = length(fcs$clean[[2]]))
-    }
-    if (is.null(fcs$filt$perc)) {
-      fcs$filt$perc <- tibble::tibble(.rows = length(fcs$clean[[2]]))
-    }
-
-    fcs$filt$amount[, "cd19"] <- mapply(function(pos, al) nrow(pos),
-                                        pos = fcs$filt$tubes[[2]],
-                                        al = fcs$clean[[2]], USE.NAMES = FALSE
-    )
-    fcs$filt$perc[, "cd19"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
-                                      pos = fcs$filt$tubes[[2]],
-                                      al = fcs$clean[[2]], USE.NAMES = FALSE
-    )
-
-    if (QC_plots) {
-      grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
-        names(fcs[["clean"]])[[2]],
-        "_", "FSC.A", "_", "CD19", ".pdf"
-      )),
-      onefile = TRUE, paper = "a4r", width = 11, height = 8
-      )
-      create_QCplot(
-        fcs = fcs, chan_x = "FSC.A", chan_y = "CD19",
-        tube_pos_unstained = 1,
-        tube_pos_stained = 2,
-        filter_names = "CD19", align_scales = FALSE,
-        transform = TRUE, slot_in = "clean",
-        dens_y = TRUE, dens_x = TRUE, geomrug = TRUE,
-        verbose = verbose, exclude_n_cells = 15,
-        print_plots = TRUE
-      )
-      grDevices::dev.off()
-    }
-
-
-    #### Define Quantile for Lambda/Kappa and CD4/CD8
-
-    ## ----loop-quantile-kappa/lambda-------------------------------------------
-    # quantiles2 <- c(
-    # 1-10^(-2),
-    # 1-5*10^(-2),
-    # 1-10^(-1)
-    # )
-
-    # Keeo same alpha for Kappa/Lambda
-    # quantiles2 <- quantiles
-    # quantiles2
-
-
-
-    #### fcs$filter CD19-positive Lambda-negative
-
-    ## ----loop-build-threshold-lambda-------------------------------------------------------------------------
-    if (verbose) message("Gating for LC")
-    fcs$filt$obj$tubes[[2]]$Lambda <- withCallingHandlers(
-      {
-        mapply(function(sample_names, rawdata, data) {
-          thresh(
-            marker = "Lambda",
-            tubepos = 2,
-            ...,
-            gate_method = gate_method,
-            rawdata = rawdata,
-            data = data
-          ) %>%
-            return()
-        },
-        flowCore::sampleNames(fcs$clean[[1]]),
-        rawdata = fcs$clean[[1]],
-        data = fcs$filt$tubes[[2]],
-        SIMPLIFY = FALSE
-        )
-      },
-      warning = warn_handler
-    )
-
-
-
-    #### fcs$filter CD19-positive Kappa-negative
-
-    ## ----loop-build-threshold-kappa--------------------------------------------------------------------------
-
-    fcs$filt$obj$tubes[[2]]$Kappa <-
-      withCallingHandlers(
+      # Generate filter object for CD19
+      if (verbose) message("-- Creating Filter Object")
+      fcs$filt$obj$tubes[[2]]$CD19 <- withCallingHandlers(
         {
           mapply(function(sample_names, rawdata, data) {
             thresh(
-              marker = "Kappa",
+              marker = "CD19",
               tubepos = 2,
               ...,
               gate_method = gate_method,
@@ -296,104 +148,179 @@ gate <- function(fcs, gate_method = NULL, ...,
           },
           flowCore::sampleNames(fcs$clean[[1]]),
           rawdata = fcs$clean[[1]],
-          data = fcs$filt$tubes[[2]],
-          SIMPLIFY = FALSE
+          data = fcs$clean[[2]], SIMPLIFY = FALSE
           )
         },
         warning = warn_handler
       )
 
+      # Apply filter object
+      if (verbose) message("-- Applying Filter Object")
+      fcs$filt$tubes <- lapply(rep("list", length(fcs$clean)), new)
+
+      fcs$filt$tubes[[1]] <- fcs$clean[[1]]
+
+      fcs$filt$tubes[[2]] <- flowCore::Subset(fcs$clean[[2]],
+                                              fcs$filt$obj$tubes[[2]]$CD19)
 
 
-    #### fcs$filter CD19+/Kappa-/Lambda+
+      if(return_ident){
+        fcs$filt$ident$tubes[[2]] <-
+          flowCore::filter(fcs$clean[[2]],
+                           fcs$filt$obj$tubes[[2]]$CD19)
+        fcs$filt$ident$tubes[[2]] <- sapply(fcs$filt$ident$tubes[[2]],
+                                            function(elem) elem@subSet)
+      }
 
-    ## ----loop-use-threshold-Lambda---------------------------------------------------------------------------
+      if (is.null(fcs$filt$amount)) {
+        fcs$filt$amount <- tibble::tibble(.rows = length(fcs$clean[[2]]))
+      }
+      if (is.null(fcs$filt$perc)) {
+        fcs$filt$perc <- tibble::tibble(.rows = length(fcs$clean[[2]]))
+      }
 
-    if (progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
-    fcs$filt$pos$lambda <- mapply(
-      function(data, filt, filt2) {
-        if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-        flowCore::Subset(
-          data,
-          filt & !filt2
+      fcs$filt$amount[, "cd19"] <- mapply(function(pos, al) nrow(pos),
+                                          pos = fcs$filt$tubes[[2]],
+                                          al = fcs$clean[[2]], USE.NAMES = FALSE
+      )
+      fcs$filt$perc[, "cd19"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                        pos = fcs$filt$tubes[[2]],
+                                        al = fcs$clean[[2]], USE.NAMES = FALSE
+      )
+
+
+      # Generate filter objects for Lambda and Kappa
+      if (verbose) message("- Gating for LC")
+
+      # Call openCyto::gate_quad_sequential if quadgate_fun is specified
+      if (verbose) message("-- Creating Filter Object")
+      use_quadgating <- !is.null(quadgate_fun)
+      if(use_quadgating){
+        withCallingHandlers(
+          {
+            chan1 <- lookup_chan(antibody = "Lambda", tubepos = 2)
+            chan2 <- lookup_chan(antibody = "Kappa", tubepos = 2)
+            fcs$filt$obj$tubes[[2]]$LC <- mapply(function(sample_names, data) {
+              openCyto::gate_quad_sequential(fr = data,
+                                             channels = c(chan1, chan2),
+                                             gFunc = quadgate_fun)
+            },
+            flowCore::sampleNames(fcs$clean[[1]]),
+            data = fcs$filt$tubes[[2]],
+            SIMPLIFY = FALSE
+            )
+            rm(chan1, chan2)
+          },
+          warning = warn_handler
         )
-      },
-      fcs$filt$tubes[[2]],
-      fcs$filt$obj$tubes[[2]]$Lambda,
-      fcs$filt$obj$tubes[[2]]$Kappa,
-      SIMPLIFY = FALSE
-    )
-    if (progressbar) close(pb)
+      }
 
-    fcs$filt$amount[, "lambda"] <- mapply(function(pos, al) nrow(pos),
+      # Create filter object for Lambda
+      fcs$filt$obj$tubes[[2]]$Lambda <- withCallingHandlers(
+        {
+          if(use_quadgating){
+            lapply(fcs$filt$obj$tubes[[2]]$LC,
+                   function(elem) elem[[1]])
+          } else {
+            mapply(function(sample_names, rawdata, data) {
+              thresh(
+                marker = "Lambda",
+                tubepos = 2,
+                ...,
+                gate_method = gate_method,
+                rawdata = rawdata,
+                data = data
+              )
+            },
+            flowCore::sampleNames(fcs$clean[[1]]),
+            rawdata = fcs$clean[[1]],
+            data = fcs$filt$tubes[[2]],
+            SIMPLIFY = FALSE
+            )}
+        },
+        warning = warn_handler
+      )
+
+      # Create filter object for Kappa
+      fcs$filt$obj$tubes[[2]]$Kappa <-
+        withCallingHandlers(
+          {
+            if(use_quadgating){
+              lapply(fcs$filt$obj$tubes[[2]]$LC,
+                     function(elem) elem[[3]])
+            } else {
+              mapply(function(sample_names, rawdata, data) {
+                thresh(
+                  marker = "Kappa",
+                  tubepos = 2,
+                  ...,
+                  gate_method = gate_method,
+                  rawdata = rawdata,
+                  data = data
+                )
+              },
+              flowCore::sampleNames(fcs$clean[[1]]),
+              rawdata = fcs$clean[[1]],
+              data = fcs$filt$tubes[[2]],
+              SIMPLIFY = FALSE
+              )}
+          },
+          warning = warn_handler
+        )
+
+
+
+      # Apply filter object for lambda
+      if (verbose) message("-- Applying Filter Object")
+      fcs$filt$pos$lambda <-
+        flowCore::Subset(
+          fcs$filt$tubes[[2]],
+          mapply(function(filt, filt2) filt & !filt2,
+                 fcs$filt$obj$tubes[[2]]$Lambda,
+                 fcs$filt$obj$tubes[[2]]$Kappa,
+                 SIMPLIFY = FALSE))
+
+
+      fcs$filt$amount[, "lambda"] <- mapply(function(pos, al) nrow(pos),
+                                            pos = fcs$filt$pos$lambda,
+                                            al = fcs$filt$tubes[[2]], USE.NAMES = FALSE
+      )
+      fcs$filt$perc[, "lambda"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
                                           pos = fcs$filt$pos$lambda,
                                           al = fcs$filt$tubes[[2]], USE.NAMES = FALSE
-    )
-    fcs$filt$perc[, "lambda"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
-                                        pos = fcs$filt$pos$lambda,
-                                        al = fcs$filt$tubes[[2]], USE.NAMES = FALSE
-    )
+      )
 
-    #### fcs$filter CD19+/Lambda-/Kappa+
+      #### fcs$filter CD19+/Lambda-/Kappa+
 
-    if (progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
-    fcs$filt$pos$kappa <- mapply(
-      function(data, filt, filt2) {
-        if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+      fcs$filt$pos$kappa <-
         flowCore::Subset(
-          data,
-          !filt & filt2
-        )
-      },
-      fcs$filt$tubes[[2]],
-      fcs$filt$obj$tubes[[2]]$Lambda,
-      fcs$filt$obj$tubes[[2]]$Kappa,
-      SIMPLIFY = FALSE
-    )
-    if (progressbar) close(pb)
+          fcs$filt$tubes[[2]],
+          mapply(function(filt, filt2) !filt & filt2,
+                 fcs$filt$obj$tubes[[2]]$Lambda,
+                 fcs$filt$obj$tubes[[2]]$Kappa,
+                 SIMPLIFY = FALSE))
 
-    fcs$filt$amount[, "kappa"] <- mapply(function(pos, al) nrow(pos),
+      fcs$filt$amount[, "kappa"] <- mapply(function(pos, al) nrow(pos),
+                                           pos = fcs$filt$pos$kappa,
+                                           al = fcs$filt$tubes[[2]], USE.NAMES = FALSE
+      )
+      fcs$filt$perc[, "kappa"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
                                          pos = fcs$filt$pos$kappa,
                                          al = fcs$filt$tubes[[2]], USE.NAMES = FALSE
-    )
-    fcs$filt$perc[, "kappa"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
-                                       pos = fcs$filt$pos$kappa,
-                                       al = fcs$filt$tubes[[2]], USE.NAMES = FALSE
-    )
+      )
 
 
-    ### CD3 in tube 2
-    if (verbose) message("Gating for CD3 in tube 2")
+      ### CD3 in tube 2
+      if (verbose) message("- Gating for CD3 in tube 2")
 
-    ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
+      ## ----loop-build-threshold-CD3----------------------------------------------------------------------------
 
-    fcs$filt$obj$tubes[[3]]$CD19 <- withCallingHandlers(
-      {
-        mapply(function(sample_names, rawdata, data) {
-          thresh(
-            marker = "CD19",
-            tubepos = 3,
-            ...,
-            gate_method = gate_method,
-            rawdata = rawdata,
-            data = data
-          ) %>%
-            return()
-        },
-        flowCore::sampleNames(fcs$clean[[1]]),
-        rawdata = fcs$clean[[1]],
-        data = fcs$clean[[3]], SIMPLIFY = FALSE
-        )
-      },
-      warning = warn_handler
-    )
-
-    fcs$filt$obj$tubes[[3]]$CD3 <-
-      withCallingHandlers(
+      if (verbose) message("-- Creating Filter Object")
+      fcs$filt$obj$tubes[[3]]$CD19 <- withCallingHandlers(
         {
           mapply(function(sample_names, rawdata, data) {
             thresh(
-              marker = "CD3",
+              marker = "CD19",
               tubepos = 3,
               ...,
               gate_method = gate_method,
@@ -404,232 +331,19 @@ gate <- function(fcs, gate_method = NULL, ...,
           },
           flowCore::sampleNames(fcs$clean[[1]]),
           rawdata = fcs$clean[[1]],
-          data = fcs$clean[[3]],
-          SIMPLIFY = FALSE
+          data = fcs$clean[[3]], SIMPLIFY = FALSE
           )
         },
         warning = warn_handler
       )
 
-
-    #### fcs$filter Cells
-
-    ## ----loop-use-threshold-CD3------------------------------------------------------------------------------
-
-    if (progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
-    fcs$filt$tubes[[3]] <- mapply(function(data, filt) {
-      if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-      flowCore::Subset(data, filt)
-    }, fcs$clean[[3]], fcs$filt$obj$tubes[[3]]$CD3) %>%
-      as("flowSet")
-    if (progressbar) close(pb)
-
-    fcs$filt$amount[, "cd3"] <- mapply(function(pos, al) nrow(pos),
-                                       pos = fcs$filt$tubes[[3]],
-                                       al = fcs$clean[[3]], USE.NAMES = FALSE
-    )
-    fcs$filt$perc[, "cd3"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
-                                     pos = fcs$filt$tubes[[3]],
-                                     al = fcs$clean[[3]], USE.NAMES = FALSE
-    )
-
-    if (QC_plots) {
-      grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
-        names(fcs[["clean"]])[[3]],
-        "_", "FSC.A", "_", "CD3", ".pdf"
-      )),
-      onefile = TRUE, paper = "a4r", width = 11, height = 8
-      )
-      create_QCplot(
-        fcs = fcs, chan_x = "FSC.A", chan_y = "CD3",
-        tube_pos_unstained = 1,
-        tube_pos_stained = 3,
-        filter_names = "CD3", align_scales = FALSE,
-        transform = TRUE, slot_in = "clean",
-        dens_y = TRUE, dens_x = TRUE, geomrug = TRUE,
-        verbose = verbose, exclude_n_cells = 15,
-        print_plots = TRUE
-      )
-      grDevices::dev.off()
-    }
-
-
-    if (QC_plots) {
-      grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
-        names(fcs[["clean"]])[[2]],
-        "_", "CD19", "_", "CD3", ".pdf"
-      )),
-      onefile = TRUE, paper = "a4r", width = 11, height = 8
-      )
-      create_QCplot(
-        fcs = fcs, chan_x = "CD19", chan_y = "CD3",
-        tube_pos_unstained = 1,
-        tube_pos_stained = 3,
-        filter_names = c("CD19", "CD3"), align_scales = FALSE,
-        transform = TRUE, slot_in = "clean",
-        dens_y = TRUE, dens_x = TRUE, geomrug = TRUE,
-        verbose = verbose, exclude_n_cells = 15,
-        print_plots = TRUE
-      )
-      grDevices::dev.off()
-    }
-
-
-    #### fcs$filter CD4-positive
-
-    ## ----loop-build-threshold-CD4----------------------------------------------------------------------------
-    if (verbose) message("Gating for CD4/CD8")
-
-    fcs$filt$obj$tubes[[3]]$CD4 <- withCallingHandlers(
-      {
-        mapply(function(sample_names, rawdata, data) {
-          thresh(
-            marker = "CD4",
-            tubepos = 3,
-            ...,
-            gate_method = gate_method,
-            rawdata = rawdata,
-            data = data
-          ) %>%
-            return()
-        },
-        flowCore::sampleNames(fcs$clean[[1]]),
-        rawdata = fcs$clean[[1]],
-        data = fcs$filt$tubes[[3]],
-        SIMPLIFY = FALSE
-        )
-      },
-      warning = warn_handler
-    )
-
-
-
-    #### fcs$filter CD8-positive
-
-    ## ----loop-build-threshold-CD8----------------------------------------------------------------------------
-
-    fcs$filt$obj$tubes[[3]]$CD8 <- withCallingHandlers(
-      {
-        mapply(function(sample_names, rawdata, data) {
-          thresh(
-            marker = "CD8",
-            tubepos = 3,
-            ...,
-            gate_method = gate_method,
-            rawdata = rawdata,
-            data = data
-          ) %>%
-            return()
-        },
-        flowCore::sampleNames(fcs$clean[[1]]),
-        rawdata = fcs$clean[[1]],
-        data = fcs$filt$tubes[[3]],
-        SIMPLIFY = FALSE
-        )
-      },
-      warning = warn_handler
-    )
-
-
-
-    #### fcs$filter CD3+/CD8-/CD4+
-
-    ## ----loop-use-threshold-CD4------------------------------------------------------------------------------
-
-    if (progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
-    fcs$filt$pos$cd4 <- mapply(function(data, filt, filt2) {
-      if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-      flowCore::Subset(data, filt & !filt2)
-    }, fcs$filt$tubes[[3]], fcs$filt$obj$tubes[[3]]$CD4, fcs$filt$obj$tubes[[3]]$CD8)
-    if (progressbar) close(pb)
-
-    fcs$filt$amount[, "cd4"] <- mapply(function(pos, al) nrow(pos),
-                                       pos = fcs$filt$pos$cd4,
-                                       al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
-    )
-    fcs$filt$perc[, "cd4"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
-                                     pos = fcs$filt$pos$cd4,
-                                     al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
-    )
-
-    #### fcs$filter CD19+/CD4-/CD8+
-
-    ## ----loop-use-threshold-CD8------------------------------------------------------------------------------
-
-
-    if (progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
-    fcs$filt$pos$cd8 <- mapply(function(data, filt, filt2) {
-      if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-      flowCore::Subset(data, !filt & filt2)
-    }, fcs$filt$tubes[[3]], fcs$filt$obj$tubes[[3]]$CD4, fcs$filt$obj$tubes[[3]]$CD8)
-    if (progressbar) close(pb)
-
-
-    fcs$filt$amount[, "cd8"] <- mapply(function(pos, al) nrow(pos),
-                                       pos = fcs$filt$pos$cd8,
-                                       al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
-    )
-    fcs$filt$perc[, "cd8"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
-                                     pos = fcs$filt$pos$cd8,
-                                     al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
-    )
-
-    if (QC_plots) {
-      grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
-        names(fcs[["clean"]])[[3]],
-        "_", "CD19", "_", "CD8", ".pdf"
-      )),
-      onefile = TRUE, paper = "a4r", width = 11, height = 8
-      )
-      create_QCplot(
-        fcs = fcs, chan_x = "CD19", chan_y = "CD8",
-        tube_pos_unstained = 1,
-        tube_pos_stained = 3,
-        filter_names = c("CD19", "CD3"),
-        align_scales = FALSE,
-        transform = TRUE, slot_in = "clean",
-        dens_y = TRUE, dens_x = TRUE, geomrug = TRUE,
-        verbose = verbose, exclude_n_cells = 0,
-        print_plots = TRUE
-      )
-      grDevices::dev.off()
-      grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
-        names(fcs[["clean"]])[[3]],
-        "_", "CD19", "_", "CD4", ".pdf"
-      )),
-      onefile = TRUE, paper = "a4r", width = 11, height = 8
-      )
-      create_QCplot(
-        fcs = fcs, chan_x = "CD19", chan_y = "CD4",
-        tube_pos_unstained = 1,
-        tube_pos_stained = 3,
-        filter_names = c("CD19", "CD4"),
-        align_scales = FALSE,
-        transform = TRUE, slot_in = "clean",
-        dens_y = TRUE, dens_x = TRUE, geomrug = TRUE,
-        verbose = verbose, exclude_n_cells = 0,
-        print_plots = TRUE
-      )
-      grDevices::dev.off()
-    }
-
-
-    if (length(fcs$clean) == 8) {
-      ## Threshold CD19-positive cells in tube 3-6
-      if (verbose) message("Gating for CD19 in tube 3-6")
-
-
-      fcs$filt$tubes[[4]] <- fcs$clean[[4]]
-
-      for (j in (3:6 + 2)) {
-        ### ----loop-threshold-CD19--------------------------------------------------
-        if (length(fcs$filt$obj$tubes) < j) fcs$filt$obj$tubes[[j]] <- list()
-        fcs$filt$obj$tubes[[j]]$CD19 <- withCallingHandlers(
+      fcs$filt$obj$tubes[[3]]$CD3 <-
+        withCallingHandlers(
           {
             mapply(function(sample_names, rawdata, data) {
               thresh(
-                marker = "CD19",
-                tubepos = j,
+                marker = "CD3",
+                tubepos = 3,
                 ...,
                 gate_method = gate_method,
                 rawdata = rawdata,
@@ -637,105 +351,267 @@ gate <- function(fcs, gate_method = NULL, ...,
               ) %>%
                 return()
             },
-            flowCore::sampleNames(fcs$clean[[4]]),
-            rawdata = fcs$clean[[4]],
-            data = fcs$clean[[j]],
+            flowCore::sampleNames(fcs$clean[[1]]),
+            rawdata = fcs$clean[[1]],
+            data = fcs$clean[[3]],
             SIMPLIFY = FALSE
             )
           },
           warning = warn_handler
         )
 
-        if (progressbar) pb <- utils::txtProgressBar(min = 0, max = length(fcs$clean[[1]]), style = 3)
-        fcs$filt$tubes[[j]] <- mapply(function(data, filt) {
-          if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
-          flowCore::Subset(data, filt)
-        }, fcs$clean[[j]], fcs$filt$obj$tubes[[j]]$CD19) %>%
-          as("flowSet")
-        if (progressbar) close(pb)
+      # -------------- Stained Tube 2 --------------------
+      # Create filter object for CD3
+      if (verbose) message("-- Applying Filter Object")
 
-        if (QC_plots) {
-          grDevices::pdf(file.path(output_dir, "filt", "QC_plots", paste0(
-            names(fcs[["clean"]])[[j]],
-            "_", "FSC.A", "_", "CD19", ".pdf"
-          )),
-          onefile = TRUE, paper = "a4r", width = 11, height = 8
+      if(return_ident){
+        fcs$filt$ident$tubes[[3]] <-
+          flowCore::filter(fcs$clean[[3]],
+                           fcs$filt$obj$tubes[[3]]$CD3)
+        fcs$filt$ident$tubes[[3]] <- sapply(fcs$filt$ident$tubes[[3]],
+                                            function(elem) elem@subSet)
+      }
+
+      fcs$filt$tubes[[3]] <- flowCore::Subset(fcs$clean[[3]],
+                                              fcs$filt$obj$tubes[[3]]$CD3)
+
+      fcs$filt$amount[, "cd3"] <- mapply(function(pos, al) nrow(pos),
+                                         pos = fcs$filt$tubes[[3]],
+                                         al = fcs$clean[[3]], USE.NAMES = FALSE
+      )
+      fcs$filt$perc[, "cd3"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                       pos = fcs$filt$tubes[[3]],
+                                       al = fcs$clean[[3]], USE.NAMES = FALSE
+      )
+
+
+      # Create filter objects for CD4 / CD8
+      if (verbose) message("- Gating for CD4/CD8")
+      if (verbose) message("-- Creating Filter Object")
+      # Call openCyto::gate_quad_sequential if quadgate_fun is specified
+      use_quadgating <- "quadgate_fun" %in% rlang::dots_list(...)
+      if(use_quadgating){
+        withCallingHandlers(
+          {
+            chan1 <- lookup_chan(antibody = "CD4", tubepos = 3)
+            chan2 <- lookup_chan(antibody = "CD8", tubepos = 3)
+            fcs$filt$obj$tubes[[3]]$CD4_CD8 <-
+              mapply(function(sample_names, data) {
+                openCyto::gate_quad_sequential(fr = data,
+                                               channels = c(chan1, chan2),
+                                               gFunc = quadgate_fun)
+              },
+              flowCore::sampleNames(fcs$clean[[1]]),
+              data = fcs$filt$tubes[[3]],
+              SIMPLIFY = FALSE
+              )
+            rm(chan1, chan2)
+          },
+          warning = warn_handler
+        )
+      }
+
+      fcs$filt$obj$tubes[[3]]$CD4 <- withCallingHandlers(
+        {
+          if(use_quadgating){
+            lapply(fcs$filt$obj$tubes[[3]]$CD4_CD8,
+                   function(elem) elem[[1]])
+          } else {
+            mapply(function(sample_names, rawdata, data) {
+              thresh(
+                marker = "CD4",
+                tubepos = 3,
+                ...,
+                gate_method = gate_method,
+                rawdata = rawdata,
+                data = data
+              )
+            },
+            flowCore::sampleNames(fcs$clean[[1]]),
+            rawdata = fcs$clean[[1]],
+            data = fcs$filt$tubes[[3]],
+            SIMPLIFY = FALSE
+            )}
+        },
+        warning = warn_handler
+      )
+
+
+
+      # Create Filter Object CD8
+      fcs$filt$obj$tubes[[3]]$CD8 <- withCallingHandlers(
+        {
+          if(use_quadgating){
+            lapply(fcs$filt$obj$tubes[[3]]$CD4_CD8,
+                   function(elem) elem[[3]])
+          } else {
+            mapply(function(sample_names, rawdata, data) {
+              thresh(
+                marker = "CD8",
+                tubepos = 3,
+                ...,
+                gate_method = gate_method,
+                rawdata = rawdata,
+                data = data
+              ) %>%
+                return()
+            },
+            flowCore::sampleNames(fcs$clean[[1]]),
+            rawdata = fcs$clean[[1]],
+            data = fcs$filt$tubes[[3]],
+            SIMPLIFY = FALSE
+            )}
+        },
+        warning = warn_handler
+      )
+
+
+
+      # Appyl filter objects for CD4
+      if (verbose) message("-- Applying Filter Object")
+      fcs$filt$pos$cd4 <- flowCore::Subset(
+        fcs$filt$tubes[[3]],
+        mapply(function(filt, filt2) filt & !filt2,
+               fcs$filt$obj$tubes[[3]]$CD4,
+               fcs$filt$obj$tubes[[3]]$CD8,
+               SIMPLIFY = FALSE))
+
+
+      fcs$filt$amount[, "cd4"] <- mapply(function(pos, al) nrow(pos),
+                                         pos = fcs$filt$pos$cd4,
+                                         al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
+      )
+      fcs$filt$perc[, "cd4"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                       pos = fcs$filt$pos$cd4,
+                                       al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
+      )
+
+      # Apply filter object for CD8
+      fcs$filt$pos$cd8 <- flowCore::Subset(
+        fcs$filt$tubes[[3]],
+        mapply(function(filt, filt2) !filt & filt2,
+               fcs$filt$obj$tubes[[3]]$CD4,
+               fcs$filt$obj$tubes[[3]]$CD8,
+               SIMPLIFY = FALSE))
+
+
+      fcs$filt$amount[, "cd8"] <- mapply(function(pos, al) nrow(pos),
+                                         pos = fcs$filt$pos$cd8,
+                                         al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
+      )
+      fcs$filt$perc[, "cd8"] <- mapply(function(pos, al) nrow(pos) / nrow(al),
+                                       pos = fcs$filt$pos$cd8,
+                                       al = fcs$filt$tubes[[3]], USE.NAMES = FALSE
+      )
+
+      if (length(fcs$clean) == 8) {
+        if (verbose) message("- Gating for CD19 in tube 3-6")
+        fcs$filt$tubes[[4]] <- fcs$clean[[4]]
+
+        for (j in (3:6 + 2)) {
+          if (length(fcs$filt$obj$tubes) < j) fcs$filt$obj$tubes[[j]] <- list()
+          if (verbose) message("-- Creating Filter Object")
+          fcs$filt$obj$tubes[[j]]$CD19 <- withCallingHandlers(
+            {
+              mapply(function(sample_names, rawdata, data) {
+                thresh(
+                  marker = "CD19",
+                  tubepos = j,
+                  ...,
+                  gate_method = gate_method,
+                  rawdata = rawdata,
+                  data = data
+                ) %>%
+                  return()
+              },
+              flowCore::sampleNames(fcs$clean[[4]]),
+              rawdata = fcs$clean[[4]],
+              data = fcs$clean[[j]],
+              SIMPLIFY = FALSE
+              )
+            },
+            warning = warn_handler
           )
-          create_QCplot(
-            fcs = fcs, chan_x = "FSC.A", chan_y = "CD19",
-            tube_pos_unstained = 4,
-            tube_pos_stained = j,
-            filter_names = "CD19",
-            align_scales = FALSE,
-            transform = TRUE, slot_in = "clean",
-            dens_y = TRUE, dens_x = TRUE, geomrug = TRUE,
-            verbose = verbose, exclude_n_cells = 15,
-            print_plots = TRUE
-          )
-          grDevices::dev.off()
+
+          if (verbose) message("-- Applying Filter Object")
+
+          if(return_ident){
+            fcs$filt$ident$tubes[[j]] <-
+              flowCore::filter(fcs$clean[[j]],
+                               fcs$filt$obj$tubes[[j]]$CD19)
+            fcs$filt$ident$tubes[[j]] <- sapply(fcs$filt$ident$tubes[[j]],
+                                                function(elem) elem@subSet)
+          }
+          fcs$filt$tubes[[j]] <- flowCore::Subset(fcs$clean[[j]],
+                                                  fcs$filt$obj$tubes[[j]]$CD19)
         }
       }
-    }
 
-    # Naming
-    names(fcs$filt$tubes) <- colnames(lookup_matrix)[1:length(fcs$filt$tubes)]
+      if(return_ident){
+        fcs$filt$ident$tubes[[1]] <- NULL
+      }
 
-    for (i in 1:length(fcs$filt$tubes)) {
-      flowCore::sampleNames(fcs$filt$tubes[[i]]) <- flowCore::sampleNames(fcs$clean[[i]])
-    }
+      # Naming
+      names(fcs$filt$tubes) <- colnames(lookup_matrix)[1:length(fcs$filt$tubes)]
 
-    # Summarise warnings
-    if (!is.null(thresh_warnings)) {
-      thesh_warning_messages <-
-        sapply(thresh_warnings, function(wn) wn$message) %>%
-        vctrs::vec_count()
-      message(
-        "! The calls to diagnFlow::thresh() produced ",
-        length(thresh_warnings),
-        " warnings !\n",
-        apply(
-          thesh_warning_messages, 1,
-          function(ro) {
-            paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
-          }
-        ), "\n",
-        "Please refer to fcs$warnings$thresh for all original messages."
+      for (i in 1:length(fcs$filt$tubes)) {
+        flowCore::sampleNames(fcs$filt$tubes[[i]]) <-
+          flowCore::sampleNames(fcs$clean[[i]])
+      }
+
+      # Summarise warnings
+      if (!is.null(thresh_warnings)) {
+        thesh_warning_messages <-
+          sapply(thresh_warnings, function(wn) wn$message) %>%
+          vctrs::vec_count()
+        message(
+          "! The calls to diagnFlow::thresh() produced ",
+          length(thresh_warnings),
+          " warnings !\n",
+          apply(
+            thesh_warning_messages, 1,
+            function(ro) {
+              paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
+            }
+          ), "\n",
+          "Please refer to fcs$warnings$thresh for all original messages."
+        )
+        fcs$warnings$thresh <- c(fcs$warnings$thresh, thresh_warnings)
+      }
+      if (save) {
+        if (verbose) message("Saving gated data")
+        saveRDS(fcs$filt, file = file.path(output_dir, "filt.RDS"))
+      }
+    } else {
+      stop(
+        "An unexpected error occurred checking ",
+        "whether the data can be loaded from file."
       )
-      fcs$warnings$thresh <- c(fcs$warnings$thresh, thresh_warnings)
     }
-    if (save) {
-      if (verbose) message("Saving gated data")
-      saveRDS(fcs$filt, file = file.path(output_dir, "filt.RDS"))
+
+    # QC
+    ## Check that there are no NULL tubes
+    nulltubes_no <- sapply(fcs$filt$tubes, function(tube) {
+      flowCore::fsApply(tube, nrow) %>%
+        is.null() %>%
+        sum()
+    }) %>% sum()
+    if (nulltubes_no != 0) {
+      warning(ifelse(nulltubes_no == 1, "One tube is NULL",
+                     paste(nulltubes_no, "tubes are NULL")
+      ))
     }
-  } else {
-    stop(
-      "An unexpected error occurred checking ",
-      "whether the data can be loaded from file."
-    )
-  }
 
-  # QC
-  ## Check that there are no NULL tubes
-  nulltubes_no <- sapply(fcs$filt$tubes, function(tube) {
-    flowCore::fsApply(tube, nrow) %>%
-      is.null() %>%
-      sum()
-  }) %>% sum()
-  if (nulltubes_no != 0) {
-    warning(ifelse(nulltubes_no == 1, "One tube is NULL",
-                   paste(nulltubes_no, "tubes are NULL")
-    ))
-  }
+    ## Check that there are no empty tubes
+    emptytubes_no <- sapply(fcs$filt$tubes, function(tube) {
+      (flowCore::fsApply(tube, nrow) == 0) %>% sum()
+    }) %>% sum()
+    if (emptytubes_no != 0) {
+      warning(ifelse(emptytubes_no == 1, "One flowFrame has no cells left.",
+                     paste(emptytubes_no, "flowFrames have no cells left.")
+      ))
+    }
 
-  ## Check that there are no empty tubes
-  emptytubes_no <- sapply(fcs$filt$tubes, function(tube) {
-    (flowCore::fsApply(tube, nrow) == 0) %>% sum()
-  }) %>% sum()
-  if (emptytubes_no != 0) {
-    warning(ifelse(emptytubes_no == 1, "One flowFrame has no cells left.",
-                   paste(emptytubes_no, "flowFrames have no cells left.")
-    ))
+    return(fcs)
   }
-
-  return(fcs)
 }

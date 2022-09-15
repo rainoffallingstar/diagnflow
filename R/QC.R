@@ -37,6 +37,7 @@
 #' @name apply_QC
 NULL
 #' @describeIn apply_QC Apply the function separately to all flowFrames
+#' @export
 apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
                         ..., funname = NULL,
                         filter_list = NULL,
@@ -48,7 +49,7 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
   if (paste0(funname, collapse = "") == "fu") funname <- "function"
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- rlang::as_function(fu)
-  if (verbose) message("Applying ", funname)
+  if (verbose) message("--- Applying ", funname)
   # Create slot structure
   for (i in seq_along(slot_out)) {
     if (is.null(fcs[[slot_out[1:i]]])) fcs[[slot_out[1:i]]] <- list()
@@ -118,7 +119,7 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
       sapply(fu_warnings, function(wn) wn$message) %>%
       vctrs::vec_count()
     message(
-      "! The calls to ", funname, " produced", length(fu_warnings),
+      "--- ! The calls to ", funname, " produced", length(fu_warnings),
       "warnings !\n",
       apply(
         fu_warning_messages, 1,
@@ -126,7 +127,7 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
           paste0(ro[["count"]], " with message: ", "\"", ro[["key"]], "\"\n")
         }
       ), "\n",
-      "Please refer to fcs$warnings[[\"", funname, "\"]] for all original messages."
+      "--- Please refer to fcs$warnings[[\"", funname, "\"]] for all original messages."
     )
     fcs$warnings[[funname]] <- c(fcs$warnings[[funname]], fu_warnings)
   }
@@ -136,7 +137,7 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
       sapply(fu_messages, function(wn) wn$message) %>%
       vctrs::vec_count()
     message(
-      "! The calls to ", funname, " produced ", length(fu_messages),
+      "--- ! The calls to ", funname, " produced ", length(fu_messages),
       " messages !\n",
       apply(
         fu_message_texts, 1,
@@ -147,10 +148,11 @@ apply_QC2ff <- function(fcs, fu, return_flowset = TRUE,
     )
   }
 
-  if (verbose) message("Successfully applied ", funname)
+  if (verbose) message("-- Successfully applied ", funname)
   return(fcs)
 }
 #' @describeIn apply_QC Apply the function directly to the flowSets in the slot
+#' @export
 apply_QC2fs <- function(fcs, fu,
                         ...,
                         funname = NULL,
@@ -161,14 +163,14 @@ apply_QC2fs <- function(fcs, fu,
   if (paste0(funname, collapse = "") == "fu") funname <- "function"
   # Use that bit of purrr magic (esp. anonymous functions)
   fu <- rlang::as_function(fu)
-  if (verbose) message("Applying ", funname)
+  if (verbose) message("--- Applying ", funname)
   fcs[[slot_out]] <- future.apply::future_lapply(
     fcs[[slot_in]],
     function(tube) {
       fu(tube, ..., verbose = verbose)
     }
   )
-  if (verbose) message("Successfully applied ", funname)
+  if (verbose) message("--- Successfully applied ", funname)
   return(fcs)
 }
 
@@ -223,7 +225,7 @@ QC_comp <- function(fcs,
   fcs <- apply_QC2ff(fcs, ~ flowCore::compensate(.x, .x@description$SPILL),
                      slot_in = slot_in, slot_out = slot_out, verbose = verbose
   )
-  if (verbose) message("Data compensated")
+  if (verbose) message("-- Data compensated")
   return(fcs)
 }
 
@@ -237,6 +239,7 @@ QC_comp <- function(fcs,
 #' @param verbose Verbosity Y/N
 #'
 #' @return A diagnFCS object
+#' @export
 QC_sat <- function(fcs, cutoff = 262144 - (1e-3 * 262144),
                    channels = c("FSC.A", "SSC.A"),
                    slot_in = "clean", slot_out = "clean",
@@ -352,7 +355,7 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
                       ...,
                       QC_plots = FALSE, output_dir = NULL,
                       y_transform = ggcyto::scale_y_flowjo_biexp) {
-  if (verbose) message("Create debris filter")
+  if (verbose) message("-- Create debris filter")
   if (modality == "openCyto::gate_mindensity2") {
     fcs <- create_QCfilt(fcs, openCyto::gate_mindensity2, "FSC.A",
                          ...,
@@ -398,7 +401,7 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
                          filter_name = "Debris"
     )
   } else {
-    stop("Modality \"", modality, "\"not implemented")
+    stop("Modality \"", modality, "\" not implemented")
   }
 
 
@@ -412,12 +415,12 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
     # Loop over tubes
     if (verbose) {
       message(
-        "Saving QC plots to ",
+        "-- Saving QC plots to ",
         file.path(output_dir, "filt", "QC_plots")
       )
     }
     for (tubeno in seq_along(fcs$clean)) {
-      if (verbose) message("Plotting QC plots for Debris Gating in Tube ", tubeno)
+      if (verbose) message("-- Plotting QC plots for Debris Gating in Tube ", tubeno)
       # Progress Bar
       pb <- utils::txtProgressBar(
         min = 0,
@@ -450,7 +453,7 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
   }
 
 
-  if (verbose) message("Apply debris filter")
+  if (verbose) message("-- Apply debris filter")
   apply_QC2ff(fcs, flowCore::Subset,
               filter_list = fcs$filt$obj$tubes,
               verbose = verbose,
@@ -472,8 +475,8 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 #'   fun)` is `TRUE`
 #' @param fun_scatter_params,fun_fluor_params Transformation method passed to
 #'   [flowCore::transform()] if `grepl("mclMultiv", fun)` is `FALSE`
-#' @param discard_ssc_under numeric(1), Discard cells with a SSC.A value under
-#'   the one specified
+#' @param discard_fsc_under,discard_ssc_under numeric(1), Discard cells with a
+#'   FSC.A/SSC.A value under the one specified
 #' @param scatter_channels Channels to be transformed by `fun_scatter`
 #' @param normalise_scatter,normalise_fluor, Antibody names of which channels
 #'   should be normalised if normalise_channels is `TRUE`
@@ -485,10 +488,12 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 #' @param verbose Passed to [apply_QC2fs()]
 #'
 #' @return A diagnFCS object
+#' @export
 QC_transf <- function(fcs,
                       fun_scatter = NULL,
                       fun_scatter_params = list(),
                       discard_ssc_under = 4e3, # = sinh(9)
+                      discard_fsc_under = 4e3, # = sinh(9)
                       scatter_channels = c("FSC.A", "FSC.H", "SSC.A"),
                       fun_fluor = NULL,
                       fun_fluor_params = list(),
@@ -502,7 +507,7 @@ QC_transf <- function(fcs,
                       verbose = FALSE) {
   fcs[[slot_out]] <- fcs[[slot_in]]
   if (normalize_scatter) {
-    if (verbose) message("- Normalizing scatter channels ")
+    if (verbose) message("-- Normalizing scatter channels ")
     fcs <- apply_QC2fs(
       fcs = fcs,
       fu = function(..., verbose) {
@@ -516,7 +521,7 @@ QC_transf <- function(fcs,
   }
 
   if (!is.null(fun_scatter)) {
-    if (verbose) message("- Transforming scatter channels using ",
+    if (verbose) message("-- Transforming scatter channels using ",
                          fun_scatter)
     if (grepl("mclMultiv", fun_scatter)) {
       # Apply to scatter channels of all tubes
@@ -539,6 +544,13 @@ QC_transf <- function(fcs,
                            slot_in = slot_out, slot_out = slot_out,
                            verbose = verbose, return_flowset = TRUE,
                            funname = "SSC.A Filter")}
+      if(!is.null(discard_fsc_under)){
+        fcs <- apply_QC2fs(fcs, flowCore::Subset,
+                           flowCore::rectangleGate(
+                             "FSC.A" = c(discard_fsc_under, Inf)),
+                           slot_in = slot_out, slot_out = slot_out,
+                           verbose = verbose, return_flowset = TRUE,
+                           funname = "FSC.A Filter")}
 
       fcs <- apply_QC2fs(fcs, function(tube, ...) {
         flowCore::transform(
@@ -560,7 +572,7 @@ QC_transf <- function(fcs,
 
   # Apply to channels with antibodies "CD3" and "CD19" in stained tubes
   if (!is.null(fun_fluor)) {
-    if (verbose) message("- Transforming fluorescence channels using ",
+    if (verbose) message("-- Transforming fluorescence channels using ",
                          fun_fluor)
 
     is_flowtrans <- grepl("mclMultiv", fun_fluor)
@@ -568,9 +580,9 @@ QC_transf <- function(fcs,
     # is_flowWorkspace <- grepl("^flowWorkspace::", fun_fluor)
 
     if (is_flowtrans) {
-      if (verbose) message("-- Applying flowTrans::flowTrans")
+      if (verbose) message("--- Applying flowTrans::flowTrans")
     } else {
-      if (verbose) message("-- Applying flowCore::transform")
+      if (verbose) message("--- Applying flowCore::transform")
       if (is.character(fun_fluor)) transfun <- str2lang(fun_fluor)
       transfun <- rlang::exec(transfun, !!!fun_fluor_params)
     }
@@ -594,7 +606,7 @@ QC_transf <- function(fcs,
         } else {
           if (fun_fluor == "biexponentialTransform") {
             warning(
-              "Parameters not automatically adjusted,",
+              "-- Parameters not automatically adjusted,",
               "artefacts such as splitting of populations around 0 possible"
             )
             # Adjust parameter w
@@ -627,9 +639,9 @@ QC_transf <- function(fcs,
     )
 
     if (is_flowtrans) {
-      if (verbose) message("-- Successfully applied flowTrans::flowTrans")
+      if (verbose) message("--- Successfully applied flowTrans::flowTrans")
     } else {
-      if (verbose) message("-- Successfully applied flowCore::transform")
+      if (verbose) message("--- Successfully applied flowCore::transform")
     }
 
     if (normalize_fluor) {
@@ -684,6 +696,7 @@ QC_transf <- function(fcs,
 #' @param verbose Print progress messages
 #'
 #' @return
+#' @export
 QC_outlier <- function(fcs, lower_quantile_scatter = 0,
                        lower_quantile_fluor = 0,
                        upper_quantile_scatter = 1,
@@ -703,7 +716,7 @@ QC_outlier <- function(fcs, lower_quantile_scatter = 0,
   }
 
   # TODO
-  if (verbose) message("Discarding outliers")
+  if (verbose) message("-- Discarding outliers")
   # if (lower_quantile != 0){
   #   if(verbose) message("Discarding cells below ", lower_quantile*100,
   #                       "% quantile")}
