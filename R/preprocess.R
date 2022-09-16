@@ -397,6 +397,8 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in generate_mat_methods, TODO
 #' @param verbose logical(1), Should the function output progress messages
+#' @param dummy Generate Dummy variables Y/N
+#' @param backbone_markers Generate mean over specified backbone markers = columns
 #'
 #' @return A diagnFCS object with the matrix clean in the slot $mod$train
 #' @export
@@ -404,12 +406,23 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
                           transform_methods = NULL,
                           dummy = TRUE,
                           ...,
-                          filt = FALSE,
+                          filt = FALSE, backbone_markers = "CD20",
                           own_functions = FALSE,
                           verbose = FALSE) {
   . <- "Prevent R CMD CHECK Note"
   fcs$mod$train$clean <- fcs$mod$train$raw %>%
     dplyr::rename_with(~gsub("[^_]*_", "", .x))
+
+  for(backbone_mark in backbone_markers){
+    fcs$mod$train$clean <- fcs$mod$train$clean %>%
+      dplyr::select(-dplyr::contains(paste0(backbone_mark, "..."))) %>%
+      dplyr::bind_cols(
+        fcs$mod$train$clean %>%
+          dplyr::rowwise() %>%
+          dplyr::summarise(!!backbone_mark :=
+                             mean(dplyr::c_across(
+                               dplyr::contains(paste0(backbone_mark, "..."))))))
+  }
   if (filt) {
     if (verbose) message("Appending gating metadata to matrix")
     fcs$mod$train$clean <- fcs$mod$train$clean %>%
