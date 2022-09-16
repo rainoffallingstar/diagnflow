@@ -33,6 +33,7 @@
 #' @param save logical(1), Save generated data in a folder structure reflecting
 #'   the applied methods and parameters Y/N
 #' @param only_return_id Just generate the ID and return it
+#' @param dummy Generate dummy variables in [transform_mat()]
 #'
 #' @return A diagnFlow with all analysis steps saved in their respondent slots
 #' @export
@@ -45,7 +46,7 @@ run_diagnFlow <- function(fcs,
                           id_prefix = NULL, id = NULL, id_suffix = NULL,
                           verbose = TRUE, progressbar = TRUE,
                           directory = NULL, load = TRUE, save = TRUE,
-                          only_return_id = FALSE) {
+                          only_return_id = FALSE, dummy = TRUE, filt = TRUE) {
   # just to simplify the pipeline code
   # redundant with parameter handling in functions
   if (is.null(preprocess_methods)) preprocess_params <- NULL
@@ -136,7 +137,8 @@ run_diagnFlow <- function(fcs,
         verbose = verbose, progressbar = progressbar,
         load = load, save = save
       ) %>%
-        transform_mat(filt = !is.null(gate_method))
+        transform_mat(filt = (!is.null(gate_method) & filt),
+                      dummy = dummy)
 
       if (is.null(classify_method)) {
         if (verbose) {

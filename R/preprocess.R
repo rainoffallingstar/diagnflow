@@ -300,7 +300,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
       if (verbose) message("Only using functions defined in diagnFlow")
       generate_mat_methods <- match.arg(
         generate_mat_methods, c(
-          "binning", "metrics"
+          "binning", "metrics", "gating"
         ),
         several.ok = TRUE
       )
@@ -345,8 +345,10 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
       if (length(use_param_list[[meth]]) == 0) {
         apply2ff(
           fcs = fcs, fu = paste0("use_", meth),
+          output_dir = output_dir,
           verbose = verbose, slot_in = slot_in,
-          progressbar = progressbar
+          progressbar = progressbar,
+          load = TRUE, save = TRUE
         )
       } else {
         # if(verbose) {
@@ -354,9 +356,11 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
         #   utils::capture.output(utils::str(use_param_list[[meth]]))}
         apply2ff(
           fcs = fcs, fu = paste0("use_", meth),
+          output_dir = output_dir,
           !!!use_param_list[[meth]],
           verbose = verbose, slot_in = slot_in,
-          progressbar = progressbar
+          progressbar = progressbar,
+          load = TRUE, save = TRUE
         )
       }
     }) %>%
@@ -398,12 +402,14 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
 #' @export
 transform_mat <- function(fcs, directory = NULL, id = NULL,
                           transform_methods = NULL,
+                          dummy = TRUE,
                           ...,
                           filt = FALSE,
                           own_functions = FALSE,
                           verbose = FALSE) {
   . <- "Prevent R CMD CHECK Note"
-  fcs$mod$train$clean <- fcs$mod$train$raw
+  fcs$mod$train$clean <- fcs$mod$train$raw %>%
+    dplyr::rename_with(~gsub("[^_]*_", "", .x))
   if (filt) {
     if (verbose) message("Appending gating metadata to matrix")
     fcs$mod$train$clean <- fcs$mod$train$clean %>%
@@ -451,16 +457,17 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
     # Lambda.Kappa.squ = (Lambda.n - Kappa.n)^2,
   }
 
-  if (verbose) message("Creating dummy variables")
-  fcs$mod$train$clean <- fcs$mod$train$clean %>%
-    dplyr::mutate( # Dummy Variables
-      # CD4-CD8-Ratio
-      CD4.CD8 = (.data$ks_CD4 + 1) / (.data$ks_CD8 + 1),
-      # Lambda-Kappa-Ratio
-      Lambda.Kappa = log(abs(.data$ks_Lambda - .data$ks_Kappa) + 1e3),
-      # Lambda+Kappa (Light Chain Expression)
-      LambdaPKappa = .data$ks_Lambda + .data$ks_Kappa
-    )
+  if(dummy){
+    if (verbose) message("Creating dummy variables")
+    fcs$mod$train$clean <- fcs$mod$train$clean %>%
+      dplyr::mutate( # Dummy Variables
+        # CD4-CD8-Ratio
+        CD4.CD8 = (.data$CD4 + 1) / (.data$CD8 + 1),
+        # Lambda-Kappa-Ratio
+        Lambda.Kappa = log(abs(.data$Lambda - .data$Kappa) + 1e3),
+        # Lambda+Kappa (Light Chain Expression)
+        LambdaPKappa = .data$Lambda + .data$Kappa
+      )}
 
-return(fcs)
+  return(fcs)
 }

@@ -2,14 +2,51 @@
 % Please edit documentation in R/preprocess_helpers.R
 \name{apply2ff}
 \alias{apply2ff}
+\alias{apply2ff_gating}
+\alias{apply2ff_metrics}
 \title{Functional to directly apply functions}
 \usage{
-apply2ff(fcs, fu, ..., slot_in = "clean", verbose = FALSE, progressbar = FALSE)
+apply2ff(
+  fcs,
+  fu,
+  output_dir = NULL,
+  ...,
+  slot_in = "clean",
+  verbose = TRUE,
+  progressbar = TRUE,
+  load = FALSE,
+  save = FALSE,
+  ignore_antibods = c("CD19", "CD3")
+)
+
+apply2ff_gating(
+  fcs,
+  fu,
+  output_dir = NULL,
+  ...,
+  slot_in = "clean",
+  verbose = TRUE,
+  progressbar = TRUE,
+  load = FALSE,
+  save = FALSE,
+  ignore_antibods = c("CD19", "CD3")
+)
+
+apply2ff_metrics(
+  fcs,
+  fu,
+  ...,
+  slot_in = "clean",
+  verbose = FALSE,
+  progressbar = FALSE
+)
 }
 \arguments{
 \item{fcs}{diagnFCS object}
 
 \item{fu}{Function that receives 1 a flowFrame 2 a second flowFrame or ... and creates a numeric matrix}
+
+\item{output_dir}{Where to load / save intermediate steps}
 
 \item{...}{Parameters to function 'fu'}
 
@@ -18,6 +55,10 @@ apply2ff(fcs, fu, ..., slot_in = "clean", verbose = FALSE, progressbar = FALSE)
 \item{verbose}{logical(1), Should the function print progress messages}
 
 \item{progressbar}{logical(1), Display progressbar Y/N}
+
+\item{load}{Load data if available Y/N}
+
+\item{save}{Save data if \code{output_dir} is not \code{NULL} Y/N}
 }
 \value{
 a numeric matrix
@@ -26,3 +67,10 @@ a numeric matrix
 Directly apply a function to each flowframe of a diagnFCS object. In contrast
 to \code{\link[=apply_QC2ff]{apply_QC2ff()}} \code{\link[=apply2ff]{apply2ff()}} returns a matrix.
 }
+\section{Functions}{
+\itemize{
+\item \code{apply2ff_gating}: apply2ff_gating
+
+\item \code{apply2ff_metrics}: apply2ff_metrics
+}}
+

@@ -9,6 +9,7 @@ transform_mat(
   directory = NULL,
   id = NULL,
   transform_methods = NULL,
+  dummy = TRUE,
   ...,
   filt = FALSE,
   own_functions = FALSE,

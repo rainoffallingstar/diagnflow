@@ -10,10 +10,135 @@
 #' @param ... Parameters to function 'fu'
 #' @param slot_in slot of fcs to use for
 #' @param verbose logical(1), Should the function print progress messages
+#' @param output_dir Where to load / save intermediate steps
+#' @param load Load data if available Y/N
+#' @param save Save data if `output_dir` is not `NULL` Y/N
 #' @param progressbar logical(1), Display progressbar Y/N
 #'
-apply2ff <- function(fcs, fu, ..., slot_in = "clean",
-                     verbose = FALSE, progressbar = FALSE){
+#' @name apply2ff
+apply2ff <- function(fcs, fu,
+                     output_dir = NULL,
+                     ...,
+                     slot_in = "clean",
+                     verbose = TRUE, progressbar = TRUE,
+                     load = FALSE, save = FALSE,
+                     ignore_antibods = c("CD19", "CD3")) {
+  # End-User has to for example call progressr::handlers(global = TRUE)
+  # for the prgressbar to be displayed
+  if (as.character(fu) == "use_metrics") {
+    apply2ff_metrics(
+      fcs = fcs, fu = fu,
+      ...,
+      slot_in = slot_in,
+      verbose = verbose,
+      progressbar = progressbar
+    )
+  } else if (as.character(fu) == "use_gating") {
+    apply2ff_gating(
+      fcs = fcs, fu = fu,
+      output_dir = output_dir,
+      ...,
+      slot_in = slot_in,
+      verbose = verbose, progressbar = progressbar,
+      load = load, save = save,
+      ignore_antibods = ignore_antibods
+    )
+  } else {
+    stop(paste0(
+      "Only application of either use_metrics ",
+      "or use_gating implemented as of now."
+    ))
+  }
+}
+#' @describeIn apply2ff apply2ff_gating
+apply2ff_gating <- function(fcs, fu,
+                            output_dir = NULL,
+                            ...,
+                            slot_in = "clean",
+                            verbose = TRUE, progressbar = TRUE,
+                            load = FALSE, save = FALSE,
+                            ignore_antibods = c("CD19", "CD3")){
+  stopifnot(!is.null(fcs$filt$tubes))
+  alreadyrun <- !is.null(output_dir)
+  if(alreadyrun) alreadyrun <- file.exists(file.path(output_dir,
+                                                     "apply2ff_gating.RDS"))
+  if(load & alreadyrun){
+    fcs$filt$obj$tubes <- readRDS(file.path(output_dir, "apply2ff_gating.RDS"))
+  } else {
+    if (verbose) message("Applying Gating")
+    if (progressbar) {
+      pb <- progressr::progressor(
+        steps = sum(!is.na(lookup_matrix)) *
+          length(fcs$filt$tubes) * length(fcs$filt$tubes$tube1)
+      )
+    }
+    fcs$filt$obj$tubes <-
+      mapply(function(tube, prevfilts, antibods, ignore_antibods) {
+        if (is.null(prevfilts)) {
+          return(NULL)
+        } else {
+          newfilts <- mapply(
+            function(antibod, chan, tube) {
+              future.apply::future_mapply(function(nam, elem, chan, antibod) {
+                if (progressbar) pb()
+                suppressMessages(
+                  openCyto::gate_flowclust_1d(elem,
+                                              params = chan,
+                                              filterId = antibod,
+                                              K = 2
+                  )
+                )
+              },
+              nam = flowCore::sampleNames(tube),
+              elem = tube, MoreArgs = list(
+                chan = chan,
+                antibod = antibod
+              ), SIMPLIFY = FALSE, future.seed=TRUE
+              )
+            },
+            antibods[!is.na(antibods) &
+                       !antibods %in% ignore_antibods &
+                       !antibods %in% names(prevfilts)],
+            rownames(lookup_matrix)[!is.na(antibods) &
+                                      !antibods %in% ignore_antibods &
+                                      !antibods %in% names(prevfilts)],
+            MoreArgs = list(tube = tube), SIMPLIFY = FALSE
+          )
+          return(c(prevfilts, newfilts))
+        }
+      },
+      tube = fcs$filt$tubes,
+      prevfilts = fcs$filt$obj$tubes,
+      antibods = as.list(lookup_matrix),
+      MoreArgs = list(ignore_antibods = ignore_antibods),
+      SIMPLIFY = FALSE
+      )
+    if(save & !is.null(output_dir)){
+      saveRDS(fcs$filt$obj$tubes, file.path(output_dir,
+                                            "apply2ff_gating.RDS"))}
+  }
+  # TODO Apply filters with flowCore::filter and save numbers
+  outp <-
+    mapply(function(tube, filtobj_lis){
+      if(is.null(filtobj_lis)){
+        return(NULL)
+      } else {
+        mapply(function(filtobjs, tube){
+          mapply(function(elem, filtobj){
+            filtres <- flowCore::filter(elem, filtobj)
+            return(sum(filtres@subSet) / length(filtres@subSet))
+          }, elem = tube, filtobj = filtobjs)
+        }, filtobjs = filtobj_lis, MoreArgs = list(tube = tube)) %>%
+          tibble::as_tibble() %>%
+          dplyr::select(-dplyr::any_of(ignore_antibods))
+      }
+    }, tube = fcs$filt$tubes, filtobj_lis = fcs$filt$obj$tubes) %>%
+    dplyr::bind_cols()
+  return(outp)
+}
+#' @describeIn apply2ff apply2ff_metrics
+apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
+                             verbose = FALSE, progressbar = FALSE) {
   . <- "Prevent R CMD CHECK Note"
 
   # funname <- as.character(substitute(fu))
@@ -22,9 +147,12 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   # if(verbose) message("Applying ", funname)
 
   args <- rlang::list2(...)
-  if(verbose) {
-    message("Passing parameters ",
-    utils::capture.output(utils::str(args)))}
+  if (verbose) {
+    message(
+      "Passing parameters ",
+      utils::capture.output(utils::str(args))
+    )
+  }
 
   # Choose channels of interest and identify control tubes redundant with
   # create_antibody_matrix() in gating.R
@@ -32,20 +160,26 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   descs <- sapply(fcs[[slot_in]], function(tube) {
 
     # Get descriptions and count unique combinations
-    desc <- flowCore::fsApply(tube, function(elem){
-      flowCore::pData(elem@parameters)$desc}) %>%
+    desc <- flowCore::fsApply(tube, function(elem) {
+      flowCore::pData(elem@parameters)$desc
+    }) %>%
       vctrs::vec_count()
 
     # Handle heterogeneous channel descriptions
-    if(nrow(desc) > 1) {
-      if(verbose) message("Channel descriptions not homogeneous, ",
-                          "the descriptions of ",
-                          length(tube) - desc[[2]][[1]],
-                          " sample(s) will be adjusted")
+    if (nrow(desc) > 1) {
+      if (verbose) {
+        message(
+          "Channel descriptions not homogeneous, ",
+          "the descriptions of ",
+          length(tube) - desc[[2]][[1]],
+          " sample(s) will be adjusted"
+        )
+      }
     }
-    desc[1,1] %>%
+    desc[1, 1] %>%
       as.character() %>%
-      return()}) %>%
+      return()
+  }) %>%
     as.data.frame()
 
 
@@ -54,7 +188,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
   stopifnot(all(1 ==
                   sapply(fcs[[slot_in]], function(tube) {
                     nrow(
-                      flowCore::fsApply(tube, function(elem){
+                      flowCore::fsApply(tube, function(elem) {
                         flowCore::pData(elem@parameters)$name
                       }) %>%
                         vctrs::vec_count()
@@ -62,17 +196,25 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
                   })))
   rownames(descs) <- flowCore::pData(fcs[[slot_in]][[1]][[1]]@parameters)$name
 
-  unstained_stained <- apply(descs, 2,
-                             function(co) sum(is.na(co)) == nrow(descs)) %>%
+  unstained_stained <- apply(
+    descs, 2,
+    function(co) sum(is.na(co)) == nrow(descs)
+  ) %>%
     tibble::as_tibble_col(column_name = "unstained") %>%
-    dplyr::mutate(tubename = names(descs), .before = "unstained",
-                  control = ifelse(.data$unstained, .data$tubename, NA)) %>%
+    dplyr::mutate(
+      tubename = names(descs), .before = "unstained",
+      control = ifelse(.data$unstained, .data$tubename, NA)
+    ) %>%
     tidyr::fill(.data$control)
 
   # Progress Bar
-  if(progressbar) pb <- utils::txtProgressBar(min = 0,
-                       max = sum(!unstained_stained$unstained) + 1,
-                       style = 3)
+  if (progressbar) {
+    pb <- utils::txtProgressBar(
+      min = 0,
+      max = sum(!unstained_stained$unstained) + 1,
+      style = 3
+    )
+  }
 
   # use_ function is not found when using future_lapply
   # May be related to https://github.com/HenrikBengtsson/future/issues/139
@@ -81,78 +223,89 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     fu_warnings <<- c(fu_warnings, list(w))
     invokeRestart("muffleWarning")
   }
-  mat <- withCallingHandlers({mapply(
-    function(tube, contr, desc, namdescs, verbose) {
+  mat <- withCallingHandlers(
+    {
+      mapply(
+        function(tube, contr, desc, namdescs, verbose) {
 
-      # update progress bar
-      if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+          # update progress bar
+          if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
-      tibs <- future.apply::future_mapply(function(elem, elem2,
-                                     desc, namdescs,
-                                     verbose) {
-        # Choose channels of interest: FSC.A, SSC.A and
-        # channels with a non-NA description
-        # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
-        # apply2ff
-        elem <- elem[,namdescs %in% c("FSC.A", "SSC.A") |
-                       !is.na(desc)]
-        elem2 <- elem2[,namdescs %in% c("FSC.A", "SSC.A") |
-                         !is.na(desc)]
+          tibs <- future.apply::future_mapply(function(elem, elem2,
+                                                       desc, namdescs,
+                                                       verbose) {
+            # Choose channels of interest: FSC.A, SSC.A and
+            # channels with a non-NA description
+            # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
+            # apply2ff
+            elem <- elem[, namdescs %in% c("FSC.A", "SSC.A") |
+                           !is.na(desc)]
+            elem2 <- elem2[, namdescs %in% c("FSC.A", "SSC.A") |
+                             !is.na(desc)]
 
-        # Rename channels with non-NA description
-        for(i in seq_along(flowCore::colnames(elem))){
-          if(!flowCore::colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")){
-            flowCore::colnames(elem)[[i]] <-
-              desc[namdescs == flowCore::colnames(elem)[[i]]] %>%
-              gsub("CD45 APC-H7", "CD45", .)
-          }
-        }
+            # Rename channels with non-NA description
+            for (i in seq_along(flowCore::colnames(elem))) {
+              if (!flowCore::colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")) {
+                flowCore::colnames(elem)[[i]] <-
+                  desc[namdescs == flowCore::colnames(elem)[[i]]] %>%
+                  gsub("CD45 APC-H7", "CD45", .)
+              }
+            }
 
-        # Run function fu
-        rlang::exec(.fn = fu, elem, elem2,
-                            !!!args, verbose = verbose)
-      },
-      flowCore::flowSet_to_list(tube),
-      flowCore::flowSet_to_list(contr),
-      MoreArgs = list(
-        desc = desc,
-        namdescs = namdescs,
-        verbose = verbose
-      ),
-      # list output
-      SIMPLIFY = FALSE) %>%
-        dplyr::bind_rows()
+            # Run function fu
+            rlang::exec(
+              .fn = fu, elem, elem2,
+              !!!args, verbose = verbose
+            )
+          },
+          flowCore::flowSet_to_list(tube),
+          flowCore::flowSet_to_list(contr),
+          MoreArgs = list(
+            desc = desc,
+            namdescs = namdescs,
+            verbose = verbose
+          ),
+          # list output
+          SIMPLIFY = FALSE
+          ) %>%
+            dplyr::bind_rows()
 
-      return(tibs)
+          return(tibs)
+        },
+        # stained tubes
+        fcs[[slot_in]][!unstained_stained$unstained],
+        # respective control tubes
+        fcs[[slot_in]][unstained_stained[!unstained_stained$unstained, ]$control],
+        # Channel descriptions
+        as.list(descs)[!unstained_stained$unstained],
+        # Constants
+        MoreArgs = list(
+          namdescs = rownames(descs),
+          verbose = verbose
+        ),
+        # list output
+        SIMPLIFY = FALSE
+      )
     },
-    # stained tubes
-    fcs[[slot_in]][!unstained_stained$unstained],
-    # respective control tubes
-    fcs[[slot_in]][unstained_stained[!unstained_stained$unstained,]$control],
-    # Channel descriptions
-    as.list(descs)[!unstained_stained$unstained],
-    # Constants
-    MoreArgs = list(
-      namdescs = rownames(descs),
-      verbose = verbose
-    ),
-    # list output
-    SIMPLIFY = FALSE
-  )}, warning = warn_handler)
+    warning = warn_handler
+  )
 
   # update progress bar
-  if(progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
+  if (progressbar) utils::setTxtProgressBar(pb, utils::getTxtProgressBar(pb) + 1)
 
   # Average redundant columns
   outp <- sapply(mat, colnames) %>%
     unlist() %>%
     as.character() %>%
     unique() %>%
-    lapply(function(colnam, matr){
+    lapply(function(colnam, matr) {
       lapply(matr, function(ma) ma[, colnames(ma) == colnam]) %>%
         dplyr::bind_cols(
           .name_repair = ~ vctrs::vec_as_names(
-            ..., repair = "minimal", quiet = TRUE)) %>%
+            ...,
+            repair = "minimal", quiet = TRUE
+          )
+        ) %>%
         rowMeans() %>%
         tibble::as_tibble() %>%
         dplyr::rename(!!colnam := .data$value)
@@ -160,7 +313,7 @@ apply2ff <- function(fcs, fu, ..., slot_in = "clean",
     dplyr::bind_cols()
 
   # Close Progress Bar
-  if(progressbar) close(pb)
+  if (progressbar) close(pb)
 
   if (!is.null(fu_warnings)) {
     fu_warning_messages <-
@@ -230,21 +383,32 @@ use_binning <- function(ff, ff2,
   outp_factors <- outp %>%
     dplyr::mutate(dplyr::across(.fns = ~ cut(.x, bins,
                                              ordered_result = TRUE,
-                                             labels = 1:bins)))
+                                             labels = 1:bins
+    )))
 
   # 1d: Tally columns, 2d: Tally all combinations of two columns
-  lapply(dims, function(dims){
+  lapply(dims, function(dims) {
     if (dims == 1L) {
-      mapply(function(x, y){tapply(x,y,length) %>% list()},
-             outp, outp_factors) %>% unlist() %>%
+      mapply(
+        function(x, y) {
+          tapply(x, y, length) %>% list()
+        },
+        outp, outp_factors
+      ) %>%
+        unlist() %>%
         tidyr::replace_na(0) %>%
         tibble::as_tibble_row(
           .name_repair = ~ vctrs::vec_as_names(
-            ..., repair = "minimal", quiet = TRUE))
+            ...,
+            repair = "minimal", quiet = TRUE
+          )
+        )
     } else {
       # scales heavily with dims
       # 2) 2s 3) 4.5s 4) 13.5s 5)
-      if(ncol(outp_factors) < dims) return(NULL)
+      if (ncol(outp_factors) < dims) {
+        return(NULL)
+      }
       multidim_bin(outp_factors, dims, verbose = verbose)
     }
   }) %>%
@@ -268,19 +432,29 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
   # 1 < dims < 5 probably the sweet spot
   . <- "To prevent R CMD CHECK note"
   combos <- do.call(expand.grid, rep(list(colnames(outp_factors)), dims)) %>%
-    t() %>% tibble::as_tibble(
+    t() %>%
+    tibble::as_tibble(
       .name_repair = ~ vctrs::vec_as_names(
-        ..., repair = "unique", quiet = TRUE)) %>%
+        ...,
+        repair = "unique", quiet = TRUE
+      )
+    ) %>%
     dplyr::mutate(dplyr::across(.fns = sort)) %>%
-    t() %>% tibble::as_tibble(
+    t() %>%
+    tibble::as_tibble(
       .name_repair = ~ vctrs::vec_as_names(
-        ..., repair = "unique", quiet = TRUE)) %>%
+        ...,
+        repair = "unique", quiet = TRUE
+      )
+    ) %>%
     dplyr::distinct() %>%
-    dplyr::filter(., apply(., 1,
-                           function(ro) length(unique(ro))) == ncol(.))
+    dplyr::filter(., apply(
+      ., 1,
+      function(ro) length(unique(ro))
+    ) == ncol(.))
   # ------------------------------------------
-  apply(combos, 1, function(coln){
-    tmp <- outp_factors[,coln]
+  apply(combos, 1, function(coln) {
+    tmp <- outp_factors[, coln]
     fullbins <- tmp %>%
       # apply faster than rowwise mutate: 36.091s -> 0.094s
       # paste faster than toString: 0.089s -> 0.055s
@@ -303,7 +477,10 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
     output %>%
       tibble::as_tibble_row(
         .name_repair = ~ vctrs::vec_as_names(
-          ..., repair = "minimal", quiet = TRUE)) %>%
+          ...,
+          repair = "minimal", quiet = TRUE
+        )
+      ) %>%
       return()
   }) %>%
     dplyr::bind_cols() %>%
@@ -323,17 +500,19 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
 #' @return A numeric vector
 use_metrics <- function(ff, ff2,
                         methods = c("ks", "ws", "cm"),
-                        verbose = FALSE){
+                        verbose = FALSE) {
   methods <- match.arg(methods, several.ok = TRUE)
 
-  lapply(methods, function(method){
-    future.apply::future_mapply(function(stained, unstained){
-      ecdf_test(unstained, stained, method)
-    },
-    flowCore::exprs(ff) %>% as.data.frame() %>% as.list(),
-    flowCore::exprs(ff2) %>% as.data.frame() %>% as.list()) %>%
+  lapply(methods, function(method) {
+    future.apply::future_mapply(
+      function(stained, unstained) {
+        ecdf_test(unstained, stained, method)
+      },
+      flowCore::exprs(ff) %>% as.data.frame() %>% as.list(),
+      flowCore::exprs(ff2) %>% as.data.frame() %>% as.list()
+    ) %>%
       tibble::as_tibble_row() %>%
-      dplyr::rename_with(~paste0(method, "_", .x))
+      dplyr::rename_with(~ paste0(method, "_", .x))
   }) %>%
     dplyr::bind_cols()
 }

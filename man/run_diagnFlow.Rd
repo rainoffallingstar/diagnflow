@@ -22,7 +22,9 @@ run_diagnFlow(
   directory = NULL,
   load = TRUE,
   save = TRUE,
-  only_return_id = FALSE
+  only_return_id = FALSE,
+  dummy = TRUE,
+  filt = TRUE
 )
 }
 \arguments{
@@ -70,6 +72,8 @@ parameter Y/N}
 the applied methods and parameters Y/N}
 
 \item{only_return_id}{Just generate the ID and return it}
+
+\item{dummy}{Generate dummy variables in \code{\link[=transform_mat]{transform_mat()}}}
 }
 \value{
 A diagnFlow with all analysis steps saved in their respondent slots
