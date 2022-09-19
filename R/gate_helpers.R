@@ -66,7 +66,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   stainedtubes <- fcs[[slot_in]][[tube_pos_stained]]
 
   # Transform Data if not transformed and gate based on transrformed data
-  if (slot_in == "data" & # Check 1a: Data not transformed
+  if (length(slot_in) == 1 & slot_in[[1]] == "data" & # Check 1a: Data not transformed
       # Check 1b: Gates based on transformed data
       grepl("_transf_",
             strsplit(fcs$id$preprocess, "/",

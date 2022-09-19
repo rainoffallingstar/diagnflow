@@ -34,10 +34,18 @@ apply2ff <- function(fcs, fu,
       progressbar = progressbar
     )
   } else if (as.character(fu) == "use_gating") {
-    apply2ff_gating(
+    args <- rlang::list2(...)
+    if (verbose) {
+      message(
+        "Passing parameters ",
+        utils::capture.output(utils::str(args))
+      )
+    }
+    rlang::exec(
+      apply2ff_gating,
       fcs = fcs, fu = fu,
       output_dir = output_dir,
-      ...,
+      !!!args,
       slot_in = slot_in,
       verbose = verbose, progressbar = progressbar,
       load = load, save = save,
@@ -53,17 +61,22 @@ apply2ff <- function(fcs, fu,
 #' @describeIn apply2ff apply2ff_gating
 apply2ff_gating <- function(fcs, fu,
                             output_dir = NULL,
-                            ...,
+                            gatmethod = "flowclust1d",
                             slot_in = "clean",
                             verbose = TRUE, progressbar = TRUE,
                             load = FALSE, save = FALSE,
-                            ignore_antibods = c("CD19", "CD3")){
+                            ignore_antibods = c("CD19", "CD3")) {
   stopifnot(!is.null(fcs$filt$tubes))
   alreadyrun <- !is.null(output_dir)
-  if(alreadyrun) alreadyrun <- file.exists(file.path(output_dir,
-                                                     "apply2ff_gating.RDS"))
-  if(load & alreadyrun){
-    fcs$filt$obj$tubes <- readRDS(file.path(output_dir, "apply2ff_gating.RDS"))
+  if (alreadyrun) {
+    alreadyrun <- file.exists(file.path(
+      output_dir,
+      "apply2ff_gating.RDS"
+    ))
+  }
+  if (load & alreadyrun) {
+    fcs$filt$obj$gate_all <- readRDS(file.path(output_dir,
+                                               "apply2ff_gating.RDS"))
   } else {
     if (verbose) message("Applying Gating")
     if (progressbar) {
@@ -72,59 +85,113 @@ apply2ff_gating <- function(fcs, fu,
           length(fcs$filt$tubes) * length(fcs$filt$tubes$tube1)
       )
     }
-    fcs$filt$obj$tubes <-
-      mapply(function(tube, prevfilts, antibods, ignore_antibods) {
-        if (is.null(prevfilts)) {
-          return(NULL)
-        } else {
-          newfilts <- mapply(
-            function(antibod, chan, tube) {
-              future.apply::future_mapply(function(nam, elem, chan, antibod) {
-                if (progressbar) pb()
-                suppressMessages(
+
+    # Prepare vectors to differentiate unstained and stained tubes
+    stained_tubepos <- which(
+      sapply(lookup_matrix, function(co) !all(is.na(co)))
+    )
+    unstained_tubepos <- which(
+      sapply(lookup_matrix, function(co) all(is.na(co)))
+    )
+    # Recycle the unstained tubes for the nearest stained tubes
+    unstained_ind <- NULL
+    for (i in seq_along(unstained_tubepos)) {
+      unstained_ind <- c(
+        unstained_ind,
+        rep(
+          unstained_tubepos[[i]],
+          sum(c(-Inf, unstained_tubepos, Inf)[[i + 2]] >
+                stained_tubepos &
+                unstained_tubepos[[i]] <=
+                stained_tubepos)
+        )
+      )
+    }
+
+    fcs$filt$obj$gate_all <-
+      mapply(function(tube, control, prevfilts,
+                      antibods, ignore_antibods, gatmethod) {
+        newfilts <- mapply(
+          function(antibod, chan, tube, control, gatmethod) {
+            future.apply::future_mapply(function(nam, elem, contr_elem,
+                                                 chan, antibod, gatmethod) {
+              if (progressbar) pb()
+              if (length(gatmethod) == 1 &
+                  gatmethod[[1]] == "flowclust1d") {
+                return(suppressMessages(
                   openCyto::gate_flowclust_1d(elem,
                                               params = chan,
                                               filterId = antibod,
-                                              K = 2
-                  )
+                                              K = 2)
+                ))
+              } else if (length(gatmethod) == 1 &
+                         gatmethod[[1]] == "quantile") {
+                # Ungloriously copied from thresh()
+                if (nrow(contr_elem) == 0) {
+                  filt_thresh <- 0
+                } else {
+                  filt_thresh <-
+                    flowCore::exprs(contr_elem)[, chan] %>%
+                    stats::quantile(probs = 0.99, type = 7) %>%
+                    mean()
+                }
+
+                # Return FilterObject
+                # Using rlang::exec to use quasi-quotation of channel name
+                return(rlang::exec(flowCore::rectangleGate,
+                            filterId = antibod,
+                            !!chan := c(filt_thresh, Inf))
                 )
-              },
-              nam = flowCore::sampleNames(tube),
-              elem = tube, MoreArgs = list(
-                chan = chan,
-                antibod = antibod
-              ), SIMPLIFY = FALSE, future.seed=TRUE
-              )
+              }
             },
-            antibods[!is.na(antibods) &
-                       !antibods %in% ignore_antibods &
-                       !antibods %in% names(prevfilts)],
-            rownames(lookup_matrix)[!is.na(antibods) &
-                                      !antibods %in% ignore_antibods &
-                                      !antibods %in% names(prevfilts)],
-            MoreArgs = list(tube = tube), SIMPLIFY = FALSE
-          )
-          return(c(prevfilts, newfilts))
-        }
+            nam = flowCore::sampleNames(tube),
+            elem = tube, contr_elem = control,
+            MoreArgs = list(
+              chan = chan,
+              antibod = antibod,
+              gatmethod = gatmethod
+            ), SIMPLIFY = FALSE, future.seed = TRUE
+            )
+          },
+          antibods[!is.na(antibods) &
+                     !antibods %in% ignore_antibods &
+                     !antibods %in% names(prevfilts)],
+          rownames(lookup_matrix)[!is.na(antibods) &
+                                    !antibods %in% ignore_antibods &
+                                    !antibods %in% names(prevfilts)],
+          MoreArgs = list(
+            tube = tube,
+            control = control,
+            gatmethod = gatmethod
+          ), SIMPLIFY = FALSE
+        )
+        return(c(prevfilts, newfilts))
       },
-      tube = fcs$filt$tubes,
-      prevfilts = fcs$filt$obj$tubes,
-      antibods = as.list(lookup_matrix),
-      MoreArgs = list(ignore_antibods = ignore_antibods),
+      tube = fcs$filt$tubes[stained_tubepos],
+      control = fcs$filt$tubes[unstained_ind],
+      prevfilts = fcs$filt$obj$tubes[stained_tubepos],
+      antibods = as.list(lookup_matrix)[stained_tubepos],
+      MoreArgs = list(ignore_antibods = ignore_antibods,
+                      gatmethod = gatmethod),
       SIMPLIFY = FALSE
       )
-    if(save & !is.null(output_dir)){
-      saveRDS(fcs$filt$obj$tubes, file.path(output_dir,
-                                            "apply2ff_gating.RDS"))}
+    if (save & !is.null(output_dir)) {
+      saveRDS(fcs$filt$obj$tubes, file.path(
+        output_dir,
+        "apply2ff_gating.RDS"
+      ))
+    }
   }
-  # TODO Apply filters with flowCore::filter and save numbers
+  # Apply filters with flowCore::filter and save relative amount
   outp <-
-    mapply(function(tube, filtobj_lis){
-      if(is.null(filtobj_lis)){
+    mapply(function(tube, filtobj_lis) {
+      if (is.null(filtobj_lis)) {
         return(NULL)
       } else {
-        mapply(function(filtobjs, tube){
-          mapply(function(elem, filtobj){
+        mapply(function(filtobjs, tube) {
+          mapply(function(elem, filtobj) {
+            # TODO: Is the filter really an antibody?
+            # Current naive way problematic if e.g. !is.null(quadgate_fun)
             filtres <- flowCore::filter(elem, filtobj)
             return(sum(filtres@subSet) / length(filtres@subSet))
           }, elem = tube, filtobj = filtobjs)
@@ -132,7 +199,8 @@ apply2ff_gating <- function(fcs, fu,
           tibble::as_tibble() %>%
           dplyr::select(-dplyr::any_of(ignore_antibods))
       }
-    }, tube = fcs$filt$tubes, filtobj_lis = fcs$filt$obj$tubes) %>%
+    }, tube = fcs$filt$tubes[stained_tubepos],
+    filtobj_lis = fcs$filt$obj$gate_all) %>%
     dplyr::bind_cols()
   return(outp)
 }

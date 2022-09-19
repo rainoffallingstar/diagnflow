@@ -23,7 +23,7 @@ apply2ff_gating(
   fcs,
   fu,
   output_dir = NULL,
-  ...,
+  gatmethod = "flowclust1d",
   slot_in = "clean",
   verbose = TRUE,
   progressbar = TRUE,

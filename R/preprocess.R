@@ -339,6 +339,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     names(use_param_list) <- generate_mat_methods
 
     # Apply functions
+    # TODO Return fcs in apply2ff and change the structure here accordingly
     fcs$mod$train$raw <- lapply(generate_mat_methods, function(meth) {
       if (verbose) message("Applying method: ", meth)
 
@@ -365,6 +366,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
       }
     }) %>%
       # TODO Manage multiple methods by appending the method to the column names
+      # For now this is not necessary as apply2ff_metrics prepends the used metric / metrics
       dplyr::bind_cols()
 
     if (save) {
@@ -413,7 +415,9 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
   fcs$mod$train$clean <- fcs$mod$train$raw %>%
     dplyr::rename_with(~gsub("[^_]*_", "", .x))
 
-  for(backbone_mark in backbone_markers){
+  # Relying on vctrs::vec_as_names grammar here
+  if(any(grepl("\\.{3}\\d+$", colnames(fcs$mod$train$clean)))){
+    for(backbone_mark in backbone_markers){
     fcs$mod$train$clean <- fcs$mod$train$clean %>%
       dplyr::select(-dplyr::contains(paste0(backbone_mark, "..."))) %>%
       dplyr::bind_cols(
@@ -422,7 +426,8 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
           dplyr::summarise(!!backbone_mark :=
                              mean(dplyr::c_across(
                                dplyr::contains(paste0(backbone_mark, "..."))))))
-  }
+  }}
+
   if (filt) {
     if (verbose) message("Appending gating metadata to matrix")
     fcs$mod$train$clean <- fcs$mod$train$clean %>%
