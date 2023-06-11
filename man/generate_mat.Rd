@@ -57,7 +57,7 @@ if "clean" is empty and is designed to be used in conjunction with
 "mat".
 
 If multiple use_* functions are specified in generate_mat_methods, the results
-of each function are concatenated using \code{\link[dplyr:bind]{dplyr::bind_cols()}}
+of each function are concatenated using \code{\link[dplyr:bind_cols]{dplyr::bind_cols()}}
 
 The folder specified in id can be identical to the one specified in
 \code{\link[=preprocess]{preprocess()}} or \code{\link[=gate]{gate()}} which might be a good idea to keep a clear

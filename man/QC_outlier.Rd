@@ -36,7 +36,7 @@ left-side of each flowFrame, defaults to 1}
 \item{verbose}{Print progress messages}
 }
 \value{
-
+diagnFCS object
 }
 \description{
 Remove outliers

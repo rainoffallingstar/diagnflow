@@ -695,7 +695,7 @@ QC_transf <- function(fcs,
 #' @param slot_out Slot to save data to
 #' @param verbose Print progress messages
 #'
-#' @return
+#' @return diagnFCS object
 #' @export
 QC_outlier <- function(fcs, lower_quantile_scatter = 0,
                        lower_quantile_fluor = 0,

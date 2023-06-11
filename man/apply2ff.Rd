@@ -69,8 +69,8 @@ to \code{\link[=apply_QC2ff]{apply_QC2ff()}} \code{\link[=apply2ff]{apply2ff()}}
 }
 \section{Functions}{
 \itemize{
-\item \code{apply2ff_gating}: apply2ff_gating
+\item \code{apply2ff_gating()}: apply2ff_gating
 
-\item \code{apply2ff_metrics}: apply2ff_metrics
+\item \code{apply2ff_metrics()}: apply2ff_metrics
+
 }}
-

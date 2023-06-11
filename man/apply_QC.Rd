@@ -80,8 +80,8 @@ flowCore::flowSet (fS)
 }
 \section{Functions}{
 \itemize{
-\item \code{apply_QC2ff}: Apply the function separately to all flowFrames
+\item \code{apply_QC2ff()}: Apply the function separately to all flowFrames
 
-\item \code{apply_QC2fs}: Apply the function directly to the flowSets in the slot
+\item \code{apply_QC2fs()}: Apply the function directly to the flowSets in the slot
+
 }}
-

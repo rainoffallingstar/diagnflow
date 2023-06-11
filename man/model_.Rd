@@ -92,12 +92,12 @@ hyperparameter tuning setup
 }
 \section{Functions}{
 \itemize{
-\item \code{model_glmnet}: A wrapper for \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}
+\item \code{model_glmnet()}: A wrapper for \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}
 
-\item \code{model_e1071}: A wrapper for \code{\link[e1071:svm]{e1071::svm()}}
+\item \code{model_e1071()}: A wrapper for \code{\link[e1071:svm]{e1071::svm()}}
 
-\item \code{model_nnet}: A wrapper for \code{\link[nnet:nnet]{nnet::nnet()}}
+\item \code{model_nnet()}: A wrapper for \code{\link[nnet:nnet]{nnet::nnet()}}
 
-\item \code{model_caret}: A wrapper for \code{\link[caret:train]{caret::train()}}
+\item \code{model_caret()}: A wrapper for \code{\link[caret:train]{caret::train()}}
+
 }}
-
