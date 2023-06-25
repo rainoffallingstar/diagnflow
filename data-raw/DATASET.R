@@ -34,7 +34,7 @@ library(flowCore)
 library(magrittr)
 
 fcs <- readRDS(
-  "/g/huber/users/mammen/proj/diagnFlow/data-raw/evaluate_cv/pipelines/full.RDS"
+  "data-raw/lymphnode_dataset.RDS"
 )
 
 lookup_matrix <- sapply(fcs[["data"]], function(tube) {

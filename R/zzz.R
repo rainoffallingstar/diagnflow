@@ -32,10 +32,9 @@
 #'
 #' Feel free to reach out: johannes.mammen at med.uni-heidelberg.de
 #'
-#' @importFrom ggcyto "%+%"
-#' @import patchwork
 #' @import flowCore
 #' @importFrom rlang ":="
+#' @importFrom ggcyto "%+%"
 #' @importFrom rlang ".data"
 #' @importFrom magrittr %>%
 #' @importFrom methods as new

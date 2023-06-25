@@ -1,6 +1,6 @@
 # Create test data analogue to test-model_helpers.R
 fcs <- list()
-fcs$mod$train$clean <- matrix(c(1:50, 100:51) + 0.1*rnorm(100), nrow = 50)
+fcs$mod$train$clean <- matrix(c(1:50, 100:51) + 0.1*stats::rnorm(100), nrow = 50)
 fcs$metadata <- tibble::tibble(
   facsid = 1:50 %>% as.character(),
   dlbclYN = rep(0, 25) %>%
@@ -10,6 +10,7 @@ fcs$metadata <- tibble::tibble(
 test_that("classify() works as intended with test data", {
   outp <- classify(fcs = fcs,
                 directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
-                id = "test", "glmnet", verbose = FALSE, cv_repeats = 10)
+                id = "test", "glmnet", verbose = FALSE, cv_repeats = 10,
+                folds = 10)
   expect_gt(mean(score_cv(outp)$auc), 0.95)
 })

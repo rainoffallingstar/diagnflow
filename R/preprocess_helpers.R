@@ -14,6 +14,8 @@
 #' @param load Load data if available Y/N
 #' @param save Save data if `output_dir` is not `NULL` Y/N
 #' @param progressbar logical(1), Display progressbar Y/N
+#' @param ignore_antibods Backbone antibodies to ignore
+#' @param gatmethod gating method used in apply2ff_gating
 #'
 #' @name apply2ff
 apply2ff <- function(fcs, fu,
@@ -449,7 +451,8 @@ use_binning <- function(ff, ff2,
 
   # Binning
   outp_factors <- outp %>%
-    dplyr::mutate(dplyr::across(.fns = ~ cut(.x, bins,
+    dplyr::mutate(dplyr::across(.cols = dplyr::everything(),
+                                .fns = ~ cut(.x, bins,
                                              ordered_result = TRUE,
                                              labels = 1:bins
     )))
@@ -507,7 +510,8 @@ multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
         repair = "unique", quiet = TRUE
       )
     ) %>%
-    dplyr::mutate(dplyr::across(.fns = sort)) %>%
+    dplyr::mutate(dplyr::across(.cols = dplyr::everything(),
+                                .fns = sort)) %>%
     t() %>%
     tibble::as_tibble(
       .name_repair = ~ vctrs::vec_as_names(

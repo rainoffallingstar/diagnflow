@@ -1,6 +1,6 @@
 Package: diagnFlow
 Title: Machine Learning Workflow for Clinical Multi-Tube Flow Cytometry Data
-Version: 2.1.0.9000
+Version: 3.0.0.9000
 Authors@R: 
     person(given = "Johannes",
            family = "Mammen",
@@ -26,8 +26,8 @@ Imports:
     magrittr,
     methods,
     nnet,
+    openCyto,
     patchwork,
-    purrr,
     rlang,
     ROCR,
     stats,
@@ -36,13 +36,14 @@ Imports:
     tidyr,
     vctrs,
     colorspace,
-    openCyto,
     grDevices,
-    future.apply
+    future.apply,
+    progressr
 Suggests: 
     rmarkdown,
     knitr,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    digest
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Depends: 

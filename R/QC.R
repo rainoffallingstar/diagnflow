@@ -482,7 +482,7 @@ QC_debris <- function(fcs, modality = "flowStats::lymphGate",
 #'   should be normalised if normalise_channels is `TRUE`
 #' @param normalize_scatter,normalize_fluor Default to `normalise_scatter` /
 #'   `normalise_fluor` respectively, equivalent
-#' @param normalize_markers Markers to normalize if `normalize_fluor` is `TRUE`
+#' @param normalise_markers,normalize_markers Markers to normalize if `normalize_fluor` is `TRUE`
 #' @param slot_in Passed to [apply_QC2fs()]
 #' @param slot_out Passed to [apply_QC2fs()]
 #' @param verbose Passed to [apply_QC2fs()]

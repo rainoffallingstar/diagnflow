@@ -32,6 +32,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
                           dens_x = FALSE, dens_y = FALSE,
                           geomrug = FALSE, progressbar = FALSE,
                           print_plots = TRUE) {
+  . <- "Prevent R CMD CHECK note"
   # Resolve Samples
   chan_x_orig <- chan_x
   if (!chan_x %in% rownames(lookup_matrix)) {
@@ -341,19 +342,20 @@ create_QCbiplot <- function(sample_names, ff, filtobj,
 
   # Add Density plots to main plot
   if (dens_x & !dens_y) {
-    plo <- plo / plo_x +
+    plo <- patchwork::wrap_plots(plo, plo_x, ncol = 1)  +
       patchwork::plot_layout(
         nrow = 2, heights = c(10, 1),
         guides = "collect"
       )
   } else if (!dens_x & dens_y) {
-    plo <- plo_y | plo +
+    plo <- patchwork::wrap_plots(plo_y, plo, ncol = 2) +
       patchwork::plot_layout(
         ncol = 2, widths = c(1, 10),
         guides = "collect"
       )
   } else if (dens_x & dens_y) {
-    plo <- plo_y + plo + patchwork::plot_spacer() + plo_x +
+    plo <- patchwork::wrap_plots(plo_y, plo, patchwork::plot_spacer(),
+                                 plo_x, ncol = 2) +
       patchwork::plot_layout(
         nrow = 2, heights = c(10, 1),
         ncol = 2, widths = c(1, 10),
@@ -407,7 +409,7 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobj,
   }
 
   # Combine plot
-  patched <- plot1 | plot2
+  patched <- patchwork::wrap_plots(plot1, plot2, ncol = 1)
 
   # Return combined plot
   invisible(patched)
@@ -629,14 +631,15 @@ thresh <- function(marker, tubepos, ...,
   } else if (gate_method == "norm2") {
     flowStats::norm2Filter(chan, "FSC.A", filterId = marker)
   } else if (gate_method == "tail") {
-    openCyto::gate_tail(
-      fr = rawdata,
-      tol = 0.01,
-      gate_range = gaterange,
-      filterId = marker,
-      channel = chan,
-      ...
-    )
+    stop("Not supported in current openCyto version")
+    # openCyto::gate_tail(
+    #   fr = rawdata,
+    #   tol = 0.01,
+    #   gate_range = gaterange,
+    #   filterId = marker,
+    #   channel = chan,
+    #   ...
+    # )
   } else if (gate_method == "mindens2") {
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
@@ -665,12 +668,13 @@ thresh <- function(marker, tubepos, ...,
     # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
-        openCyto::gate_tail(data, chan,
-                            filterId = marker, strict = FALSE,
-                            side = "left", auto_tol = TRUE,
-                            positive = TRUE,
-                            ...
-        )
+        stop("Not supported in current openCyto version")
+        # openCyto::gate_tail(data, chan,
+        #                     filterId = marker, strict = FALSE,
+        #                     side = "left", auto_tol = TRUE,
+        #                     positive = TRUE,
+        #                     ...
+        # )
       },
       error = function(e) {
         warning(

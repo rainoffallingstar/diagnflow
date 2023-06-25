@@ -10,6 +10,7 @@
 #'   parameters passed to [thresh()]
 #' @param return_ident Save subset vectors over cells for all gated channels and
 #'   samples to `fcs$filt$ident`
+#' @param quadgate_fun If specified passed to openCyto::gate_quad_sequential
 #' @param save logical(1), Saved to `file.path(fcs$dir, fcs$id$preprocess, id)`
 #'   Y/N
 #' @param load logical(1), Load data from `file.path(fcs$dir, fcs$id$preprocess,

@@ -59,6 +59,10 @@ apply2ff_metrics(
 \item{load}{Load data if available Y/N}
 
 \item{save}{Save data if \code{output_dir} is not \code{NULL} Y/N}
+
+\item{ignore_antibods}{Backbone antibodies to ignore}
+
+\item{gatmethod}{gating method used in apply2ff_gating}
 }
 \value{
 a numeric matrix

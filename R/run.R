@@ -34,6 +34,8 @@
 #'   the applied methods and parameters Y/N
 #' @param only_return_id Just generate the ID and return it
 #' @param dummy Generate dummy variables in [transform_mat()]
+#' @param filt Was gating used, passed to [transform_mat()]
+#' @param backbone_markers Backbone markers, passed to `transform_mat()`
 #'
 #' @return A diagnFlow with all analysis steps saved in their respondent slots
 #' @export
@@ -218,9 +220,9 @@ create_id <- function(id_string, directory, category,
     warning(
       "The hashing function defaults to digest::digest,",
       "but the R package \"digest\" is not installed in your library.\n",
-      "Falling back to \"function(x) rnorm(10)\""
+      "Falling back to \"function(x) stats::rnorm(10)\""
     )
-    hash_fu <- function(x) rnorm(10)
+    hash_fu <- function(x) stats::rnorm(10)
   }
 
   # allows hash_fu to be a formula

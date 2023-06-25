@@ -35,6 +35,8 @@ parameters passed to \code{\link[=thresh]{thresh()}}}
 \item{return_ident}{Save subset vectors over cells for all gated channels and
 samples to \code{fcs$filt$ident}}
 
+\item{quadgate_fun}{If specified passed to openCyto::gate_quad_sequential}
+
 \item{verbose}{logical(1), Display progress messages Y/N}
 
 \item{progressbar}{logical(1), Display a progress bar Y/N}

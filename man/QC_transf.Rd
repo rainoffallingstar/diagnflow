@@ -44,7 +44,7 @@ should be normalised if normalise_channels is \code{TRUE}}
 \item{normalize_scatter, normalize_fluor}{Default to \code{normalise_scatter} /
 \code{normalise_fluor} respectively, equivalent}
 
-\item{normalize_markers}{Markers to normalize if \code{normalize_fluor} is \code{TRUE}}
+\item{normalise_markers, normalize_markers}{Markers to normalize if \code{normalize_fluor} is \code{TRUE}}
 
 \item{slot_in}{Passed to \code{\link[=apply_QC2fs]{apply_QC2fs()}}}
 
