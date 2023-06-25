@@ -3,7 +3,12 @@
 .Rdata
 .httr-oauth
 .DS_Store
-data-raw
 renv*
 inst/doc
 .Rprofile
+data-raw/*.RDS
+data-raw/*.zip
+data-raw/bug 2022-08-04/
+data-raw/test/
+data-raw/flowcap_II/
+data-raw/evaluate_cv/
