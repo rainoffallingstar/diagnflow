@@ -1,0 +1,10 @@
+/g/easybuild/x86_64/Rocky/8/rome/software/R/4.2.0-foss-2021b/bin/R: line 8: uname: command not found
+
+The following have been reloaded with a version change:
+  1) Pandoc/2.5 => Pandoc/2.19
+
+/g/easybuild/x86_64/Rocky/8/rome/software/R/4.2.0-foss-2021b/bin/R: line 8: uname: command not found
+
+
+processing file: full_e9a51722.Rmd
+slurmstepd: error: *** JOB 50752358 ON sb04-10 CANCELLED AT 2022-09-13T20:16:41 DUE TO TIME LIMIT ***

@@ -1,0 +1,109 @@
+---
+title: "Overview over already run pipelines"
+author: "Johannes Mammen"
+date: "`r Sys.time()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# Pipelines
+
+```{r}
+rmds <- list.files()
+rmd_ids <- gsub(".Rmd$", "", gsub("^full_", "", 
+                                  rmds[grepl("^full_.*.Rmd$", rmds)]))
+pipeline_id2string <- readRDS("----runs----/full/pipeline_id2string.RDS")
+tibble::tibble(id = rmd_ids) |>
+  dplyr::mutate(id_string = 
+                  sapply(id, 
+                         function(idd) pipeline_id2string[[idd]])) |>
+  tidyr::separate(id_string, into = c("preprocessing_method", "id_string"), 
+                  extra = "merge", sep = "_") |>
+  tidyr::separate(id_string, into = c("preprocessing_parameters", "id_string"), 
+                  extra = "merge", sep = "_(?=(flowclust1d)?_)") |>
+  dplyr::mutate(id_string = gsub("^_noparam", "Ungated Data", id_string)) |>
+  dplyr::mutate(id_string = gsub("flowclust1d_(quantiles 0.99|noparam)",
+                                 "Gated Data", id_string)) |>
+  tidyr::separate(id_string, into = c("gating_method", "id_string"), 
+                  sep = "_", extra = "merge") |>
+  tidyr::separate(id_string, into = c("feature_extraction", 
+                                      "classification"), 
+                  sep = "_(?=(glmnet|caret))") |>
+  tidyr::separate(feature_extraction, into = c("feature_extraction_method", 
+                                               "feature_extraction_parameters"), 
+                  sep = "_", extra = "merge") |>
+  tidyr::separate(classification, into = c("classification_method", 
+                                           "classification_parameters"), 
+                  sep = "_", extra = "merge") |>
+  dplyr::mutate(preprocessing_method = 
+                  dplyr::case_when(
+                    preprocessing_method == "comp" ~ "Raw Data",
+                    preprocessing_method == "compdebris" ~ 
+                      "Raw Data, Debris excluded",
+                    preprocessing_method == "compoutliersattransf" ~ 
+                      "Transformed Data",
+                    preprocessing_method == "compoutliersat" ~ 
+                      "Data Prepared for Transformation",
+                    preprocessing_method == "compoutliersattransfdebris" ~ 
+                      "Transformed Data, Debris excluded",
+                    TRUE ~ "NA")) |>
+  tidyr::separate_rows(preprocessing_parameters, sep = "  ") |>
+  tidyr::separate(preprocessing_parameters, into = c(
+    "parameter", "value"), sep = " ", fill = "right") |>
+  tidyr::pivot_wider(names_from = parameter, values_from = value,
+                     values_fill = "NULL") |>
+  dplyr::mutate(noparam = tidyr::replace_na(noparam, "noparam")) |>
+  dplyr::relocate(preprocessing_method, gating_method)
+```
+
+
+
+# Preprocessing
+
+```{r load-directory-names}
+basedir <- "----runs----/full"
+dirlist <- list.dirs(basedir, full.names = FALSE, recursive = FALSE)
+```
+
+```{r check-for-data}
+dirlist[!sapply(dirlist, function(direc) file.exists(file.path(
+  "----runs----", "full", direc, "clean.RDS")))]
+dirlist <- dirlist[sapply(dirlist, function(direc) file.exists(file.path(
+  "----runs----", "full", direc, "clean.RDS")))]
+```
+
+```{r load-hash-table}
+id2string <- readRDS("----runs----/full/preprocess_id2string.RDS")
+```
+
+```{r translate-ids}
+id_strings <- sapply(dirlist, function(direc) id2string[[direc]])
+```
+
+```{r}
+tibble::tibble(id = dirlist, id_string = id_strings) |>
+  tidyr::separate(id_string, into = c(
+    "preprocessing_methods", "preprocessing_parameters"
+  ), sep = "/") |>
+  tidyr::separate_rows(preprocessing_methods, sep = "_") |>
+  dplyr::mutate(value = TRUE) |>
+  tidyr::pivot_wider(id_cols = c("id", "preprocessing_parameters"), 
+                     names_from = preprocessing_methods,
+                     values_from = value) |>
+  dplyr::mutate(dplyr::across(where(is.logical), 
+                              ~tidyr::replace_na(.x, FALSE))) |>
+  tidyr::separate_rows(preprocessing_parameters, sep = "  ") |>
+  tidyr::separate(preprocessing_parameters, into = c(
+    "parameter", "value"), sep = " ") |>
+  tidyr::pivot_wider(names_from = parameter,
+                     values_from = value) |>
+  dplyr::mutate(dplyr::across(where(function(x) any(is.na(x))), 
+                              ~tidyr::replace_na(.x, "NULL"))) |>
+  dplyr::filter(debris.modality != "openCyto::gate_flowclust_2d") |>
+  as.matrix() |> t() |> knitr::kable()
+```
+

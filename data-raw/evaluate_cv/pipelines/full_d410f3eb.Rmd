@@ -1,0 +1,217 @@
+---
+title: "full_6754e517"
+date: "`r Sys.time()`"
+author: "Johannes Mammen"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Load Package
+
+```{r load-package}
+library(diagnFlow)
+# ------------------------ Optional packages -------------------------------
+# library(magrittr) # For convenience sake, provides the pipe `%>%`
+library(future) # Allows parallelization of all major diagnFlow analysis steps
+plan("multicore", workers = 32) # e.g. when run from a batch script
+# plan("multisession", workers = 20) # e.g. when run from RSS
+# plan("sequential") # Do not use parallelization, safest bet
+```
+
+# Run pipeline
+
+```{r run-pipeline}
+dataset <- "full"
+fcs <- run_diagnFlow(fcs = readRDS(paste0(dataset, ".RDS")),
+                     directory = file.path("----runs----", dataset),
+                     preprocess_method = c("comp",
+                                           "outlier",
+                                           "sat",
+                                           "transf"#,
+                                           # "debris"
+                     ),
+                     preprocess_params = list(
+                       # ---------------------------------------
+                       outlier_lower_quantile_fluor = 1e-3,
+                       outlier_upper_quantile_fluor = 1 - 1e-3,
+                       # ---------------------------------------
+                       sat_cutoff = 262144 - 1e-5 * 262144,
+                       # ---------------------------------------
+                       transf_fun_scatter = "arcsinhTransform",
+                       transf_discard_ssc_under = 4e3, # = sinh(9)
+                       transf_discard_fsc_under = 4e3, # = sinh(9)
+                       transf_fun_fluor = "flowWorkspace::flowjo_biexp"
+                       # ---------------------------------------
+                       # debris_modality = "flowStats::lymphGate",
+                       # debris_scale = 5,
+                       # debris_preselection = list("FSC.A" = c(5e4, Inf))
+                       # debris_scale = 10,
+                       # debris_preselection = list("FSC.A" = c(asinh(5e4), Inf))
+                     ),
+                     # - NULL, "flowclust1d", rangeGate
+                     gate_method = "flowclust1d", 
+                     gate_params = list(
+                       quantiles = 0.99,
+                       # quadgate_fun = "rangeGate",
+                       return_ident = TRUE
+                     ),
+                     # # -------------------------------------------------------
+                     # # The lines below were uncommented when generating the ID
+                     # # -------------------------------------------------------
+                     # # - metrics, binning
+                     # generate_mat_methods = "metrics",
+                     # generate_mat_params = list(
+                     #   metrics_methods = "ks"
+                     # ),
+                     # # - glmnet, caret
+                     # classify_method = "glmnet",
+                     # classify_params = list(
+                     #   # - caret_method = "",
+                     #   folds = 10
+                     # ),
+                     id_prefix = dataset, id = NULL, id_suffix = NULL,
+                     verbose = TRUE, progressbar = FALSE,
+                     load = TRUE, save = TRUE, only_return_id = FALSE)
+```
+
+
+We want to evaluate whether the transformation itself impacts the feature extraction.
+
+```{r, eval=FALSE}
+# rstudioapi::filesPaneNavigate(file.path(getwd(),
+#                                         "----runs----", dataset,
+#                                         fcs$id$preprocess))
+list.files(file.path(getwd(),
+                     "----runs----", dataset,
+                     fcs$id$preprocess))
+```
+
+
+```{r rerun-preprocessing}
+if(file.exists(file.path("----runs----", dataset, 
+                         fcs$id$preprocess, "notrans.RDS"))){
+  message("Reading in untransformed data")
+  fcs$notrans <- readRDS(file.path("----runs----", dataset, 
+                                   fcs$id$preprocess, "notrans.RDS"))
+} else {
+  message("Generating untransformed data")
+  fcs <- QC_comp(fcs, slot_in = "data", slot_out = "notrans", verbose = TRUE)
+  fcs <- QC_outlier(fcs, lower_quantile_fluor = 1e-3,
+                    upper_quantile_fluor = 1 - 1e-3,
+                    slot_in = "notrans", slot_out = "notrans", verbose = TRUE)
+  fcs <- QC_sat(fcs, cutoff = 262144 - 1e-5 * 262144,
+                slot_in = "notrans", slot_out = "notrans", verbose = TRUE)
+  fcs <- apply_QC2fs(fcs, flowCore::Subset,
+                     flowCore::rectangleGate(
+                       "SSC.A" = c(4e3, Inf)),
+                     slot_in = "notrans", slot_out = "notrans",
+                     verbose = TRUE, return_flowset = TRUE,
+                     funname = "SSC.A Filter")
+  fcs <- apply_QC2fs(fcs, flowCore::Subset,
+                     flowCore::rectangleGate(
+                       "FSC.A" = c(4e3, Inf)),
+                     slot_in = "notrans", slot_out = "notrans",
+                     verbose = TRUE, return_flowset = TRUE,
+                     funname = "FSC.A Filter")
+  saveRDS(fcs$notrans, file.path("----runs----", dataset, 
+                                 fcs$id$preprocess, "notrans.RDS"))
+}
+```
+
+```{r check-cell-counts}
+for(j in c(2,3,5,6,7,8)){
+  stopifnot(mapply(nrow, fcs$clean[[j]]) == 
+              mapply(nrow, fcs$notrans[[j]]),
+            mapply(nrow, fcs$notrans[[j]]) == 
+              sapply(fcs$filt$ident$tubes[[j-1]], length))}
+```
+
+
+```{r recreate-fcs-filt-tubes}
+if (is.null(fcs$notransfilt$obj$tubes)) {
+  fcs$notransfilt$obj$tubes <- list()
+  fcs$notransfilt$obj$tubes[[2]] <- list()
+  fcs$notransfilt$obj$tubes[[3]] <- list()
+}
+fcs$filt$tubes[[1]] <- fcs$notrans[[1]]
+fcs$filt$tubes[[2]] <- as(
+  mapply(function(nams, elem, subse) elem[subse,],
+         flowCore::sampleNames(fcs$notrans[[2]]), 
+         fcs$notrans[[2]], fcs$filt$ident$tubes[[1]]),
+  "flowSet")
+fcs$filt$tubes[[3]] <- as(
+  mapply(function(nams, elem, subse) elem[subse,],
+         flowCore::sampleNames(fcs$notrans[[3]]), 
+         fcs$notrans[[3]], fcs$filt$ident$tubes[[2]]),
+  "flowSet")
+fcs$filt$tubes[[4]] <- fcs$notrans[[4]]
+
+fcs$filt$tubes[[5]] <- as(
+  mapply(function(nams, elem, subse) elem[subse,],
+         flowCore::sampleNames(fcs$notrans[[5]]), 
+         fcs$notrans[[5]], fcs$filt$ident$tubes[[4]]),
+  "flowSet")
+fcs$filt$tubes[[6]] <- as(
+  mapply(function(nams, elem, subse) elem[subse,],
+         flowCore::sampleNames(fcs$notrans[[6]]), 
+         fcs$notrans[[6]], fcs$filt$ident$tubes[[5]]),
+  "flowSet")
+fcs$filt$tubes[[7]] <- as(
+  mapply(function(nams, elem, subse) elem[subse,],
+         flowCore::sampleNames(fcs$notrans[[7]]), 
+         fcs$notrans[[7]], fcs$filt$ident$tubes[[6]]),
+  "flowSet")
+fcs$filt$tubes[[8]] <- as(
+  mapply(function(nams, elem, subse) elem[subse,],
+         flowCore::sampleNames(fcs$notrans[[8]]), 
+         fcs$notrans[[8]], fcs$filt$ident$tubes[[7]]),
+  "flowSet")
+```
+
+```{r rerun-generate-mat-classify}
+fcs <- rlang::exec(
+  .fn = generate_mat,
+  fcs = fcs,
+  generate_mat_methods = "metrics",
+  !!!list(metrics_methods = "ks"),
+  slot_in = c("filt", "tubes"),
+  verbose = TRUE,
+  load = FALSE, save = TRUE
+) |>
+  transform_mat(filt = TRUE)
+fcs <- rlang::exec(
+  .fn = classify, fcs = fcs,
+  classify_method = "glmnet", !!!list(folds = 10),
+  cv_repeats = 100, own_functions = FALSE,
+  verbose = TRUE, 
+  load = FALSE, save = TRUE
+)
+```
+
+
+# Understand Pipeline Output 
+## Visualize performance over Cross-Validation repeats
+
+```{r visualize-cv}
+visualize_cv(fcs)
+```
+
+## Performance Metrics
+
+```{r score-cv}
+write.csv2(
+  score_cv(fcs),
+  paste0("----metrics----/", fcs$id$pipeline, ".csv")
+)
+
+summary(score_cv(fcs))
+```
+
+## Visualize Coefficients
+
+```{r}
+if(grepl("glmnet", fcs$id$classify)) visualize_glmnet(fcs)
+```

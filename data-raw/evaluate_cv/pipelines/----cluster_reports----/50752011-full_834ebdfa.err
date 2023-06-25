@@ -1,0 +1,14 @@
+/g/easybuild/x86_64/Rocky/8/rome/software/R/4.2.0-foss-2021b/bin/R: line 8: uname: command not found
+
+The following have been reloaded with a version change:
+  1) Pandoc/2.5 => Pandoc/2.19
+
+/g/easybuild/x86_64/Rocky/8/rome/software/R/4.2.0-foss-2021b/bin/R: line 8: uname: command not found
+Error in abs_path(input) : 
+  The file 'data-raw/evaluate_cv/pipelines/full_834ebdfa.Rmd' does not exist.
+Calls: <Anonymous> -> setwd -> dirname -> abs_path
+In addition: Warning message:
+In normalizePath(path, winslash = winslash, mustWork = mustWork) :
+  path[1]="data-raw/evaluate_cv/pipelines/full_834ebdfa.Rmd": No such file or directory
+Execution halted
+sh: rm: command not found

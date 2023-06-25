@@ -1,0 +1,97 @@
+---
+title: "Generate datasets"
+date: "`r Sys.time()`"
+author: "Johannes Mammen"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r load-package}
+library(diagnFlow)
+# ------------------------ Optional packages -------------------------------
+library(magrittr) # For convenience sake, provides the pipe `%>%`
+```
+
+# Construct diagnFCS object
+
+```{r load-full-panel}
+message("Loading full panel")
+full <- diagnFCS(
+  data = readRDS(
+    "/g/huber/users/mammen/proj/diagnFlow/data-raw/fcs_dlbclYN.RDS"
+  ) %>% unlist(),
+  metadata = readRDS(
+    "/g/huber/users/mammen/proj/diagnFlow/data-raw/fcs_metadata.RDS"
+  )[[2]]
+)
+stopifnot(full$metadata$facsid == flowCore::sampleNames(full$data[[1]]))
+
+message("Saving to file")
+saveRDS(full, "full_with_nonNHL.RDS")
+
+message("Excluding Non-NHL")
+full$data <- lapply(full$data, function(tub) {
+  tub[!full$metadata$diagnosis %in% c(
+    "No Malignancy", "Solid Tumor", "cHL",
+    "Plasma Cell Neoplasm"
+  ), ]
+})
+full$metadata <- full$metadata[!full$metadata$diagnosis %in%
+  c(
+    "No Malignancy", "Solid Tumor", "cHL",
+    "Plasma Cell Neoplasm"
+  ), ]
+message("Saving to file")
+saveRDS(full, "full.RDS")
+```
+
+
+```{r load-tb-panel}
+message("Loading B and T cell markers")
+tb <- diagnFCS(
+  data = readRDS(
+    "/g/huber/users/mammen/proj/diagnFlow/data-raw/fcs_lymYN.RDS"
+  ) %>% unlist(),
+  metadata = readRDS(
+    "/g/huber/users/mammen/proj/diagnFlow/data-raw/fcs_metadata.RDS"
+  )[[1]]
+)
+
+stopifnot(tb$metadata$facsid == flowCore::sampleNames(tb$data[[1]]))
+
+message("Saving to file")
+saveRDS(tb, "tb_with_nonNHL.RDS")
+
+message("Excluding Non-NHL")
+tb$data <- lapply(tb$data, function(tub) {
+  tub[!tb$metadata$diagnosis %in% c(
+    "No Malignancy", "Solid Tumor", "cHL",
+    "Plasma Cell Neoplasm"
+  ), ]
+})
+tb$metadata <- tb$metadata[!tb$metadata$diagnosis %in%
+  c(
+    "No Malignancy", "Solid Tumor", "cHL",
+    "Plasma Cell Neoplasm"
+  ), ]
+
+message("Saving to file")
+saveRDS(tb, "tb.RDS")
+```
+
+
+```{r load-test-data}
+message("Loading Test data")
+tes <- readRDS(paste0(
+  "/g/huber/users/mammen/proj/diagnFlow",
+  "/tests/testthat/diagnFCS_testdata.RDS"
+))
+
+stopifnot(tes$metadata$facsid == flowCore::sampleNames(tes$data[[1]]))
+
+message("Saving to file")
+saveRDS(tes, "test.RDS")
+```

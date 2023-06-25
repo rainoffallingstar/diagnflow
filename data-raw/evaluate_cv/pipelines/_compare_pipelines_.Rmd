@@ -1,0 +1,309 @@
+---
+title: "Evaluate CV outputs"
+author: "Johannes Mammen"
+date: "`r Sys.time()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r load-metrics}
+id2string <- readRDS("----runs----/full/pipeline_id2string.RDS")
+
+output <- list.files("----metrics----/") |>
+  stringr::str_subset("csv$") |>
+  lapply(function(csv){
+    read.csv2(file.path("----metrics----", csv)) |>
+      dplyr::mutate(pipeline = stringr::str_replace(csv, ".csv$", "")) |>
+      tibble::as_tibble() |>
+      dplyr::select(-X)
+  }) |>
+  dplyr::bind_rows() |>
+  tidyr::separate(pipeline, into = c("dataset", "id"), sep = "_") |>  
+  dplyr::group_by(dataset, id) |>
+  dplyr::summarise(mean_auc = mean(auc),
+                   mean_aucpr = mean(aucpr),
+                   mean_sens = mean(sens),
+                   mean_spec = mean(spec),
+                   sd_auc = sd(auc),
+                   sd_aucpr = sd(aucpr),
+                   sd_sens = sd(sens),
+                   sd_spec = sd(spec),
+                   .groups = "drop") |>
+  dplyr::mutate(id_string = sapply(id, function(idd) id2string[[idd]])) |>
+  dplyr::mutate(id_string = gsub("noparam", "noparam TRUE", id_string)) |>
+  tidyr::separate(id_string, into = c("preprocessing_method", "id_string"), 
+                  extra = "merge", sep = "_") |>
+  tidyr::separate(id_string, into = c("preprocessing_parameters", "id_string"), 
+                  extra = "merge", sep = "_(?=(flowclust1d)?_)") |>
+  tidyr::separate(id_string, into = c("gating_method", "id_string"), 
+                  sep = "_(?=(metrics|binning|gating))", extra = "merge") |>
+  dplyr::mutate(gating_method = gsub("^_noparam", "Ungated Data_noparam", 
+                                     gating_method)) |>
+  tidyr::separate(gating_method, into = c("gating_method", 
+                                          "gating_parameters"), 
+                  sep = "_", extra = "merge") |>
+  # dplyr::mutate(gating_method = gsub("flowclust1d",
+  #                                "Gated Data", gating_method)) |>
+  tidyr::separate(id_string, into = c("feature_extraction", 
+                                      "classification"), 
+                  sep = "_(?=(glmnet|caret))") |>
+  tidyr::separate(feature_extraction, into = c("feature_extraction_method", 
+                                               "feature_extraction_parameters"), 
+                  sep = "_", extra = "merge") |>
+  tidyr::separate(classification, into = c("classification_method", 
+                                           "classification_parameters"), 
+                  sep = "_", extra = "merge") |>
+  dplyr::mutate(preprocessing_method = 
+                  dplyr::case_when(
+                    grepl("return_ident", gating_parameters) ~
+                      "Data transformed, subset, transformed back",
+                    preprocessing_method == "comp" ~ "Raw Data",
+                    preprocessing_method == "compdebris" ~ 
+                      "Raw Data, Debris excluded",
+                    preprocessing_method == "compoutliersattransf" ~ 
+                      "Transformed cleaned Data",
+                    preprocessing_method == "compoutliersat" ~ 
+                      "Untransformed cleaned Data",
+                    preprocessing_method == "compoutliersattransfdebris" ~ 
+                      "Transformed cleaned Data, Debris excluded",
+                    TRUE ~ "NA"),
+                feature_extraction_method = 
+                  tidyr::replace_na(feature_extraction_method,
+                                    "metrics")) |>
+  tidyr::separate_rows(preprocessing_parameters, sep = "  ") |>
+  tidyr::separate(preprocessing_parameters, into = c(
+    "parameter", "value"), sep = " ", fill = "right") |>
+  tidyr::pivot_wider(names_from = parameter, values_from = value,
+                     values_fill = "NULL") |>
+  # dplyr::mutate(noparam = tidyr::replace_na(noparam, "noparam")) |>
+  dplyr::relocate(preprocessing_method, gating_method) |>
+  dplyr::arrange(desc(mean_auc))
+
+output
+```
+
+```{r}
+output |>
+  dplyr::filter(feature_extraction_method == "gating")
+```
+
+
+```{r check-if-Rmds-forgotten}
+rmds <- list.files()
+rmd_ids <- gsub(".Rmd$", "", gsub("^full_", "", 
+                                  rmds[grepl("^full_.*.Rmd$", rmds)]))
+rm(rmds)
+# rmd_ids[!(rmd_ids %in% output$id)]
+if(any(!rmd_ids %in% output$id)) warning("Rmds \"", 
+                                         paste(rmd_ids[!rmd_ids %in% output$id],
+                                               collapse = "\", \""),
+                                         "\" were not run yet.")
+```
+
+
+```{r}
+toplot <- output |>
+  dplyr::filter(debris_scale != "5" | 
+                  preprocessing_method == "Raw Data, Debris excluded") |>
+  tidyr::pivot_longer(starts_with(c("mean")), names_prefix = "mean_",
+                      names_to = "metric", values_to = "value") |>
+  tidyr::pivot_longer(starts_with(c("sd")), names_prefix = "sd_",
+                      names_to = "metric2", values_to = "sd") |>
+  dplyr::filter(metric == metric2) |>
+  dplyr::select(-metric2)
+toplot
+```
+
+```{r}
+table(output$preprocessing_method)
+```
+
+```{r plot-performance-preprocessing, fig.width = 3, fig.height = 3}
+library(ggplot2)
+toplot |>
+  # Exclude ElasticNet for now
+  dplyr::filter(classification_parameters != "folds 10  relax 1" |
+                  is.na(classification_parameters)) |>
+  dplyr::filter(classification_method == "glmnet" |
+                  is.na(classification_method)) |>
+  dplyr::filter(gating_parameters == "quadgate_fun rangeGate  quantiles 0.99" |
+                  preprocessing_method != "Transformed cleaned Data" |
+                  gating_method != "flowclust1d" |
+                  feature_extraction_method == "gating") |>
+  # dplyr::filter(feature_extraction_parameters != 
+  #                 "gating_gatmethod quantile") |>
+  dplyr::filter(feature_extraction_parameters != "gating_gatmethod quantile" |
+                  feature_extraction_method != "gating") |>
+  dplyr::mutate(gating_method = gsub("flowclust1d", "Gated Data", 
+                                     gating_method),
+                dplyr::across(gating_method, factor, 
+                              levels = c("Ungated Data", "Gated Data")),
+                dplyr::across(feature_extraction_method, factor, 
+                              levels = c("metrics", "gating"),
+                              labels = c("KS Statistic", "Gating Pos/Neg"))) |>
+  ggplot(aes(x = metric, y = value,
+             fill = forcats::fct_reorder(preprocessing_method, value))) +
+  ylim(0,1) +
+  geom_col(position = position_dodge2(width = 0.9)) +
+  geom_errorbar(aes(ymin = value - sd,
+                    ymax = value + sd),
+                position = position_dodge2(width = 0.9, padding = 0.7)) +
+  theme_bw() +
+  xlab("Performance Measure") +
+  ylab("Value of Performance Measure") +
+  guides(fill = guide_legend(title = "Preprocessing Method")) +
+  facet_wrap(~feature_extraction_method+gating_method, ncol = 1) # + dataset
+```
+
+
+```{r plot-performance-preprocessing, fig.width = 3, fig.height = 1.5}
+toplot |>
+  # Exclude ElasticNet for now
+  dplyr::filter(gating_method == "Ungated Data" &
+                  preprocessing_method == "Raw Data" &
+                  feature_extraction_method == "metrics") |>
+  dplyr::mutate(classification_parameters = dplyr::case_when(
+    classification_parameters == "folds 10  relax 0" ~ "L1-reg. Logistic Regression",
+    classification_parameters == "folds 10  relax 1" ~ "Elastic-Net-reg. Logistic Regression",
+    classification_parameters == "folds 10  method rf" ~ "Random Forrest",
+    classification_parameters == "folds 10  method naive_bayes" ~ "Naive Bayes",
+    classification_parameters == "folds 10  method adaboost" ~ "fastAdaboost",
+    classification_parameters == "folds 10  method xgbTree" ~ "xgbTree",
+    TRUE ~ classification_parameters
+  ),
+                dplyr::across(gating_method, factor, 
+                              levels = c("Ungated Data", "Gated Data")),
+                dplyr::across(feature_extraction_method, factor, 
+                              levels = c("metrics", "gating"),
+                              labels = c("KS Statistic", "Gating Pos/Neg"))) |>
+  ggplot(aes(x = metric, y = value,
+             fill = forcats::fct_reorder(classification_parameters, value))) +
+  ylim(0,1) +
+  geom_col(position = position_dodge2(width = 0.9)) +
+  geom_errorbar(aes(ymin = value - sd,
+                    ymax = value + sd),
+                position = position_dodge2(width = 0.9, padding = 0.7)) +
+  theme_bw() +
+  guides(fill = guide_legend(title = "Classification Method")) +
+  facet_wrap(~feature_extraction_method+gating_method, ncol = 1) # + dataset
+```
+
+<!-- ```{r load-csvs} -->
+<!-- |> -->
+<!--   mutate(pipeline = stringr::str_replace(pipeline,  -->
+<!--                                          "naive_bayes", "naive-bayes") |> -->
+<!--            stringr::str_replace("full_citeseq", "full-citeseq")) |> -->
+<!--   group_by(pipeline) |> -->
+<!--   summarise(mean_auc = mean(auc), -->
+<!--             mean_aucpr = mean(aucpr), -->
+<!--             mean_sens = mean(sens), -->
+<!--             mean_spec = mean(spec), -->
+<!--             sd_auc = sd(auc), -->
+<!--             sd_aucpr = sd(aucpr), -->
+<!--             sd_sens = sd(sens), -->
+<!--             sd_spec = sd(spec)) |> -->
+<!--   tidyr::pivot_longer(starts_with(c("mean")), names_prefix = "mean_", -->
+<!--                       names_to = "metric", values_to = "value") |> -->
+<!--   tidyr::pivot_longer(starts_with(c("sd")), names_prefix = "sd_", -->
+<!--                       names_to = "metric2", values_to = "sd") |> -->
+<!--   filter(metric == metric2) |> -->
+<!--   select(-metric2) |> -->
+<!--   tidyr::separate(pipeline, into = c("model", "gating", "preprocessing",  -->
+<!--                                      "dataset"), -->
+<!--                   sep = "_", fill = "right", remove = FALSE) |> -->
+<!--   mutate(gating = na_if(gating, "") |> tidyr::replace_na("No Gating"), -->
+<!--          dataset = case_when(dataset == "full" ~ "Data Set 2: Full Panel",  -->
+<!--                              dataset == "citeseqY" ~ "B / T Markers with CiteSeq ADT",  -->
+<!--                              dataset == "citeseqN" ~ "B / T Markers without CiteSeq ADT",  -->
+<!--                              dataset == "full-citeseqY" ~ "Full Panel with CiteSeq ADT",  -->
+<!--                              dataset == "full-citeseqN" ~ "Full Panel without CiteSeq ADT",  -->
+<!--                              is.na(dataset) ~ "Data Set 1: B and T cell markers")) -->
+<!-- output |> relocate(dataset) -->
+<!-- ``` -->
+
+
+
+<!-- ```{r plot-performance-preprocessing, fig.width = 4, fig.height = 2.5} -->
+<!-- output |> -->
+<!--   filter(model == "glmnet", preprocessing != "compsattransf", -->
+<!--          !gating %in% c("norm2", "quantile-noungated"), -->
+<!--          dataset %in% c("Data Set 1: B and T cell markers", -->
+<!--                         "Data Set 2: Full Panel")) |> -->
+<!--   ggplot(aes(x = metric, y = value, -->
+<!--              fill = forcats::fct_reorder(preprocessing, match( -->
+<!--                # to match previous plot, normally ordered by value -->
+<!--                preprocessing, c("transf", "sat", "comp",  -->
+<!--                                 "comptransf", "compsat", "compdebris", -->
+<!--                                 "compdebrissat"))))) + -->
+<!--              # fill = forcats::fct_reorder(preprocessing, value))) + -->
+<!--   ylim(0,1) + -->
+<!--   geom_col(position = position_dodge2(width = 0.9)) + -->
+<!--   geom_errorbar(aes(ymin = value - sd, -->
+<!--                     ymax = value + sd), -->
+<!--                 position = position_dodge2(width = 0.9, padding = 0.7)) + -->
+<!--   theme_bw() + -->
+<!--   guides(fill = guide_legend(title = "Preprocessing Method")) + -->
+<!--   facet_wrap(~dataset+gating) -->
+<!-- ``` -->
+
+
+
+<!-- ```{r plot-performance-gating-model, fig.width = 4, fig.height = 2.5} -->
+<!-- output |> -->
+<!--   filter(preprocessing == "comp", -->
+<!--          !gating %in% c("norm2", "quantile-noungated"), -->
+<!--          dataset %in% c("Data Set 1: B and T cell markers", -->
+<!--                         "Data Set 2: Full Panel")) |> -->
+<!--   ggplot(aes(x = metric, y = value, -->
+<!--              fill = forcats::fct_reorder(model, value -->
+<!--                #                           match( -->
+<!--                # # to match previous plot, normally ordered by value -->
+<!--                # model, c("rf", "glmnet", "naive-bayes", -->
+<!--                #                   "adaboost"))) -->
+<!--              ))) + -->
+<!--   ylim(0,1) + -->
+<!--   geom_col(position = position_dodge2(width = 0.9)) + -->
+<!--   geom_errorbar(aes(ymin = value - sd, -->
+<!--                     ymax = value + sd), -->
+<!--                 position = position_dodge2(width = 0.9, padding = 0.7)) + -->
+<!--   theme_bw() + -->
+<!--   guides(fill = guide_legend(title = "Classification Method")) + -->
+<!--   facet_wrap(~dataset+gating, ncol = 3) -->
+<!-- ``` -->
+
+<!-- ```{r mean-sd-performance-metrics} -->
+<!-- output |> -->
+<!--   filter(metric == "auc", -->
+<!--          dataset %in% c("Data Set 1: B and T cell markers", -->
+<!--                         "Data Set 2: Full Panel")) |> -->
+<!--   arrange(desc(value)) |> -->
+<!--   relocate(value) -->
+<!-- ``` -->
+
+<!-- ```{r plot-performance-citeseq, fig.width = 4, fig.height = 1.5} -->
+<!-- output |> -->
+<!--   filter(preprocessing == "comp", model == "glmnet", -->
+<!--          !gating == "norm2", -->
+<!--          !dataset %in% c("Data Set 1: B and T cell markers", -->
+<!--                          "Data Set 2: Full Panel")) |> -->
+<!--   mutate(addedadt = stringr::str_detect(dataset, "^Full Panel") |> -->
+<!--            ifelse("Data Set 2: Full Panel",  -->
+<!--                   "Data Set 1: B and T cell markers"), -->
+<!--          dataset = stringr::str_replace_all(dataset, "Full Panel w", "W") |> -->
+<!--            stringr::str_replace_all("B / T Markers w", "W")) |> -->
+<!--   ggplot(aes(x = metric, y = value, -->
+<!--              fill = dataset)) +  -->
+<!--   ylim(0,1.025) + -->
+<!--   geom_col(position = position_dodge2(width = 0.9)) + -->
+<!--   geom_errorbar(aes(ymin = value - sd, -->
+<!--                     ymax = value + sd), -->
+<!--                 position = position_dodge2(width = 0.9, padding = 0.7)) + -->
+<!--   theme_bw() + -->
+<!--   guides(fill = guide_legend(title = "Dataset")) + -->
+<!--   facet_wrap(~addedadt, ncol = 2) -->
+<!-- ``` -->
+

@@ -1,0 +1,53 @@
+R version 4.2.0 (2022-04-22) -- "Vigorous Calisthenics"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under the terms of the
+GNU General Public License versions 2 or 3.
+For more information about these matters see
+https://www.gnu.org/licenses/.
+
+pandoc 2.19
+Compiled with pandoc-types 1.22.2, texmath 0.12.5.2, skylighting 0.13,
+citeproc 0.8.0.1, ipynb 0.2, hslua 2.2.1
+Scripting engine: Lua 5.4
+User data directory: /home/mammen/.local/share/pandoc
+Copyright (C) 2006-2022 John MacFarlane. Web:  https://pandoc.org
+This is free software; see the source for copying conditions. There is no
+warranty, not even for merchantability or fitness for a particular purpose.
+  |                                                                              |                                                                      |   0%  |                                                                              |......                                                                |   8%
+   inline R code fragments
+
+  |                                                                              |............                                                          |  17%
+label: setup (with options) 
+List of 1
+ $ include: logi FALSE
+
+  |                                                                              |..................                                                    |  25%
+  ordinary text without R code
+
+  |                                                                              |.......................                                               |  33%
+label: load-package
+  |                                                                              |.............................                                         |  42%
+  ordinary text without R code
+
+  |                                                                              |...................................                                   |  50%
+label: run-pipeline
+  |                                                                              |.........................................                             |  58%
+  ordinary text without R code
+
+  |                                                                              |...............................................                       |  67%
+label: visualize-cv
+  |                                                                              |....................................................                  |  75%
+  ordinary text without R code
+
+  |                                                                              |..........................................................            |  83%
+label: score-cv
+  |                                                                              |................................................................      |  92%
+  ordinary text without R code
+
+  |                                                                              |......................................................................| 100%
+label: unnamed-chunk-1
+
+/g/easybuild/x86_64/Rocky/8/rome/software/Pandoc/2.19/bin/pandoc +RTS -K512m -RTS full_db2067ad.knit.md --to html4 --from markdown+autolink_bare_uris+tex_math_single_backslash --output full_db2067ad.html --lua-filter /g/easybuild/x86_64/Rocky/8/znver2/software/R/4.2.0-foss-2021b/lib64/R/library/rmarkdown/rmarkdown/lua/pagebreak.lua --lua-filter /g/easybuild/x86_64/Rocky/8/znver2/software/R/4.2.0-foss-2021b/lib64/R/library/rmarkdown/rmarkdown/lua/latex-div.lua --self-contained --variable bs3=TRUE --standalone --section-divs --template /g/easybuild/x86_64/Rocky/8/znver2/software/R/4.2.0-foss-2021b/lib64/R/library/rmarkdown/rmd/h/default.html --no-highlight --variable highlightjs=1 --variable theme=bootstrap --mathjax --variable 'mathjax-url=https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML' --include-in-header /scratch/jobs/50751002/Rtmp3CwMm4/rmarkdown-str331a164f60565e.html 

@@ -1,0 +1,98 @@
+---
+title: "full_aac867fd"
+date: "`r Sys.time()`"
+author: "Johannes Mammen"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Load Package
+
+```{r load-package}
+library(diagnFlow)
+# ------------------------ Optional packages -------------------------------
+# library(magrittr) # For convenience sake, provides the pipe `%>%`
+library(future) # Allows parallelization of all major diagnFlow analysis steps
+plan("multicore", workers = 32) # e.g. when run from a batch script
+# plan("multisession", workers = 10) # e.g. when run from RSS
+# plan("sequential") # Do not use parallelization, safest bet
+```
+
+# Run pipeline
+
+```{r run-pipeline}
+dataset <- "full"
+fcs <- run_diagnFlow(fcs = readRDS(paste0(dataset, ".RDS")),
+                     directory = file.path("----runs----/", dataset),
+                     preprocess_method = c("comp",
+                                           # "outlier",
+                                           # "sat",
+                                           # "transf"
+                                           "debris"
+                     ),
+                     preprocess_params = list(
+                       # ---------------------------------------
+                       # outlier_lower_quantile_fluor = 1e-3,
+                       # outlier_upper_quantile_fluor = 1 - 1e-3,
+                       # ---------------------------------------
+                       # sat_cutoff = 262144 - 1e-5 * 262144,
+                       # ---------------------------------------
+                       # transf_fun_scatter = "arcsinhTransform",
+                       # transf_discard_ssc_under = 4e3, # = sinh(9)
+                       # transf_discard_fsc_under = 4e3, # = sinh(9)
+                       # transf_fun_fluor = "flowWorkspace::flowjo_biexp"
+                       # ---------------------------------------
+                       debris_modality = "flowStats::lymphGate",
+                       debris_scale = 5,
+                       debris_preselection = list("FSC.A" = c(5e4, Inf))
+                       # debris_scale = 7,
+                       # debris_preselection = list("FSC.A" = c(asinh(5e4), Inf))
+                     ),
+                     # - NULL, "flowclust1d", "rangegate"
+                     gate_method = "flowclust1d", 
+                     gate_params = list(
+                       # quantiles = 0.99
+                     ),
+                     # - metrics, binning
+                     generate_mat_methods = "metrics", 
+                     generate_mat_params = list(
+                       metrics_methods = "ks"
+                     ),
+                     # - glmnet, caret
+                     classify_method = "glmnet", 
+                     classify_params = list(
+                       # - caret_method = "",
+                       folds = 10
+                     ),
+                     id_prefix = dataset, id = NULL, id_suffix = NULL,
+                     verbose = TRUE, progressbar = FALSE,
+                     load = TRUE, save = TRUE, only_return_id = FALSE)
+```
+
+
+# Understand Pipeline Output 
+## Visualize performance over Cross-Validation repeats
+
+```{r visualize-cv}
+visualize_cv(fcs)
+```
+
+## Performance Metrics
+
+```{r score-cv}
+write.csv2(
+  score_cv(fcs),
+  paste0("----metrics----/", fcs$id$pipeline, ".csv")
+)
+
+summary(score_cv(fcs))
+```
+
+## Visualize Coefficients
+
+```{r}
+if(grepl("glmnet", fcs$id$classify)) visualize_glmnet(fcs)
+```

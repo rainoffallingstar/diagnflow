@@ -1,0 +1,240 @@
+---
+title: "full_d09816e9"
+date: "`r Sys.time()`"
+author: "Johannes Mammen"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Load Package
+
+```{r load-package}
+library(diagnFlow)
+# ------------------------ Optional packages -------------------------------
+# library(magrittr) # For convenience sake, provides the pipe `|>`
+library(future) # Allows parallelization of all major diagnFlow analysis steps
+plan("multicore", workers = 32) # e.g. when run from a batch script
+# plan("multisession", workers = 10) # e.g. when run from RSS
+# plan("sequential") # Do not use parallelization, safest bet
+```
+
+# Run pipeline
+
+```{r run-pipeline}
+dataset <- "full"
+fcs <- run_diagnFlow(fcs = readRDS(paste0(dataset, ".RDS")),
+                     directory = file.path("----runs----/", dataset),
+                     preprocess_method = c("comp"#,
+                                           # "outlier",
+                                           # "sat",
+                                           # "transf"
+                                           # "debris"
+                     ),
+                     preprocess_params = list(
+                       # ---------------------------------------
+                       # outlier_lower_quantile_fluor = 1e-3,
+                       # outlier_upper_quantile_fluor = 1 - 1e-3,
+                       # ---------------------------------------
+                       # sat_cutoff = 262144 - 1e-5 * 262144,
+                       # ---------------------------------------
+                       # transf_fun_scatter = "arcsinhTransform",
+                       # transf_discard_ssc_under = 4e3, # = sinh(9)
+                       # transf_discard_fsc_under = 4e3, # = sinh(9)
+                       # transf_fun_fluor = "flowWorkspace::flowjo_biexp"
+                       # ---------------------------------------
+                       # debris_modality = "flowStats::lymphGate",
+                       # debris_scale = 5,
+                       # debris_preselection = list("FSC.A" = c(5e4, Inf))
+                       # debris_scale = 7,
+                       # debris_preselection = list("FSC.A" = c(asinh(5e4), Inf))
+                     ),
+                     # - NULL, "flowclust1d", "rangegate"
+                     gate_method = NULL, 
+                     gate_params = list(
+                       # quantiles = 0.99
+                     ),
+                     # - metrics, binning
+                     generate_mat_methods = "metrics", 
+                     generate_mat_params = list(
+                       metrics_methods = "ks"
+                     ),
+                     # - glmnet, caret
+                     classify_method = "glmnet", 
+                     classify_params = list(
+                       # - caret_method = "",
+                       relax = FALSE,
+                       folds = 10
+                     ),
+                     id_prefix = dataset, id = NULL, id_suffix = NULL,
+                     verbose = TRUE, progressbar = FALSE,
+                     load = TRUE, save = TRUE, only_return_id = FALSE)
+```
+
+
+# Understand Pipeline Output 
+## Visualize performance over Cross-Validation repeats
+
+```{r visualize-cv}
+visualize_cv(fcs)
+```
+
+```{r}
+wrong_in <- fcs$mod$cv$pred |>
+  rowSums() 
+wrong_in
+```
+
+```{r}
+tibble::tibble(facsid = fcs$metadata$facsid,
+               entity = ifelse(fcs$metadata$dlbclYN, "DLBCL", "Non-DLBCL"),
+               wrong_in = wrong_in) |>
+  saveRDS("~/proj/diagnFACS/data/diagnFlow_misclassified.RDS")
+```
+
+
+```{r}
+tibble::tibble(Enitity = ifelse(fcs$metadata$dlbclYN, "DLBCL", "Non-DLBCL"),
+               Misclassified = wrong_in) |>
+  ggplot(aes(x = Enitity, y = Misclassified / 100)) +
+  theme_minimal() +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(height = 0, 
+              width = 0.1,
+              size = 0.8) +
+  xlab("Diagnosis") +
+  ylab("% of all CV repeats")
+```
+
+
+## Performance Metrics
+
+```{r score-cv}
+write.csv2(
+  score_cv(fcs),
+  paste0("----metrics----/", fcs$id$pipeline, ".csv")
+)
+
+summary(score_cv(fcs))
+```
+
+## Visualize Coefficients
+### Against Lambda
+
+I don't think plotting the coefficients against lambda holds an advantage to just looking at the optimal coefficients given the weak regularization.
+
+```{r}
+visualize_glmnet(fcs, standardized = FALSE, restrictto = 15)
+visualize_glmnet(fcs, standardized = FALSE, restrictto = 15) +
+  ggplot2::coord_cartesian(xlim = c(2e-3, 1e-1),
+                           ylim = c(-5, 3))
+```
+
+<!-- ```{r} -->
+<!-- if(grepl("glmnet", readRDS(paste0("----runs----/",  -->
+<!--                                   dataset, "/pipeline_id2string.RDS"))[[ -->
+<!--                                     gsub(paste0(dataset, "_"), "", -->
+<!--                                          fcs$id$pipeline)]])){  -->
+<!--   visualize_glmnet(fcs) -->
+<!--   } -->
+<!-- ``` -->
+
+### Boxplots of coefficients
+
+```{r}
+coefs <- glmnet::coef.glmnet(fcs$mod$model$object$glmnet.fit,
+                             s = fcs$mod$model$object$lambda.min) |>
+  as.matrix() |>
+  tibble::as_tibble(rownames = "Marker") |>
+  dplyr::filter(s1 != 0, Marker != "(Intercept)")
+# Subtract column-wise means from matrix
+centered <- apply(
+  fcs$mod$train$clean, 1,
+  function(x) x - colMeans(fcs$mod$train$clean)
+) |>
+  t()
+
+# Calculate standard deviation using centered matrix
+mat_sd <- sqrt(colSums(centered^2) / dim(centered)[1])
+coefs <- coefs |>
+  dplyr::mutate(s1 = .data$s1 * mat_sd[.data$Marker]) |>
+  dplyr::arrange(dplyr::desc(.data$s1)) |>
+  dplyr::rename(Coefficient = s1) |>
+  dplyr::arrange(desc(Coefficient))
+coefs
+```
+
+```{r fig.height=3, fig.width=2}
+library(ggplot2)
+coefs |>
+  dplyr::mutate(Marker = gsub("ks_", "", Marker)) |>
+  ggplot(aes(y = reorder(Marker, Coefficient), x = Coefficient)) +
+  geom_point() +
+  theme_bw() +
+  xlab("Standardized Coefficient") +
+  ylab("Marker")
+```
+
+
+
+### Desparsified lasso
+
+
+```{r desparsified-lasso}
+set.seed(1747)
+debiased_lasso <- hdi::lasso.proj(as.matrix(fcs$mod$train$clean), 
+                                  as.logical(fcs$metadata$dlbclYN),
+                                  family = "binomial",
+                                  standardize = TRUE,
+                                  parallel = TRUE, ncores = 20,
+                                  # Calls cv.glmnet:
+                                  betainit = "cv lasso")
+```
+
+```{r}
+debiased_lasso$pval
+```
+
+
+```{r coefs-best-pval}
+debiased_lasso$pval[debiased_lasso$pval < 0.2] |>
+  tibble::as_tibble_col(column_name = "P-Value") |>
+  dplyr::mutate("Coefficient" = names(
+    debiased_lasso$pval[debiased_lasso$pval < 0.2])) |>
+  ggplot(aes(y = reorder(Coefficient, `P-Value`), x = `P-Value`)) +
+  geom_point() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.title.x = element_blank())
+```
+
+```{r pvals-coef-not-zero}
+# Only look at coefficients which are not 0 in our best glmnet fit
+pval_markers <- debiased_lasso$pval[names(debiased_lasso$pval) %in% 
+                                      coefs$Marker]
+
+tibble::tibble(Marker = names(pval_markers),
+               "P-Value" = pval_markers) |>
+  ggplot(aes(y = reorder(Marker, `P-Value`), x = `P-Value`)) +
+  geom_point()
+```
+
+Plot coefficients with confidence intervals
+
+```{r fig.height=3, fig.width=2}
+tibble::as_tibble(confint(debiased_lasso), rownames = "Marker") |>
+  dplyr::filter(Marker %in% coefs$Marker) |>
+  dplyr::mutate(lower = .data$lower * mat_sd[.data$Marker],
+                upper = .data$upper * mat_sd[.data$Marker]) |>
+  dplyr::inner_join(coefs, by = "Marker") |>
+  dplyr::mutate(Marker = gsub("ks_", "", Marker)) |>
+  ggplot(aes(y = reorder(Marker, Coefficient), x = Coefficient,
+             xmin = lower, xmax = upper)) +
+  geom_point() +
+  geom_errorbarh() +
+  theme_bw() +
+  xlab("Standardized Coefficient") +
+  ylab("Marker")
+```
+
