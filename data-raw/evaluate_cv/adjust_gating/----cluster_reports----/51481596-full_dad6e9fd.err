@@ -1,0 +1,1405 @@
+/g/easybuild/x86_64/Rocky/8/rome/software/R/4.2.0-foss-2021b/bin/R: line 8: uname: command not found
+
+The following have been reloaded with a version change:
+  1) Pandoc/2.5 => Pandoc/2.19
+
+/g/easybuild/x86_64/Rocky/8/rome/software/R/4.2.0-foss-2021b/bin/R: line 8: uname: command not found
+
+
+processing file: full_dad6e9fd.Rmd
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x23af940] using SAR=1/1
+[libx264 @ 0x23af940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x23af940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x23af940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos2_CD19.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   50 fps=0.0 q=0.0 size=       0kB time=00:00:00.00 bitrate=N/A speed=   0x    frame=   92 fps= 90 q=18.0 size=    2560kB time=00:00:23.10 bitrate= 907.9kbits/s speed=22.6x    frame=  105 fps= 60 q=-1.0 Lsize=    7762kB time=00:01:11.40 bitrate= 890.6kbits/s speed=40.8x    
+video:7761kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.017339%
+[libx264 @ 0x23af940] frame I:2     Avg QP:14.28  size: 78367
+[libx264 @ 0x23af940] frame P:103   Avg QP:14.96  size: 75630
+[libx264 @ 0x23af940] mb I  I16..4: 39.4% 12.6% 47.9%
+[libx264 @ 0x23af940] mb P  I16..4: 16.3%  2.6% 36.7%  P16..4:  6.2%  4.6%  3.6%  0.0%  0.0%    skip:30.0%
+[libx264 @ 0x23af940] 8x8 transform intra:5.0% inter:9.9%
+[libx264 @ 0x23af940] coded y,uvDC,uvAC intra: 52.6% 50.1% 49.7% inter: 15.6% 15.6% 15.5%
+[libx264 @ 0x23af940] i16 v,h,dc,p: 57% 42%  1%  0%
+[libx264 @ 0x23af940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 21% 49%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x23af940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 23% 35% 17%  4%  5%  2%  6%  2%  6%
+[libx264 @ 0x23af940] i8c dc,h,v,p: 79% 11%  6%  4%
+[libx264 @ 0x23af940] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x23af940] ref P L0: 43.9%  6.3% 30.1% 19.7%
+[libx264 @ 0x23af940] kb/s:864.93
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1625840] using SAR=1/1
+[libx264 @ 0x1625840] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1625840] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1625840] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos2_Lambda.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   72 fps=0.0 q=18.0 size=    1024kB time=00:00:09.10 bitrate= 921.9kbits/s speed=18.2x    frame=  105 fps= 72 q=-1.0 Lsize=    6909kB time=00:01:11.40 bitrate= 792.7kbits/s speed=49.2x    
+video:6908kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.019764%
+[libx264 @ 0x1625840] frame I:1     Avg QP:13.04  size: 78882
+[libx264 @ 0x1625840] frame P:104   Avg QP:14.64  size: 67251
+[libx264 @ 0x1625840] mb I  I16..4: 44.9%  6.3% 48.8%
+[libx264 @ 0x1625840] mb P  I16..4: 17.3%  2.8% 35.4%  P16..4:  6.4%  4.5%  3.0%  0.0%  0.0%    skip:30.6%
+[libx264 @ 0x1625840] 8x8 transform intra:5.1% inter:10.3%
+[libx264 @ 0x1625840] coded y,uvDC,uvAC intra: 50.1% 48.9% 48.4% inter: 13.7% 14.0% 13.9%
+[libx264 @ 0x1625840] i16 v,h,dc,p: 59% 41%  0%  0%
+[libx264 @ 0x1625840] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 24% 48%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x1625840] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 35% 17%  4%  5%  2%  5%  2%  6%
+[libx264 @ 0x1625840] i8c dc,h,v,p: 77% 13%  5%  4%
+[libx264 @ 0x1625840] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x1625840] ref P L0: 45.1%  5.7% 29.5% 19.5%  0.1%
+[libx264 @ 0x1625840] kb/s:769.85
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0xa10940] using SAR=1/1
+[libx264 @ 0xa10940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0xa10940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0xa10940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos2_Kappa.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   76 fps=0.0 q=18.0 size=    1280kB time=00:00:11.90 bitrate= 881.2kbits/s speed=23.1x    frame=  105 fps= 74 q=-1.0 Lsize=    6924kB time=00:01:11.40 bitrate= 794.4kbits/s speed=50.6x    
+video:6923kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.019495%
+[libx264 @ 0xa10940] frame I:1     Avg QP:12.43  size: 58976
+[libx264 @ 0xa10940] frame P:104   Avg QP:14.79  size: 67590
+[libx264 @ 0xa10940] mb I  I16..4: 53.3%  1.8% 44.9%
+[libx264 @ 0xa10940] mb P  I16..4: 17.9%  2.9% 36.3%  P16..4:  6.3%  4.4%  2.9%  0.0%  0.0%    skip:29.3%
+[libx264 @ 0xa10940] 8x8 transform intra:5.0% inter:10.7%
+[libx264 @ 0xa10940] coded y,uvDC,uvAC intra: 49.6% 48.1% 47.7% inter: 13.8% 14.1% 14.1%
+[libx264 @ 0xa10940] i16 v,h,dc,p: 56% 43%  1%  0%
+[libx264 @ 0xa10940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 22% 50%  1%  0%  0%  0%  0%  1%
+[libx264 @ 0xa10940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 35% 17%  4%  5%  2%  5%  2%  6%
+[libx264 @ 0xa10940] i8c dc,h,v,p: 78% 13%  5%  4%
+[libx264 @ 0xa10940] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0xa10940] ref P L0: 45.3%  5.5% 29.8% 19.5%
+[libx264 @ 0xa10940] kb/s:771.52
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0xd62940] using SAR=1/1
+[libx264 @ 0xd62940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0xd62940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0xd62940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos2_CD20.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   76 fps=0.0 q=18.0 size=    1280kB time=00:00:11.90 bitrate= 881.2kbits/s speed=22.9x    frame=  105 fps= 75 q=-1.0 Lsize=    6884kB time=00:01:11.40 bitrate= 789.8kbits/s speed=50.8x    
+video:6883kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.019439%
+[libx264 @ 0xd62940] frame I:1     Avg QP:11.88  size: 70313
+[libx264 @ 0xd62940] frame P:104   Avg QP:14.62  size: 67085
+[libx264 @ 0xd62940] mb I  I16..4: 52.3%  1.6% 46.1%
+[libx264 @ 0xd62940] mb P  I16..4: 18.3%  3.0% 36.1%  P16..4:  6.5%  4.2%  2.7%  0.0%  0.0%    skip:29.2%
+[libx264 @ 0xd62940] 8x8 transform intra:5.2% inter:10.3%
+[libx264 @ 0xd62940] coded y,uvDC,uvAC intra: 49.3% 47.3% 46.8% inter: 13.5% 13.6% 13.6%
+[libx264 @ 0xd62940] i16 v,h,dc,p: 56% 44%  0%  0%
+[libx264 @ 0xd62940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 22% 23% 51%  0%  1%  0%  1%  0%  2%
+[libx264 @ 0xd62940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 35% 17%  4%  5%  2%  5%  2%  6%
+[libx264 @ 0xd62940] i8c dc,h,v,p: 78% 13%  5%  4%
+[libx264 @ 0xd62940] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0xd62940] ref P L0: 44.9%  5.2% 30.6% 19.3%
+[libx264 @ 0xd62940] kb/s:767.03
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x2049940] using SAR=1/1
+[libx264 @ 0x2049940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x2049940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x2049940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos2_CD5.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   75 fps=0.0 q=18.0 size=    1024kB time=00:00:11.20 bitrate= 749.0kbits/s speed=22.2x    frame=  105 fps= 72 q=-1.0 Lsize=    6956kB time=00:01:11.40 bitrate= 798.1kbits/s speed=49.1x    
+video:6955kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.019349%
+[libx264 @ 0x2049940] frame I:2     Avg QP:12.56  size: 59410
+[libx264 @ 0x2049940] frame P:103   Avg QP:14.64  size: 67982
+[libx264 @ 0x2049940] mb I  I16..4: 49.6%  8.7% 41.8%
+[libx264 @ 0x2049940] mb P  I16..4: 18.2%  3.0% 36.6%  P16..4:  6.3%  4.3%  2.8%  0.0%  0.0%    skip:28.8%
+[libx264 @ 0x2049940] 8x8 transform intra:5.3% inter:10.6%
+[libx264 @ 0x2049940] coded y,uvDC,uvAC intra: 49.2% 46.8% 46.3% inter: 13.9% 13.6% 13.5%
+[libx264 @ 0x2049940] i16 v,h,dc,p: 52% 48%  1%  0%
+[libx264 @ 0x2049940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 23% 45%  1%  1%  0%  1%  0%  2%
+[libx264 @ 0x2049940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 35% 17%  4%  5%  2%  5%  2%  6%
+[libx264 @ 0x2049940] i8c dc,h,v,p: 78% 13%  5%  4%
+[libx264 @ 0x2049940] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x2049940] ref P L0: 45.2%  5.5% 29.7% 19.6%
+[libx264 @ 0x2049940] kb/s:775.08
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+[NULL @ 0x17822c0] Unable to find a suitable output format for 'full_dad6e9fd_tubepos2_CD45'
+full_dad6e9fd_tubepos2_CD45: Invalid argument
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x7f9940] using SAR=1/1
+[libx264 @ 0x7f9940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x7f9940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x7f9940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos3_CD19.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   71 fps=0.0 q=18.0 size=    1024kB time=00:00:08.40 bitrate= 998.7kbits/s speed=16.8x    frame=  105 fps= 74 q=-1.0 Lsize=    6977kB time=00:01:11.40 bitrate= 800.5kbits/s speed=  50x    
+video:6976kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020636%
+[libx264 @ 0x7f9940] frame I:5     Avg QP:12.00  size: 76330
+[libx264 @ 0x7f9940] frame P:97    Avg QP:14.61  size: 67613
+[libx264 @ 0x7f9940] frame B:3     Avg QP:17.90  size: 67412
+[libx264 @ 0x7f9940] consecutive B-frames: 94.3%  5.7%  0.0%  0.0%
+[libx264 @ 0x7f9940] mb I  I16..4: 45.2%  4.9% 49.9%
+[libx264 @ 0x7f9940] mb P  I16..4: 18.3%  3.3% 36.5%  P16..4:  6.8%  5.0%  3.3%  0.0%  0.0%    skip:26.8%
+[libx264 @ 0x7f9940] mb B  I16..4: 10.6%  1.0% 32.8%  B16..8: 16.0%  6.9%  3.4%  direct: 2.0%  skip:27.3%  L0:59.7% L1:35.2% BI: 5.1%
+[libx264 @ 0x7f9940] 8x8 transform intra:5.5% inter:8.5%
+[libx264 @ 0x7f9940] coded y,uvDC,uvAC intra: 48.1% 45.8% 45.2% inter: 16.3% 15.0% 14.9%
+[libx264 @ 0x7f9940] i16 v,h,dc,p: 55% 44%  1%  0%
+[libx264 @ 0x7f9940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 22% 50%  0%  1%  0%  1%  0%  1%
+[libx264 @ 0x7f9940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 35% 16%  3%  4%  2%  5%  2%  5%
+[libx264 @ 0x7f9940] i8c dc,h,v,p: 79% 13%  5%  3%
+[libx264 @ 0x7f9940] Weighted P-Frames: Y:2.1% UV:2.1%
+[libx264 @ 0x7f9940] ref P L0: 46.8%  5.2% 29.0% 18.5%  0.6%
+[libx264 @ 0x7f9940] ref B L0: 61.7% 38.3%
+[libx264 @ 0x7f9940] kb/s:777.39
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x10a6940] using SAR=1/1
+[libx264 @ 0x10a6940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x10a6940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x10a6940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos3_CD3.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   68 fps=0.0 q=18.0 size=    1024kB time=00:00:06.30 bitrate=1331.6kbits/s speed=12.3x    frame=  105 fps= 71 q=-1.0 Lsize=    7617kB time=00:01:11.40 bitrate= 874.0kbits/s speed=  48x    
+video:7616kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.018387%
+[libx264 @ 0x10a6940] frame I:1     Avg QP:14.94  size:108091
+[libx264 @ 0x10a6940] frame P:102   Avg QP:15.14  size: 74185
+[libx264 @ 0x10a6940] frame B:2     Avg QP:18.59  size: 61634
+[libx264 @ 0x10a6940] consecutive B-frames: 96.2%  3.8%  0.0%  0.0%
+[libx264 @ 0x10a6940] mb I  I16..4: 35.8%  2.3% 61.9%
+[libx264 @ 0x10a6940] mb P  I16..4: 15.9%  3.0% 38.2%  P16..4:  6.7%  5.5%  4.2%  0.0%  0.0%    skip:26.5%
+[libx264 @ 0x10a6940] mb B  I16..4: 10.1%  1.9% 33.0%  B16..8: 14.6%  7.7%  4.7%  direct: 2.3%  skip:25.5%  L0:51.4% L1:44.8% BI: 3.8%
+[libx264 @ 0x10a6940] 8x8 transform intra:5.1% inter:8.5%
+[libx264 @ 0x10a6940] coded y,uvDC,uvAC intra: 51.8% 51.2% 50.7% inter: 18.7% 19.2% 19.2%
+[libx264 @ 0x10a6940] i16 v,h,dc,p: 62% 38%  1%  0%
+[libx264 @ 0x10a6940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 22% 21% 53%  1%  0%  0%  0%  0%  1%
+[libx264 @ 0x10a6940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 35% 17%  4%  5%  2%  5%  2%  5%
+[libx264 @ 0x10a6940] i8c dc,h,v,p: 77% 13%  7%  4%
+[libx264 @ 0x10a6940] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x10a6940] ref P L0: 44.5%  6.5% 28.7% 19.9%  0.4%
+[libx264 @ 0x10a6940] ref B L0: 66.5% 33.5%
+[libx264 @ 0x10a6940] kb/s:848.78
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1e73940] using SAR=1/1
+[libx264 @ 0x1e73940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1e73940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1e73940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos3_CD4.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   67 fps=0.0 q=18.0 size=     768kB time=00:00:05.60 bitrate=1123.5kbits/s speed=11.1x    frame=  102 fps=101 q=18.0 size=    3328kB time=00:00:30.10 bitrate= 905.8kbits/s speed=29.8x    frame=  105 fps= 66 q=-1.0 Lsize=    7202kB time=00:01:11.40 bitrate= 826.3kbits/s speed=44.7x    
+video:7201kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.019122%
+[libx264 @ 0x1e73940] frame I:1     Avg QP:14.50  size:104749
+[libx264 @ 0x1e73940] frame P:103   Avg QP:14.98  size: 69864
+[libx264 @ 0x1e73940] frame B:1     Avg QP:17.89  size: 72181
+[libx264 @ 0x1e73940] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x1e73940] mb I  I16..4: 38.0%  2.2% 59.7%
+[libx264 @ 0x1e73940] mb P  I16..4: 16.1%  3.0% 38.1%  P16..4:  6.9%  5.3%  3.7%  0.0%  0.0%    skip:27.0%
+[libx264 @ 0x1e73940] mb B  I16..4:  6.3%  1.7% 35.0%  B16..8: 17.5%  8.9%  5.9%  direct: 1.8%  skip:22.8%  L0:55.7% L1:41.6% BI: 2.6%
+[libx264 @ 0x1e73940] 8x8 transform intra:5.1% inter:9.4%
+[libx264 @ 0x1e73940] coded y,uvDC,uvAC intra: 51.0% 50.7% 50.0% inter: 17.1% 17.6% 17.5%
+[libx264 @ 0x1e73940] i16 v,h,dc,p: 58% 41%  1%  0%
+[libx264 @ 0x1e73940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 23% 23% 52%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x1e73940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 36% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x1e73940] i8c dc,h,v,p: 76% 15%  6%  4%
+[libx264 @ 0x1e73940] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x1e73940] ref P L0: 45.4%  5.8% 28.9% 19.6%  0.3%
+[libx264 @ 0x1e73940] ref B L0: 67.0% 33.0%
+[libx264 @ 0x1e73940] kb/s:802.50
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x189d940] using SAR=1/1
+[libx264 @ 0x189d940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x189d940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x189d940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos3_CD8.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   69 fps=0.0 q=18.0 size=     768kB time=00:00:07.00 bitrate= 898.8kbits/s speed=13.8x    frame=  105 fps= 73 q=-1.0 Lsize=    6805kB time=00:01:11.40 bitrate= 780.7kbits/s speed=49.6x    
+video:6803kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020699%
+[libx264 @ 0x189d940] frame I:1     Avg QP:13.32  size: 84510
+[libx264 @ 0x189d940] frame P:101   Avg QP:14.56  size: 65982
+[libx264 @ 0x189d940] frame B:3     Avg QP:18.18  size: 72408
+[libx264 @ 0x189d940] consecutive B-frames: 94.3%  5.7%  0.0%  0.0%
+[libx264 @ 0x189d940] mb I  I16..4: 44.4%  2.1% 53.5%
+[libx264 @ 0x189d940] mb P  I16..4: 17.3%  2.8% 35.9%  P16..4:  7.0%  5.2%  3.7%  0.0%  0.0%    skip:28.1%
+[libx264 @ 0x189d940] mb B  I16..4: 10.3%  1.7% 33.5%  B16..8: 14.9%  6.1%  4.6%  direct: 1.6%  skip:27.2%  L0:57.8% L1:39.8% BI: 2.4%
+[libx264 @ 0x189d940] 8x8 transform intra:4.9% inter:8.4%
+[libx264 @ 0x189d940] coded y,uvDC,uvAC intra: 48.9% 48.2% 47.6% inter: 16.3% 17.1% 17.1%
+[libx264 @ 0x189d940] i16 v,h,dc,p: 62% 37%  1%  0%
+[libx264 @ 0x189d940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 24% 22% 51%  0%  0%  0%  1%  0%  1%
+[libx264 @ 0x189d940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 35% 17%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x189d940] i8c dc,h,v,p: 76% 15%  6%  3%
+[libx264 @ 0x189d940] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x189d940] ref P L0: 45.8%  5.4% 28.3% 20.2%  0.2%
+[libx264 @ 0x189d940] ref B L0: 71.5% 28.5%
+[libx264 @ 0x189d940] kb/s:758.19
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0xfa1940] using SAR=1/1
+[libx264 @ 0xfa1940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0xfa1940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0xfa1940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos3_CD56.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   72 fps=0.0 q=18.0 size=     768kB time=00:00:09.10 bitrate= 691.4kbits/s speed=18.1x    frame=  105 fps= 70 q=-1.0 Lsize=    5935kB time=00:01:11.40 bitrate= 681.0kbits/s speed=47.9x    
+video:5934kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.022678%
+[libx264 @ 0xfa1940] frame I:1     Avg QP:13.59  size: 66336
+[libx264 @ 0xfa1940] frame P:103   Avg QP:13.97  size: 57712
+[libx264 @ 0xfa1940] frame B:1     Avg QP:18.73  size: 65009
+[libx264 @ 0xfa1940] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0xfa1940] mb I  I16..4: 43.2%  7.9% 48.9%
+[libx264 @ 0xfa1940] mb P  I16..4: 21.7%  2.8% 33.8%  P16..4:  6.5%  4.6%  3.0%  0.0%  0.0%    skip:27.6%
+[libx264 @ 0xfa1940] mb B  I16..4:  8.6%  0.8% 32.4%  B16..8: 19.8%  8.0%  5.2%  direct: 1.2%  skip:23.8%  L0:54.7% L1:43.1% BI: 2.1%
+[libx264 @ 0xfa1940] 8x8 transform intra:4.8% inter:11.8%
+[libx264 @ 0xfa1940] coded y,uvDC,uvAC intra: 44.0% 40.7% 40.2% inter: 14.6% 13.2% 13.2%
+[libx264 @ 0xfa1940] i16 v,h,dc,p: 54% 46%  0%  0%
+[libx264 @ 0xfa1940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 23% 26% 50%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0xfa1940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 37% 16%  3%  4%  2%  4%  1%  5%
+[libx264 @ 0xfa1940] i8c dc,h,v,p: 80% 12%  5%  3%
+[libx264 @ 0xfa1940] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0xfa1940] ref P L0: 47.1%  5.0% 28.9% 18.9%
+[libx264 @ 0xfa1940] ref B L0: 74.6% 25.4%
+[libx264 @ 0xfa1940] kb/s:661.30
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x8d09c0] using SAR=1/1
+[libx264 @ 0x8d09c0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x8d09c0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x8d09c0] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos5_CD19.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   69 fps=0.0 q=18.0 size=    1024kB time=00:00:07.00 bitrate=1198.4kbits/s speed=13.8x    frame=  105 fps= 72 q=-1.0 Lsize=    7329kB time=00:01:11.40 bitrate= 840.9kbits/s speed=48.8x    
+video:7328kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.018951%
+[libx264 @ 0x8d09c0] frame I:1     Avg QP:15.43  size:128070
+[libx264 @ 0x8d09c0] frame P:103   Avg QP:14.83  size: 71289
+[libx264 @ 0x8d09c0] frame B:1     Avg QP:16.68  size: 32139
+[libx264 @ 0x8d09c0] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x8d09c0] mb I  I16..4: 31.3%  9.8% 58.9%
+[libx264 @ 0x8d09c0] mb P  I16..4: 17.4%  3.0% 37.3%  P16..4:  6.4%  5.0%  3.6%  0.0%  0.0%    skip:27.2%
+[libx264 @ 0x8d09c0] mb B  I16..4: 16.1%  3.2% 27.5%  B16..8: 14.2%  5.6%  1.7%  direct: 1.3%  skip:30.5%  L0:40.0% L1:57.1% BI: 2.9%
+[libx264 @ 0x8d09c0] 8x8 transform intra:5.4% inter:9.1%
+[libx264 @ 0x8d09c0] coded y,uvDC,uvAC intra: 50.3% 48.1% 47.7% inter: 17.0% 17.1% 17.0%
+[libx264 @ 0x8d09c0] i16 v,h,dc,p: 60% 39%  1%  0%
+[libx264 @ 0x8d09c0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 21% 24% 53%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x8d09c0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 35% 17%  4%  5%  2%  5%  2%  6%
+[libx264 @ 0x8d09c0] i8c dc,h,v,p: 79% 12%  6%  4%
+[libx264 @ 0x8d09c0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x8d09c0] ref P L0: 44.5%  6.2% 29.6% 19.7%
+[libx264 @ 0x8d09c0] kb/s:816.65
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1bf0900] using SAR=1/1
+[libx264 @ 0x1bf0900] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1bf0900] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1bf0900] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos5_FMC7.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   64 fps=0.0 q=18.0 size=     512kB time=00:00:03.50 bitrate=1198.4kbits/s speed=6.76x    frame=  102 fps=100 q=18.0 size=    3328kB time=00:00:30.10 bitrate= 905.8kbits/s speed=29.5x    frame=  105 fps= 60 q=-1.0 Lsize=    6721kB time=00:01:11.40 bitrate= 771.2kbits/s speed=41.1x    
+video:6720kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020316%
+[libx264 @ 0x1bf0900] frame I:2     Avg QP:13.68  size: 73980
+[libx264 @ 0x1bf0900] frame P:102   Avg QP:14.30  size: 65816
+[libx264 @ 0x1bf0900] frame B:1     Avg QP:16.27  size: 19340
+[libx264 @ 0x1bf0900] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x1bf0900] mb I  I16..4: 45.0%  7.3% 47.7%
+[libx264 @ 0x1bf0900] mb P  I16..4: 19.1%  3.3% 36.7%  P16..4:  6.2%  4.2%  2.8%  0.0%  0.0%    skip:27.7%
+[libx264 @ 0x1bf0900] mb B  I16..4: 16.1%  2.2% 21.8%  B16..8: 23.0%  5.5%  2.4%  direct: 1.6%  skip:27.4%  L0:60.2% L1:39.1% BI: 0.7%
+[libx264 @ 0x1bf0900] 8x8 transform intra:5.6% inter:8.7%
+[libx264 @ 0x1bf0900] coded y,uvDC,uvAC intra: 47.5% 45.1% 44.6% inter: 14.0% 13.9% 13.9%
+[libx264 @ 0x1bf0900] i16 v,h,dc,p: 63% 37%  1%  0%
+[libx264 @ 0x1bf0900] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 21% 51%  0%  0%  0%  1%  0%  1%
+[libx264 @ 0x1bf0900] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 35% 16%  3%  4%  2%  5%  2%  5%
+[libx264 @ 0x1bf0900] i8c dc,h,v,p: 79% 12%  5%  3%
+[libx264 @ 0x1bf0900] Weighted P-Frames: Y:2.0% UV:2.0%
+[libx264 @ 0x1bf0900] ref P L0: 45.3%  5.4% 30.2% 18.9%  0.3%
+[libx264 @ 0x1bf0900] ref B L0: 48.5% 51.5%
+[libx264 @ 0x1bf0900] kb/s:748.90
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x222eac0] using SAR=1/1
+[libx264 @ 0x222eac0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x222eac0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x222eac0] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos5_CD23.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   62 fps=0.0 q=18.0 size=     256kB time=00:00:02.10 bitrate= 998.8kbits/s speed=4.16x    frame=  103 fps=102 q=18.0 size=    3328kB time=00:00:30.80 bitrate= 885.2kbits/s speed=30.4x    frame=  105 fps= 61 q=-1.0 Lsize=    6600kB time=00:01:11.40 bitrate= 757.2kbits/s speed=41.5x    
+video:6598kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020335%
+[libx264 @ 0x222eac0] frame I:2     Avg QP:12.50  size: 53591
+[libx264 @ 0x222eac0] frame P:103   Avg QP:14.28  size: 64553
+[libx264 @ 0x222eac0] mb I  I16..4: 50.3%  4.7% 45.0%
+[libx264 @ 0x222eac0] mb P  I16..4: 19.2%  3.0% 36.3%  P16..4:  6.3%  4.3%  2.8%  0.0%  0.0%    skip:28.2%
+[libx264 @ 0x222eac0] 8x8 transform intra:5.1% inter:9.6%
+[libx264 @ 0x222eac0] coded y,uvDC,uvAC intra: 47.2% 45.0% 44.5% inter: 14.0% 13.6% 13.6%
+[libx264 @ 0x222eac0] i16 v,h,dc,p: 62% 37%  1%  0%
+[libx264 @ 0x222eac0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 22% 50%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x222eac0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 35% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x222eac0] i8c dc,h,v,p: 79% 13%  5%  3%
+[libx264 @ 0x222eac0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x222eac0] ref P L0: 46.3%  5.3% 29.4% 19.0%
+[libx264 @ 0x222eac0] kb/s:735.36
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x10a6980] using SAR=1/1
+[libx264 @ 0x10a6980] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x10a6980] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x10a6980] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos5_CD20.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   64 fps=0.0 q=18.0 size=     512kB time=00:00:03.50 bitrate=1198.4kbits/s speed=6.62x    frame=  103 fps= 97 q=18.0 size=    3072kB time=00:00:30.80 bitrate= 817.1kbits/s speed=29.1x    frame=  105 fps= 60 q=-1.0 Lsize=    6534kB time=00:01:11.40 bitrate= 749.7kbits/s speed=40.5x    
+video:6533kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020719%
+[libx264 @ 0x10a6980] frame I:2     Avg QP:13.67  size: 71330
+[libx264 @ 0x10a6980] frame P:103   Avg QP:14.42  size: 63555
+[libx264 @ 0x10a6980] mb I  I16..4: 43.0% 10.4% 46.5%
+[libx264 @ 0x10a6980] mb P  I16..4: 18.7%  3.3% 36.0%  P16..4:  6.7%  4.5%  3.0%  0.0%  0.0%    skip:27.8%
+[libx264 @ 0x10a6980] 8x8 transform intra:5.8% inter:9.0%
+[libx264 @ 0x10a6980] coded y,uvDC,uvAC intra: 46.8% 45.1% 44.6% inter: 14.8% 14.9% 14.9%
+[libx264 @ 0x10a6980] i16 v,h,dc,p: 62% 37%  1%  0%
+[libx264 @ 0x10a6980] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 22% 50%  1%  0%  0%  1%  0%  1%
+[libx264 @ 0x10a6980] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 35% 17%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x10a6980] i8c dc,h,v,p: 79% 13%  5%  3%
+[libx264 @ 0x10a6980] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x10a6980] ref P L0: 46.0%  5.2% 29.4% 19.4%
+[libx264 @ 0x10a6980] kb/s:728.03
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x2287c80] using SAR=1/1
+[libx264 @ 0x2287c80] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x2287c80] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x2287c80] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos5_CD22.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   65 fps=0.0 q=18.0 size=     512kB time=00:00:04.20 bitrate= 998.7kbits/s speed=8.02x    frame=   98 fps= 95 q=18.0 size=    2816kB time=00:00:27.30 bitrate= 845.0kbits/s speed=26.5x    frame=  105 fps= 59 q=-1.0 Lsize=    6545kB time=00:01:11.40 bitrate= 751.0kbits/s speed=  40x    
+video:6544kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020444%
+[libx264 @ 0x2287c80] frame I:1     Avg QP:15.00  size:111950
+[libx264 @ 0x2287c80] frame P:104   Avg QP:14.44  size: 63351
+[libx264 @ 0x2287c80] mb I  I16..4: 34.0% 10.0% 56.0%
+[libx264 @ 0x2287c80] mb P  I16..4: 19.4%  3.2% 36.2%  P16..4:  6.5%  4.5%  2.9%  0.0%  0.0%    skip:27.3%
+[libx264 @ 0x2287c80] 8x8 transform intra:5.5% inter:9.5%
+[libx264 @ 0x2287c80] coded y,uvDC,uvAC intra: 46.9% 44.7% 44.2% inter: 14.7% 14.2% 14.1%
+[libx264 @ 0x2287c80] i16 v,h,dc,p: 59% 40%  0%  0%
+[libx264 @ 0x2287c80] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 24% 24% 49%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x2287c80] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 35% 16%  3%  4%  2%  5%  2%  5%
+[libx264 @ 0x2287c80] i8c dc,h,v,p: 79% 12%  5%  3%
+[libx264 @ 0x2287c80] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x2287c80] ref P L0: 47.0%  5.2% 28.8% 19.0%
+[libx264 @ 0x2287c80] kb/s:729.30
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x13f5940] using SAR=1/1
+[libx264 @ 0x13f5940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x13f5940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x13f5940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos6_CD19.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   61 fps=0.0 q=18.0 size=     256kB time=00:00:01.40 bitrate=1498.1kbits/s speed=2.76x    frame=   99 fps= 98 q=18.0 size=    3328kB time=00:00:28.00 bitrate= 973.7kbits/s speed=27.7x    frame=  105 fps= 60 q=-1.0 Lsize=    7089kB time=00:01:11.40 bitrate= 813.3kbits/s speed=  41x    
+video:7087kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.019319%
+[libx264 @ 0x13f5940] frame I:2     Avg QP:13.29  size: 79595
+[libx264 @ 0x13f5940] frame P:102   Avg QP:14.75  size: 68887
+[libx264 @ 0x13f5940] frame B:1     Avg QP:19.43  size: 70851
+[libx264 @ 0x13f5940] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x13f5940] mb I  I16..4: 45.5%  6.6% 47.9%
+[libx264 @ 0x13f5940] mb P  I16..4: 18.1%  3.0% 36.8%  P16..4:  6.5%  5.0%  3.8%  0.0%  0.0%    skip:26.9%
+[libx264 @ 0x13f5940] mb B  I16..4:  6.6%  1.2% 30.8%  B16..8: 14.1%  9.7%  8.5%  direct: 2.1%  skip:26.8%  L0:65.6% L1:30.8% BI: 3.5%
+[libx264 @ 0x13f5940] 8x8 transform intra:5.2% inter:8.7%
+[libx264 @ 0x13f5940] coded y,uvDC,uvAC intra: 48.8% 46.8% 46.4% inter: 17.4% 17.9% 17.8%
+[libx264 @ 0x13f5940] i16 v,h,dc,p: 61% 38%  1%  0%
+[libx264 @ 0x13f5940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 23% 22% 52%  0%  0%  0%  1%  0%  1%
+[libx264 @ 0x13f5940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 35% 17%  3%  4%  2%  5%  2%  5%
+[libx264 @ 0x13f5940] i8c dc,h,v,p: 79% 12%  6%  4%
+[libx264 @ 0x13f5940] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x13f5940] ref P L0: 44.6%  6.3% 29.8% 19.0%  0.2%
+[libx264 @ 0x13f5940] ref B L0: 64.8% 35.2%
+[libx264 @ 0x13f5940] kb/s:789.83
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x18babc0] using SAR=1/1
+[libx264 @ 0x18babc0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x18babc0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x18babc0] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos6_CD103.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   59 fps=0.0 q=18.0 size=       0kB time=00:00:00.00 bitrate=3918.4kbits/s speed=0.000196x    frame=   99 fps= 99 q=18.0 size=    2560kB time=00:00:28.00 bitrate= 749.0kbits/s speed=27.9x    frame=  105 fps= 61 q=-1.0 Lsize=    5846kB time=00:01:11.40 bitrate= 670.7kbits/s speed=41.2x    
+video:5845kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.022891%
+[libx264 @ 0x18babc0] frame I:2     Avg QP:13.75  size: 64353
+[libx264 @ 0x18babc0] frame P:103   Avg QP:13.97  size: 56850
+[libx264 @ 0x18babc0] mb I  I16..4: 44.0% 13.0% 42.9%
+[libx264 @ 0x18babc0] mb P  I16..4: 20.6%  2.8% 34.3%  P16..4:  6.5%  4.6%  3.0%  0.0%  0.0%    skip:28.2%
+[libx264 @ 0x18babc0] 8x8 transform intra:5.2% inter:9.7%
+[libx264 @ 0x18babc0] coded y,uvDC,uvAC intra: 43.9% 41.6% 41.1% inter: 14.5% 14.3% 14.2%
+[libx264 @ 0x18babc0] i16 v,h,dc,p: 60% 40%  1%  0%
+[libx264 @ 0x18babc0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 24% 47%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x18babc0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 29% 36% 16%  3%  4%  2%  4%  1%  5%
+[libx264 @ 0x18babc0] i8c dc,h,v,p: 79% 13%  5%  3%
+[libx264 @ 0x18babc0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x18babc0] ref P L0: 47.6%  5.1% 29.1% 18.3%
+[libx264 @ 0x18babc0] kb/s:651.35
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1912c80] using SAR=1/1
+[libx264 @ 0x1912c80] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1912c80] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1912c80] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos6_CD11c.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   61 fps=0.0 q=18.0 size=     256kB time=00:00:01.40 bitrate=1498.1kbits/s speed=2.61x    frame=  103 fps= 99 q=18.0 size=    2816kB time=00:00:30.80 bitrate= 749.0kbits/s speed=29.6x    frame=  105 fps= 61 q=-1.0 Lsize=    5998kB time=00:01:11.40 bitrate= 688.1kbits/s speed=41.4x    
+video:5996kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.022703%
+[libx264 @ 0x1912c80] frame I:1     Avg QP:13.25  size: 78671
+[libx264 @ 0x1912c80] frame P:103   Avg QP:14.13  size: 58613
+[libx264 @ 0x1912c80] frame B:1     Avg QP:15.77  size: 23718
+[libx264 @ 0x1912c80] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x1912c80] mb I  I16..4: 43.1%  7.1% 49.8%
+[libx264 @ 0x1912c80] mb P  I16..4: 19.6%  3.1% 34.2%  P16..4:  6.6%  4.7%  3.1%  0.0%  0.0%    skip:28.8%
+[libx264 @ 0x1912c80] mb B  I16..4: 15.2%  1.6% 19.1%  B16..8: 18.4%  4.8%  2.4%  direct: 2.0%  skip:36.5%  L0:36.8% L1:59.8% BI: 3.4%
+[libx264 @ 0x1912c80] 8x8 transform intra:5.4% inter:9.5%
+[libx264 @ 0x1912c80] coded y,uvDC,uvAC intra: 45.1% 43.2% 42.7% inter: 14.3% 14.5% 14.4%
+[libx264 @ 0x1912c80] i16 v,h,dc,p: 63% 37%  0%  0%
+[libx264 @ 0x1912c80] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 23% 21% 54%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x1912c80] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 35% 17%  3%  4%  2%  4%  1%  5%
+[libx264 @ 0x1912c80] i8c dc,h,v,p: 79% 13%  5%  3%
+[libx264 @ 0x1912c80] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x1912c80] ref P L0: 45.8%  5.0% 29.9% 19.1%  0.2%
+[libx264 @ 0x1912c80] kb/s:668.25
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x194ecc0] using SAR=1/1
+[libx264 @ 0x194ecc0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x194ecc0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x194ecc0] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos6_CD20.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   66 fps=0.0 q=18.0 size=     512kB time=00:00:04.90 bitrate= 856.0kbits/s speed=9.53x    frame=  104 fps=102 q=18.0 size=    3072kB time=00:00:31.50 bitrate= 798.9kbits/s speed=30.9x    frame=  105 fps= 63 q=-1.0 Lsize=    6256kB time=00:01:11.40 bitrate= 717.7kbits/s speed=42.7x    
+video:6254kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.021454%
+[libx264 @ 0x194ecc0] frame I:2     Avg QP:14.26  size: 69545
+[libx264 @ 0x194ecc0] frame P:103   Avg QP:14.17  size: 60820
+[libx264 @ 0x194ecc0] mb I  I16..4: 41.2% 12.9% 45.9%
+[libx264 @ 0x194ecc0] mb P  I16..4: 19.9%  3.0% 35.3%  P16..4:  6.4%  4.5%  3.0%  0.0%  0.0%    skip:27.9%
+[libx264 @ 0x194ecc0] 8x8 transform intra:5.4% inter:8.6%
+[libx264 @ 0x194ecc0] coded y,uvDC,uvAC intra: 45.6% 43.3% 42.8% inter: 14.5% 14.7% 14.6%
+[libx264 @ 0x194ecc0] i16 v,h,dc,p: 62% 37%  1%  0%
+[libx264 @ 0x194ecc0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 22% 49%  0%  1%  0%  1%  0%  1%
+[libx264 @ 0x194ecc0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 35% 17%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x194ecc0] i8c dc,h,v,p: 79% 12%  5%  3%
+[libx264 @ 0x194ecc0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x194ecc0] ref P L0: 46.0%  5.1% 29.2% 19.8%
+[libx264 @ 0x194ecc0] kb/s:696.99
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1729940] using SAR=1/1
+[libx264 @ 0x1729940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1729940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1729940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos6_CD25.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   66 fps=0.0 q=18.0 size=     512kB time=00:00:04.90 bitrate= 856.0kbits/s speed=9.46x    frame=  105 fps=102 q=18.0 size=    3072kB time=00:00:32.20 bitrate= 781.6kbits/s speed=31.4x    frame=  105 fps= 62 q=-1.0 Lsize=    6309kB time=00:01:11.40 bitrate= 723.9kbits/s speed=42.3x    
+video:6308kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.021458%
+[libx264 @ 0x1729940] frame I:2     Avg QP:13.10  size: 70054
+[libx264 @ 0x1729940] frame P:103   Avg QP:14.14  size: 61343
+[libx264 @ 0x1729940] mb I  I16..4: 47.4%  6.8% 45.8%
+[libx264 @ 0x1729940] mb P  I16..4: 20.2%  3.1% 35.5%  P16..4:  6.2%  4.2%  2.7%  0.0%  0.0%    skip:28.1%
+[libx264 @ 0x1729940] 8x8 transform intra:5.4% inter:9.5%
+[libx264 @ 0x1729940] coded y,uvDC,uvAC intra: 45.7% 42.8% 42.3% inter: 13.7% 13.2% 13.2%
+[libx264 @ 0x1729940] i16 v,h,dc,p: 62% 38%  1%  0%
+[libx264 @ 0x1729940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 23% 49%  0%  0%  0%  1%  0%  1%
+[libx264 @ 0x1729940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 35% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x1729940] i8c dc,h,v,p: 80% 12%  5%  3%
+[libx264 @ 0x1729940] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x1729940] ref P L0: 45.9%  5.2% 29.9% 18.7%  0.3%
+[libx264 @ 0x1729940] kb/s:702.96
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1f92940] using SAR=1/1
+[libx264 @ 0x1f92940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1f92940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1f92940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos7_CD19.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   66 fps=0.0 q=18.0 size=     768kB time=00:00:04.90 bitrate=1284.0kbits/s speed= 9.8x    frame=  105 fps=105 q=18.0 size=    3584kB time=00:00:32.20 bitrate= 911.8kbits/s speed=32.1x    frame=  105 fps= 66 q=-1.0 Lsize=    7121kB time=00:01:11.40 bitrate= 817.0kbits/s speed=44.9x    
+video:7119kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.021207%
+[libx264 @ 0x1f92940] frame I:8     Avg QP:10.97  size: 64204
+[libx264 @ 0x1f92940] frame P:90    Avg QP:14.69  size: 70487
+[libx264 @ 0x1f92940] frame B:7     Avg QP:17.83  size: 61685
+[libx264 @ 0x1f92940] consecutive B-frames: 87.6%  9.5%  2.9%  0.0%
+[libx264 @ 0x1f92940] mb I  I16..4: 48.0%  6.4% 45.7%
+[libx264 @ 0x1f92940] mb P  I16..4: 18.0%  2.8% 36.8%  P16..4:  6.3%  5.1%  3.9%  0.0%  0.0%    skip:27.0%
+[libx264 @ 0x1f92940] mb B  I16..4: 10.4%  1.4% 29.1%  B16..8: 16.6%  7.4%  5.5%  direct: 1.7%  skip:27.8%  L0:57.9% L1:39.1% BI: 3.0%
+[libx264 @ 0x1f92940] 8x8 transform intra:5.0% inter:8.4%
+[libx264 @ 0x1f92940] coded y,uvDC,uvAC intra: 47.7% 45.6% 45.1% inter: 17.9% 18.3% 18.2%
+[libx264 @ 0x1f92940] i16 v,h,dc,p: 62% 36%  2%  0%
+[libx264 @ 0x1f92940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 29% 22% 46%  1%  1%  0%  1%  0%  1%
+[libx264 @ 0x1f92940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 35% 17%  3%  4%  2%  5%  2%  5%
+[libx264 @ 0x1f92940] i8c dc,h,v,p: 79% 12%  6%  4%
+[libx264 @ 0x1f92940] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x1f92940] ref P L0: 45.3%  6.2% 29.2% 19.3%
+[libx264 @ 0x1f92940] ref B L0: 70.4% 29.6%
+[libx264 @ 0x1f92940] kb/s:793.39
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x17c7840] using SAR=1/1
+[libx264 @ 0x17c7840] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x17c7840] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x17c7840] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos7_IgM.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   68 fps=0.0 q=18.0 size=     768kB time=00:00:06.30 bitrate= 998.7kbits/s speed=12.4x    frame=  105 fps=104 q=18.0 size=    3072kB time=00:00:32.20 bitrate= 781.6kbits/s speed=31.9x    frame=  105 fps= 63 q=-1.0 Lsize=    6389kB time=00:01:11.40 bitrate= 733.1kbits/s speed=42.8x    
+video:6388kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.021311%
+[libx264 @ 0x17c7840] frame I:1     Avg QP:15.14  size:115922
+[libx264 @ 0x17c7840] frame P:103   Avg QP:14.31  size: 62118
+[libx264 @ 0x17c7840] frame B:1     Avg QP:15.61  size: 26575
+[libx264 @ 0x17c7840] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x17c7840] mb I  I16..4: 30.7% 14.0% 55.3%
+[libx264 @ 0x17c7840] mb P  I16..4: 19.5%  3.2% 36.4%  P16..4:  6.3%  4.3%  2.8%  0.0%  0.0%    skip:27.5%
+[libx264 @ 0x17c7840] mb B  I16..4: 22.2%  4.7% 24.3%  B16..8: 11.7%  3.9%  1.3%  direct: 1.3%  skip:30.6%  L0:39.3% L1:56.6% BI: 4.0%
+[libx264 @ 0x17c7840] 8x8 transform intra:5.7% inter:9.3%
+[libx264 @ 0x17c7840] coded y,uvDC,uvAC intra: 46.6% 44.3% 43.8% inter: 14.3% 14.3% 14.2%
+[libx264 @ 0x17c7840] i16 v,h,dc,p: 59% 40%  1%  0%
+[libx264 @ 0x17c7840] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 23% 49%  1%  0%  0%  0%  0%  1%
+[libx264 @ 0x17c7840] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 35% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x17c7840] i8c dc,h,v,p: 78% 13%  6%  3%
+[libx264 @ 0x17c7840] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x17c7840] ref P L0: 45.4%  5.4% 29.8% 19.2%  0.2%
+[libx264 @ 0x17c7840] kb/s:711.91
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1d61400] using SAR=1/1
+[libx264 @ 0x1d61400] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1d61400] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1d61400] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos7_CD200.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   69 fps=0.0 q=18.0 size=     768kB time=00:00:07.00 bitrate= 898.8kbits/s speed=13.4x    frame=  104 fps=101 q=18.0 size=    3072kB time=00:00:31.50 bitrate= 798.9kbits/s speed=30.7x    frame=  105 fps= 65 q=-1.0 Lsize=    6427kB time=00:01:11.40 bitrate= 737.4kbits/s speed=44.1x    
+video:6425kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.022647%
+[libx264 @ 0x1d61400] frame I:7     Avg QP:12.07  size: 79630
+[libx264 @ 0x1d61400] frame P:93    Avg QP:14.18  size: 61769
+[libx264 @ 0x1d61400] frame B:5     Avg QP:17.72  size: 55352
+[libx264 @ 0x1d61400] consecutive B-frames: 91.4%  5.7%  2.9%  0.0%
+[libx264 @ 0x1d61400] mb I  I16..4: 41.7%  8.8% 49.5%
+[libx264 @ 0x1d61400] mb P  I16..4: 20.0%  3.0% 35.7%  P16..4:  6.3%  4.5%  3.0%  0.0%  0.0%    skip:27.4%
+[libx264 @ 0x1d61400] mb B  I16..4: 10.5%  1.4% 27.5%  B16..8: 17.0%  8.3%  4.9%  direct: 2.0%  skip:28.4%  L0:59.9% L1:36.5% BI: 3.5%
+[libx264 @ 0x1d61400] 8x8 transform intra:5.5% inter:8.9%
+[libx264 @ 0x1d61400] coded y,uvDC,uvAC intra: 45.4% 43.1% 42.5% inter: 15.2% 15.5% 15.4%
+[libx264 @ 0x1d61400] i16 v,h,dc,p: 61% 38%  1%  0%
+[libx264 @ 0x1d61400] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 24% 46%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x1d61400] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 36% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x1d61400] i8c dc,h,v,p: 79% 12%  5%  3%
+[libx264 @ 0x1d61400] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x1d61400] ref P L0: 46.9%  5.3% 29.7% 18.1%
+[libx264 @ 0x1d61400] ref B L0: 65.4% 31.5%  3.1%
+[libx264 @ 0x1d61400] kb/s:716.05
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0xe58940] using SAR=1/1
+[libx264 @ 0xe58940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0xe58940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0xe58940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos7_CD20.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   65 fps=0.0 q=18.0 size=     512kB time=00:00:04.20 bitrate= 998.7kbits/s speed=8.14x    frame=  102 fps=100 q=18.0 size=    3072kB time=00:00:30.10 bitrate= 836.1kbits/s speed=29.5x    frame=  105 fps= 62 q=-1.0 Lsize=    6389kB time=00:01:11.40 bitrate= 733.1kbits/s speed=42.2x    
+video:6388kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.021923%
+[libx264 @ 0xe58940] frame I:2     Avg QP:13.68  size:104678
+[libx264 @ 0xe58940] frame P:101   Avg QP:14.34  size: 62245
+[libx264 @ 0xe58940] frame B:2     Avg QP:15.40  size: 22184
+[libx264 @ 0xe58940] consecutive B-frames: 96.2%  3.8%  0.0%  0.0%
+[libx264 @ 0xe58940] mb I  I16..4: 34.0% 10.1% 55.9%
+[libx264 @ 0xe58940] mb P  I16..4: 19.1%  3.5% 36.2%  P16..4:  6.2%  4.4%  3.0%  0.0%  0.0%    skip:27.5%
+[libx264 @ 0xe58940] mb B  I16..4: 21.9%  6.2% 20.3%  B16..8: 15.7%  4.2%  1.3%  direct: 1.3%  skip:29.0%  L0:39.9% L1:56.5% BI: 3.7%
+[libx264 @ 0xe58940] 8x8 transform intra:6.2% inter:8.9%
+[libx264 @ 0xe58940] coded y,uvDC,uvAC intra: 46.3% 44.1% 43.6% inter: 14.5% 14.9% 14.8%
+[libx264 @ 0xe58940] i16 v,h,dc,p: 61% 39%  1%  0%
+[libx264 @ 0xe58940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 21% 51%  1%  0%  0%  0%  0%  1%
+[libx264 @ 0xe58940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 35% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0xe58940] i8c dc,h,v,p: 78% 13%  6%  3%
+[libx264 @ 0xe58940] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0xe58940] ref P L0: 45.4%  5.6% 29.8% 19.2%
+[libx264 @ 0xe58940] kb/s:711.89
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x13cefc0] using SAR=1/1
+[libx264 @ 0x13cefc0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x13cefc0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x13cefc0] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos7_CD38.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   59 fps=0.0 q=18.0 size=       0kB time=00:00:00.00 bitrate=3918.4kbits/s speed=0.000191x    frame=   99 fps= 98 q=18.0 size=    2816kB time=00:00:28.00 bitrate= 823.9kbits/s speed=27.6x    frame=  105 fps= 60 q=-1.0 Lsize=    6271kB time=00:01:11.40 bitrate= 719.5kbits/s speed=40.5x    
+video:6270kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.021587%
+[libx264 @ 0x13cefc0] frame I:2     Avg QP:12.94  size: 70508
+[libx264 @ 0x13cefc0] frame P:103   Avg QP:14.17  size: 60960
+[libx264 @ 0x13cefc0] mb I  I16..4: 48.1%  6.4% 45.5%
+[libx264 @ 0x13cefc0] mb P  I16..4: 19.9%  3.1% 35.3%  P16..4:  6.6%  4.5%  2.8%  0.0%  0.0%    skip:27.9%
+[libx264 @ 0x13cefc0] 8x8 transform intra:5.3% inter:9.8%
+[libx264 @ 0x13cefc0] coded y,uvDC,uvAC intra: 45.6% 43.3% 42.7% inter: 14.2% 14.0% 13.9%
+[libx264 @ 0x13cefc0] i16 v,h,dc,p: 60% 40%  1%  0%
+[libx264 @ 0x13cefc0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 24% 24% 50%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x13cefc0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 35% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x13cefc0] i8c dc,h,v,p: 79% 12%  5%  3%
+[libx264 @ 0x13cefc0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x13cefc0] ref P L0: 47.4%  5.3% 28.6% 18.6%
+[libx264 @ 0x13cefc0] kb/s:698.76
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1540940] using SAR=1/1
+[libx264 @ 0x1540940] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1540940] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1540940] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos8_CD19.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   66 fps=0.0 q=18.0 size=     768kB time=00:00:04.90 bitrate=1284.0kbits/s speed=9.68x    frame=  105 fps=104 q=18.0 size=    3584kB time=00:00:32.20 bitrate= 911.8kbits/s speed=31.8x    frame=  105 fps= 64 q=-1.0 Lsize=    7205kB time=00:01:11.40 bitrate= 826.7kbits/s speed=43.5x    
+video:7204kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.018518%
+[libx264 @ 0x1540940] frame I:2     Avg QP:14.40  size: 83278
+[libx264 @ 0x1540940] frame P:103   Avg QP:14.75  size: 69996
+[libx264 @ 0x1540940] mb I  I16..4: 41.1%  8.2% 50.7%
+[libx264 @ 0x1540940] mb P  I16..4: 18.2%  2.7% 37.2%  P16..4:  6.5%  5.0%  3.6%  0.0%  0.0%    skip:26.7%
+[libx264 @ 0x1540940] 8x8 transform intra:4.8% inter:8.5%
+[libx264 @ 0x1540940] coded y,uvDC,uvAC intra: 49.1% 47.2% 46.8% inter: 17.3% 17.4% 17.3%
+[libx264 @ 0x1540940] i16 v,h,dc,p: 61% 38%  1%  0%
+[libx264 @ 0x1540940] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 22% 48%  1%  0%  0%  1%  0%  1%
+[libx264 @ 0x1540940] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 35% 17%  4%  4%  2%  5%  2%  5%
+[libx264 @ 0x1540940] i8c dc,h,v,p: 78% 12%  6%  4%
+[libx264 @ 0x1540940] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0x1540940] ref P L0: 44.5%  6.5% 29.7% 19.1%  0.2%
+[libx264 @ 0x1540940] kb/s:802.84
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0xccafc0] using SAR=1/1
+[libx264 @ 0xccafc0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0xccafc0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0xccafc0] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos8_CD24.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   61 fps=0.0 q=18.0 size=     256kB time=00:00:01.40 bitrate=1498.1kbits/s speed=2.76x    frame=   97 fps= 96 q=18.0 size=    2816kB time=00:00:26.60 bitrate= 867.3kbits/s speed=26.4x    frame=  105 fps= 60 q=-1.0 Lsize=    6627kB time=00:01:11.40 bitrate= 760.3kbits/s speed=40.7x    
+video:6625kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020252%
+[libx264 @ 0xccafc0] frame I:2     Avg QP:13.99  size: 72864
+[libx264 @ 0xccafc0] frame P:103   Avg QP:14.33  size: 64447
+[libx264 @ 0xccafc0] mb I  I16..4: 41.9% 12.0% 46.1%
+[libx264 @ 0xccafc0] mb P  I16..4: 19.1%  3.3% 36.6%  P16..4:  6.3%  4.2%  2.8%  0.0%  0.0%    skip:27.6%
+[libx264 @ 0xccafc0] 8x8 transform intra:5.9% inter:8.8%
+[libx264 @ 0xccafc0] coded y,uvDC,uvAC intra: 47.1% 44.6% 44.1% inter: 14.1% 14.1% 14.0%
+[libx264 @ 0xccafc0] i16 v,h,dc,p: 60% 39%  1%  0%
+[libx264 @ 0xccafc0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 25% 22% 50%  1%  0%  0%  1%  0%  1%
+[libx264 @ 0xccafc0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 35% 16%  3%  4%  2%  5%  2%  5%
+[libx264 @ 0xccafc0] i8c dc,h,v,p: 79% 13%  5%  3%
+[libx264 @ 0xccafc0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0xccafc0] ref P L0: 46.1%  5.2% 30.3% 18.5%
+[libx264 @ 0xccafc0] kb/s:738.37
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x1c7afc0] using SAR=1/1
+[libx264 @ 0x1c7afc0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x1c7afc0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x1c7afc0] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos8_CD79b.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   61 fps=0.0 q=18.0 size=     256kB time=00:00:01.40 bitrate=1498.1kbits/s speed=2.75x    frame=   97 fps= 95 q=18.0 size=    2560kB time=00:00:26.60 bitrate= 788.4kbits/s speed=  26x    frame=  105 fps= 61 q=-1.0 Lsize=    6229kB time=00:01:11.40 bitrate= 714.7kbits/s speed=41.5x    
+video:6228kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.021670%
+[libx264 @ 0x1c7afc0] frame I:1     Avg QP:14.70  size:115327
+[libx264 @ 0x1c7afc0] frame P:103   Avg QP:14.35  size: 60528
+[libx264 @ 0x1c7afc0] frame B:1     Avg QP:17.25  size: 26947
+[libx264 @ 0x1c7afc0] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x1c7afc0] mb I  I16..4: 37.9%  5.1% 57.0%
+[libx264 @ 0x1c7afc0] mb P  I16..4: 19.7%  3.3% 36.1%  P16..4:  6.4%  4.5%  2.9%  0.0%  0.0%    skip:27.1%
+[libx264 @ 0x1c7afc0] mb B  I16..4: 15.6%  2.7% 21.5%  B16..8: 13.9%  6.0%  2.7%  direct: 1.6%  skip:36.0%  L0:26.1% L1:72.2% BI: 1.7%
+[libx264 @ 0x1c7afc0] 8x8 transform intra:5.6% inter:9.0%
+[libx264 @ 0x1c7afc0] coded y,uvDC,uvAC intra: 45.9% 43.7% 43.2% inter: 14.5% 14.7% 14.6%
+[libx264 @ 0x1c7afc0] i16 v,h,dc,p: 59% 40%  0%  0%
+[libx264 @ 0x1c7afc0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 24% 23% 51%  1%  0%  0%  0%  0%  1%
+[libx264 @ 0x1c7afc0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 36% 16%  3%  4%  2%  4%  1%  5%
+[libx264 @ 0x1c7afc0] i8c dc,h,v,p: 78% 13%  6%  3%
+[libx264 @ 0x1c7afc0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x1c7afc0] ref P L0: 44.6%  5.2% 30.7% 19.6%
+[libx264 @ 0x1c7afc0] kb/s:694.06
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0xb6d400] using SAR=1/1
+[libx264 @ 0xb6d400] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0xb6d400] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0xb6d400] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos8_CD20.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   64 fps=0.0 q=18.0 size=     256kB time=00:00:03.50 bitrate= 599.3kbits/s speed=6.94x    frame=  104 fps=103 q=18.0 size=    2816kB time=00:00:31.50 bitrate= 732.3kbits/s speed=31.3x    frame=  105 fps= 63 q=-1.0 Lsize=    5869kB time=00:01:11.40 bitrate= 673.4kbits/s speed=42.8x    
+video:5868kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.022801%
+[libx264 @ 0xb6d400] frame I:2     Avg QP:12.89  size: 63174
+[libx264 @ 0xb6d400] frame P:103   Avg QP:13.90  size: 57102
+[libx264 @ 0xb6d400] mb I  I16..4: 49.0%  9.1% 41.9%
+[libx264 @ 0xb6d400] mb P  I16..4: 21.6%  3.2% 34.8%  P16..4:  6.2%  3.9%  2.4%  0.0%  0.0%    skip:27.8%
+[libx264 @ 0xb6d400] 8x8 transform intra:5.6% inter:9.6%
+[libx264 @ 0xb6d400] coded y,uvDC,uvAC intra: 43.6% 40.4% 39.9% inter: 12.7% 11.8% 11.7%
+[libx264 @ 0xb6d400] i16 v,h,dc,p: 57% 42%  1%  0%
+[libx264 @ 0xb6d400] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 26% 23% 47%  1%  1%  0%  1%  0%  1%
+[libx264 @ 0xb6d400] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 36% 16%  3%  4%  2%  4%  1%  5%
+[libx264 @ 0xb6d400] i8c dc,h,v,p: 80% 12%  5%  3%
+[libx264 @ 0xb6d400] Weighted P-Frames: Y:1.0% UV:1.0%
+[libx264 @ 0xb6d400] ref P L0: 47.5%  4.7% 29.5% 18.2%  0.2%
+[libx264 @ 0xb6d400] kb/s:653.92
+ffmpeg version 4.3.2 Copyright (c) 2000-2021 the FFmpeg developers
+  built with gcc 11.2.0 (GCC)
+  configuration: --prefix=/g/easybuild/x86_64/Rocky/8/rome/software/FFmpeg/4.3.2-GCCcore-11.2.0 --enable-pic --enable-shared --enable-gpl --enable-version3 --enable-nonfree --cc=gcc --cxx=g++ --enable-libx264 --enable-libx265 --enable-libmp3lame --enable-libfreetype --enable-fontconfig --enable-libfribidi
+  libavutil      56. 51.100 / 56. 51.100
+  libavcodec     58. 91.100 / 58. 91.100
+  libavformat    58. 45.100 / 58. 45.100
+  libavdevice    58. 10.100 / 58. 10.100
+  libavfilter     7. 85.100 /  7. 85.100
+  libswscale      5.  7.100 /  5.  7.100
+  libswresample   3.  7.100 /  3.  7.100
+  libpostproc    55.  7.100 / 55.  7.100
+Input #0, image2, from 'Rplot%d.png':
+  Duration: 00:01:13.50, start: 0.000000, bitrate: N/A
+    Stream #0:0: Video: png, rgb24(pc), 1000x500 [SAR 2952:2952 DAR 2:1], 1.42 fps, 1.43 tbr, 1.43 tbn, 1.43 tbc
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0x66b840] using SAR=1/1
+[libx264 @ 0x66b840] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x66b840] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x66b840] 264 - core 163 - H.264/MPEG-4 AVC codec - Copyleft 2003-2021 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=12 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=1 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'full_dad6e9fd_tubepos8_CD43.mp4':
+  Metadata:
+    encoder         : Lavf58.45.100
+    Stream #0:0: Video: h264 (libx264) (avc1 / 0x31637661), yuv420p, 1000x500 [SAR 1:1 DAR 2:1], q=-1--1, 1.43 fps, 10240 tbn, 1.43 tbc
+    Metadata:
+      encoder         : Lavc58.91.100 libx264
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=   68 fps=0.0 q=18.0 size=     768kB time=00:00:06.30 bitrate= 998.7kbits/s speed=12.4x    frame=  105 fps=104 q=18.0 size=    3072kB time=00:00:32.20 bitrate= 781.6kbits/s speed=31.8x    frame=  105 fps= 64 q=-1.0 Lsize=    6441kB time=00:01:11.40 bitrate= 739.0kbits/s speed=43.8x    
+video:6440kB audio:0kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: 0.020776%
+[libx264 @ 0x66b840] frame I:1     Avg QP:15.24  size:116790
+[libx264 @ 0x66b840] frame P:103   Avg QP:14.26  size: 62600
+[libx264 @ 0x66b840] frame B:1     Avg QP:17.33  size: 28872
+[libx264 @ 0x66b840] consecutive B-frames: 98.1%  1.9%  0.0%  0.0%
+[libx264 @ 0x66b840] mb I  I16..4: 33.2%  8.4% 58.4%
+[libx264 @ 0x66b840] mb P  I16..4: 19.9%  3.3% 36.1%  P16..4:  6.3%  4.2%  2.9%  0.0%  0.0%    skip:27.3%
+[libx264 @ 0x66b840] mb B  I16..4: 13.2%  3.6% 24.2%  B16..8: 16.1%  5.8%  2.6%  direct: 1.5%  skip:33.0%  L0:30.7% L1:67.1% BI: 2.2%
+[libx264 @ 0x66b840] 8x8 transform intra:5.6% inter:9.6%
+[libx264 @ 0x66b840] coded y,uvDC,uvAC intra: 46.5% 43.5% 43.0% inter: 14.3% 14.1% 14.1%
+[libx264 @ 0x66b840] i16 v,h,dc,p: 59% 41%  0%  0%
+[libx264 @ 0x66b840] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 23% 22% 52%  0%  0%  0%  0%  0%  1%
+[libx264 @ 0x66b840] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 27% 36% 16%  3%  4%  2%  5%  1%  5%
+[libx264 @ 0x66b840] i8c dc,h,v,p: 79% 12%  5%  3%
+[libx264 @ 0x66b840] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x66b840] ref P L0: 45.8%  5.2% 29.4% 19.6%
+[libx264 @ 0x66b840] kb/s:717.66
+output file: full_dad6e9fd.knit.md
+
+[WARNING] Deprecated: --self-contained. use --embed-resources --standalone
+
+Output created: full_dad6e9fd.html
+sh: rm: command not found
