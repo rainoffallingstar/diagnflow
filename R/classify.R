@@ -161,7 +161,7 @@ classify <- function(fcs, classify_method, ...,
             cv_model <- lapply(seq(folds), function(i) {
               rlang::exec(paste0("model_", classify_method),
                           X = fcs$mod$train$clean[foldno != i, ],
-                          y = fcs$metadata$dlbclYN[foldno != i],
+                          y = fcs$metadata$Condition[foldno != i],
                           verbose = verbose, ...
               )
             })
@@ -209,13 +209,13 @@ classify <- function(fcs, classify_method, ...,
     if (length(model_parameters) == 0) {
       fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
                                    X = fcs$mod$train$clean,
-                                   y = fcs$metadata$dlbclYN,
+                                   y = fcs$metadata$Condition,
                                    verbose = verbose
       )
     } else {
       fcs$mod$model <- rlang::exec(paste0("model_", classify_method),
                                    X = fcs$mod$train$clean,
-                                   y = fcs$metadata$dlbclYN,
+                                   y = fcs$metadata$Condition,
                                    !!!model_parameters,
                                    verbose = verbose
       )
@@ -258,7 +258,7 @@ classify <- function(fcs, classify_method, ...,
 score_cv <- function(fcs) {
   pred <- ROCR::prediction(
     fcs$mod$cv$pred,
-    matrix(rep(fcs$metadata$dlbclYN, ncol(fcs$mod$cv$pred)),
+    matrix(rep(fcs$metadata$Condition, ncol(fcs$mod$cv$pred)),
            nrow = nrow(fcs$metadata)
     )
   )
@@ -289,7 +289,7 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100) {
   tricky <- fcs$mod$cv$pred %>%
     rowSums() %>%
     tibble::as_tibble() %>%
-    dplyr::mutate(ground_truth = fcs$metadata$dlbclYN) %>%
+    dplyr::mutate(ground_truth = fcs$metadata$Condition) %>%
     as.matrix() %>%
     vctrs::vec_count() %>%
     as.matrix() %>%
