@@ -23,24 +23,31 @@ fcs <- new_diagnFCS(data = NULL,
                         c(rep("DLBCL", 25))),
                     PositiveCondition = "DLBCL")
 
-fcs$mod$train$clean <- matrix(c(
-  c(rep(-1, 25), rep(1, 25)) + 0.1 * stats::rnorm(50),
-  stats::rnorm(50),
-  c(rep(10, 25), rep(-10, 25)) + 0.1 * stats::rnorm(50),
-  stats::rnorm(50),
-  c(1:25, 101:125) + 0.1 * stats::rnorm(50)
-), nrow = 50)
+fcs$mod$train$clean <- matrix(
+  c(1:50, 100:51) + 0.1*stats::rnorm(100), nrow = 50)
+colnames(fcs$mod$train$clean) <- c("var1", "var2")
 
 # new_diagnFCS call
 
-test_that("classify() works as intended with test data", {
+test_that("The classify, visualize_glmnet, score_cv works with simple test data", {
   set.seed(2463)
   outp <- classify(fcs = fcs,
-                   directory = "/g/huber/users/mammen/proj/diagnFlow/data-raw",
+                   directory = tempdir(),
                    id = "test", "glmnet", verbose = FALSE, cv_repeats = 5,
                    folds = 5, load = FALSE, save = FALSE)
-  glmnet::coef.glmnet(outp$mod$model$object$glmnet.fit,
+  coefs <- glmnet::coef.glmnet(outp$mod$model$object$glmnet.fit,
                       s = outp$mod$model$object$lambda.min)
-  visualize_glmnet(outp)
+  # Expected signs of coefficients?
+  expect_true(coefs["var1",] > 0 | coefs["var2",] < 0)
+  # Does visualize_glment run without an error?
+  expect_s3_class(visualize_glmnet(outp), "ggplot")
+  # Does score_cv work as intended?
   expect_gt(mean(score_cv(outp)$auc), 0.95)
 })
+
+
+# TODO Test score_cv
+
+# TODO Test visualize_cv
+
+# TODO Test visualize_glmnet

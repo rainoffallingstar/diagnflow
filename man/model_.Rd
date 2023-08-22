@@ -3,8 +3,6 @@
 \name{model_}
 \alias{model_}
 \alias{model_glmnet}
-\alias{model_e1071}
-\alias{model_nnet}
 \alias{model_caret}
 \title{Wrapper for modelling functions}
 \usage{
@@ -20,34 +18,12 @@ model_glmnet(
   verbose = FALSE
 )
 
-model_e1071(
-  X,
-  y,
-  scale = TRUE,
-  type = "C-classification",
-  kernel = "radial",
-  cost = 100,
-  gamma = 1,
-  ...,
-  verbose = FALSE
-)
-
-model_nnet(
-  X,
-  y,
-  size = 100,
-  softmax = TRUE,
-  maxit = 10000,
-  ...,
-  verbose = FALSE
-)
-
 model_caret(X, y, method, ..., verbose = FALSE)
 }
 \arguments{
 \item{X}{Matrix}
 
-\item{y}{Numeric Vector, 0 or 1}
+\item{y}{Factor with 2 levels}
 
 \item{family}{Passed to \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}}
 
@@ -63,22 +39,6 @@ model_caret(X, y, method, ..., verbose = FALSE)
 
 \item{verbose}{logical(1), Should the function output progress messages}
 
-\item{scale}{Passed to \code{\link[e1071:svm]{e1071::svm()}}}
-
-\item{type}{Passed to \code{\link[e1071:svm]{e1071::svm()}}}
-
-\item{kernel}{Passed to \code{\link[e1071:svm]{e1071::svm()}}}
-
-\item{cost}{Passed to \code{\link[e1071:svm]{e1071::svm()}}, to be tuned}
-
-\item{gamma}{Passed to \code{\link[e1071:svm]{e1071::svm()}}, to be tuned}
-
-\item{size}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}, to be tuned}
-
-\item{softmax}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}}
-
-\item{maxit}{Passed to \code{\link[nnet:nnet]{nnet::nnet()}}}
-
 \item{method}{Passed to \code{\link[caret:train]{caret::train()}}}
 }
 \value{
@@ -93,10 +53,6 @@ hyperparameter tuning setup
 \section{Functions}{
 \itemize{
 \item \code{model_glmnet()}: A wrapper for \code{\link[glmnet:cv.glmnet]{glmnet::cv.glmnet()}}
-
-\item \code{model_e1071()}: A wrapper for \code{\link[e1071:svm]{e1071::svm()}}
-
-\item \code{model_nnet()}: A wrapper for \code{\link[nnet:nnet]{nnet::nnet()}}
 
 \item \code{model_caret()}: A wrapper for \code{\link[caret:train]{caret::train()}}
 

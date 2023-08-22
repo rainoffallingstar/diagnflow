@@ -67,12 +67,11 @@ model_caret <- function(X, y, method, ..., verbose = FALSE){
   X <- as.matrix(X)
   y <- as.factor(y)
   if(length(levels(y)) != 2){stop("Multinomial Classification coming soon.")}
-  y_num <- factor(y, labels = 0:(length(levels(y)) - 1))
-  mod <- caret::train(as.matrix(X), as.factor(y), method = method, ...)
+  # y_num <- factor(y, labels = 0:(length(levels(y)) - 1))
+  mod <- caret::train(X, y, method = method, ...)
   return(list(model = function(model_output, newX, verbose = FALSE){
     stats::predict(model_output$object, newX) %>%
-      as.character() %>%
-      as.numeric()
+      as.character()
   },
   object = mod))
 }

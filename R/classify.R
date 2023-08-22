@@ -179,7 +179,7 @@ classify <- function(fcs, classify_method, ...,
               )
             })
 
-            pred <- numeric()
+            pred <- character()
             for (i in seq(folds)) {
               pred[which(foldno == i)] <- cv_predict[[i]]
             }
@@ -256,12 +256,25 @@ classify <- function(fcs, classify_method, ...,
 #'   every CV repeat
 #' @export
 score_cv <- function(fcs) {
-  pred <- ROCR::prediction(
-    fcs$mod$cv$pred,
-    matrix(rep(fcs$metadata$Condition, ncol(fcs$mod$cv$pred)),
-           nrow = nrow(fcs$metadata)
-    )
-  )
+
+  # Workaround for bug in ROCR "Number of classes is not equal to 2."
+  predictions <- fcs$mod$cv$pred %>%
+    as.data.frame() %>%
+    as.list() %>%
+    lapply(function(elem){
+      ifelse(as.character(elem) == levels(fcs$metadata$Condition)[[1]], 1, 0)
+    })
+
+  labels_co <- ifelse(
+    as.character(fcs$metadata$Condition) ==
+      levels(fcs$metadata$Condition)[[1]], 1, 0)
+  labels <- lapply(as.list(1:ncol(fcs$mod$cv$pred)),
+                   function(unused) labels_co)
+
+  # Workaround for bug in ROCR "ROCR currently supports only evaluation of
+  # binary classification tasks."
+
+  pred <- ROCR::prediction(predictions, labels)
   perf <- tibble::tibble(
     auc = ROCR::performance(pred, measure = "auc")@y.values %>%
       unlist(),

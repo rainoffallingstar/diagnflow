@@ -4,13 +4,15 @@
 \alias{new_diagnFCS}
 \title{Create diagnFCS object for downstream use Low level constructor}
 \usage{
-new_diagnFCS(data, metadata)
+new_diagnFCS(data, metadata, PositiveCondition = NULL)
 }
 \arguments{
 \item{data}{List of uniform flowSets constituting different sample aliquots
 ("tubes")}
 
 \item{metadata}{A \code{\link[tibble:tibble]{tibble::tibble()}}, metadata with one row per data sample}
+
+\item{PositiveCondition}{Mostly semantics. The class to be predicted in binomial classification}
 }
 \value{
 S3 Object of Class diagnFCS
