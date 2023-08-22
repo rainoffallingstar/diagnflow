@@ -4,7 +4,7 @@
 #' hyperparameter tuning setup
 #'
 #' @param X Matrix
-#' @param y Numeric Vector, 0 or 1
+#' @param y Factor with 2 levels
 #' @param ... Passed to wrapped function
 #' @param verbose logical(1), Should the function output progress messages
 #'
@@ -27,16 +27,20 @@ model_glmnet <- function(X, y,
                          standardize = TRUE,
                          type.measure = "class", nfolds = 10,
                          ..., verbose = FALSE){
-  mod <- glmnet::cv.glmnet(as.matrix(X), as.factor(y),
+  X <- as.matrix(X)
+  y <- as.factor(y)
+  if(length(levels(y)) != 2){stop("Multinomial Classification coming soon.")}
+  y_num <- factor(y, labels = 0:(length(levels(y)) - 1))
+  mod <- glmnet::cv.glmnet(X, y_num,
                            family = family, alpha = alpha,
                            standardize = standardize,
                            type.measure = type.measure, nfolds = nfolds,
                            ...)
   cutoff <- stats::predict(mod,
-                    newx = as.matrix(X), s = "lambda.min",
+                    newx = X, s = "lambda.min",
                     type = "response") %>%
     as.numeric() %>%
-    optimize_cutoff(as.factor(y))
+    optimize_cutoff(y_num)
   return(list(model =
                 function(model_output, newX, s = "lambda.min",
                          verbose = FALSE){
@@ -44,64 +48,26 @@ model_glmnet <- function(X, y,
                                   newx = as.matrix(newX), s = s,
                                   type = "response") %>%
                     as.numeric()
-                  ifelse(prob >= model_output$cutoff, 1, 0) %>%
+                  ifelse(prob >= model_output$cutoff,
+                         model_output$lvls[[2]],
+                         model_output$lvls[[1]]) %>%
                     return()
                 },
               object = mod,
-              cutoff = cutoff
+              cutoff = cutoff,
+              lvls = levels(y)
   ))
 }
-#' @param scale Passed to [e1071::svm()]
-#' @param type Passed to [e1071::svm()]
-#' @param kernel Passed to [e1071::svm()]
-#' @param cost Passed to [e1071::svm()], to be tuned
-#' @param gamma Passed to [e1071::svm()], to be tuned
-#'
-#' @describeIn model_ A wrapper for [e1071::svm()]
-model_e1071 <- function(X, y, scale = TRUE,
-                        type = "C-classification",
-                        kernel = "radial", cost = 100,
-                        gamma = 1, ..., verbose = FALSE){
-  mod <- e1071::svm(as.matrix(X), as.factor(y), scale = scale,
-                    type = type, kernel = kernel,
-                    cost = cost, gamma = gamma,
-                    ...)
-  return(list(model =
-                function(model_output, newX, verbose = FALSE){
-                  pred <- stats::predict(model_output$object,
-                                  newdata = newX)
-                  pred %>%
-                    as.character() %>%
-                    as.numeric() %>%
-                    unname()},
-              object = mod))
-}
-#' @param size Passed to [nnet::nnet()], to be tuned
-#' @param softmax Passed to [nnet::nnet()]
-#' @param maxit Passed to [nnet::nnet()]
-#'
-#' @describeIn model_ A wrapper for [nnet::nnet()]
-model_nnet <- function(X, y, size = 100, softmax = TRUE,
-                       maxit = 10000, ..., verbose = FALSE){
-  # TODO: Instead use keras and model pre-trained with flow cytometry data
-  # (e.g. https://doi.org/10.1073/pnas.2003026117)
-  mod <- nnet::nnet(as.matrix(X), nnet::class.ind(y),
-                    size = size,
-                    softmax = softmax,
-                    maxit = maxit, ...)
-  return(list(model = function(model_output, newX, verbose = FALSE){
-    stats::predict(model_output$object, newX, type = "class") %>%
-      as.numeric() %>%
-      unname()
-  },
-  object = mod))
-  # if(net)
-}
+
 #' @param method Passed to [caret::train()]
 #' @param ... Passed to [caret::train()]
 #'
 #' @describeIn model_ A wrapper for [caret::train()]
 model_caret <- function(X, y, method, ..., verbose = FALSE){
+  X <- as.matrix(X)
+  y <- as.factor(y)
+  if(length(levels(y)) != 2){stop("Multinomial Classification coming soon.")}
+  y_num <- factor(y, labels = 0:(length(levels(y)) - 1))
   mod <- caret::train(as.matrix(X), as.factor(y), method = method, ...)
   return(list(model = function(model_output, newX, verbose = FALSE){
     stats::predict(model_output$object, newX) %>%

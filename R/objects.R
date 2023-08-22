@@ -26,13 +26,23 @@ load_slots <- function(fcs, directory, verbose = FALSE) {
 #' @param data  List of uniform flowSets constituting different sample aliquots
 #'   ("tubes")
 #' @param metadata A [tibble::tibble()], metadata with one row per data sample
+#' @param PositiveCondition Mostly semantics. The class to be predicted in binomial classification
 #'
 #' @details Using a S3 object as more of a quick-and-dirty solution
 #' @return S3 Object of Class diagnFCS
 #'
-new_diagnFCS <- function(data, metadata) {
-  stopifnot(is.list(data))
-  stopifnot(tibble::is_tibble(metadata))
+new_diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
+  if(!is.null(PositiveCondition)){
+    stopifnot("Condition" %in% colnames(metadata))
+    metadata <- metadata %>%
+      dplyr::mutate(
+        Condition = factor(Condition,
+                           levels = c(
+                             unique(Condition[!Condition == PositiveCondition]),
+                             PositiveCondition
+                           ))
+      )
+  }
   structure(list(
     "data" = data,
     "metadata" = metadata
@@ -53,7 +63,6 @@ new_diagnFCS <- function(data, metadata) {
 #' @export
 #'
 diagnFCS <- function(data, metadata) {
-  # ToDo: Better value handling and error messages here.
   if (!tibble::is_tibble(metadata)) metadata <- tibble::as_tibble(metadata)
   new_diagnFCS(data, metadata) %>%
     validate_diagnFCS()
@@ -67,9 +76,13 @@ diagnFCS <- function(data, metadata) {
 #' @return S3 Object of Class diagnFlow
 #'
 validate_diagnFCS <- function(objec) {
+  stopifnot(is.list(objec$data))
+  stopifnot(tibble::is_tibble(objec$metadata))
+
   if (!all(class(objec) == "diagnFCS")) stop("Object not of class diagnFCS")
   if (!is.list(objec)) stop("Object is not a list")
   if (!"data" %in% names(objec)) stop('No slot called "data"')
+  if (!"metadata" %in% names(objec)) stop('No slot called "metadata"')
   if (!all(sapply(objec$data, function(clas) class(clas) == "flowSet"))) {
     stop("Non-flowSet elements in data slot")
   }
