@@ -1,20 +1,5 @@
 # Create test data analogue to test-model_helpers.R
 # TODO Also test multinomial here
-# fcs <- list()
-# PositiveCondition <- "DLBCL"
-# fcs$metadata <- tibble::tibble(
-#   Individual = 1:50 %>% as.character(),
-#   Condition = rep("Other NHL", 25) %>%
-#     c(rep("DLBCL", 25))
-# ) %>%
-#   # This should be part of new_diagnFCS()
-#   dplyr::mutate(
-#     Condition = factor(Condition,
-#                        levels = c(
-#                          unique(Condition[!Condition == PositiveCondition]),
-#                          PositiveCondition
-#                        ))
-#   )
 
 fcs <- new_diagnFCS(data = NULL,
                     metadata = tibble::tibble(
@@ -41,6 +26,8 @@ test_that("The classify, visualize_glmnet, score_cv works with simple test data"
   expect_true(coefs["var1",] > 0 | coefs["var2",] < 0)
   # Does visualize_glment run without an error?
   expect_s3_class(visualize_glmnet(outp), "ggplot")
+  # Does visualize_cv run without an error?
+  expect_s3_class(visualize_cv(outp), "ggplot")
   # Does score_cv work as intended?
   expect_gt(mean(score_cv(outp)$auc), 0.95)
 })

@@ -294,15 +294,21 @@ score_cv <- function(fcs) {
 #' @param fcs A diagnFCS object
 #' @param directory character(1), path to save output to, checked for existence
 #' @param id folder name of output folder, generated if not existent
-#' @param cv_repeats Numer of repeats in CV
 #'
 #' @return A ggplot that is also printed to pdf
 #' @export
-visualize_cv <- function(fcs, directory, id, cv_repeats = 100) {
+visualize_cv <- function(fcs,
+                         directory = NULL,
+                         id = NULL) {
   tricky <- fcs$mod$cv$pred %>%
+    apply(2, function(co) {
+      ifelse(co == levels(fcs$metadata$Condition)[[2]],
+           1, 0)}) %>%
     rowSums() %>%
     tibble::as_tibble() %>%
-    dplyr::mutate(ground_truth = fcs$metadata$Condition) %>%
+    dplyr::mutate(ground_truth = ifelse(
+      fcs$metadata$Condition == levels(fcs$metadata$Condition)[[2]],
+      1, 0)) %>%
     as.matrix() %>%
     vctrs::vec_count() %>%
     as.matrix() %>%
@@ -313,10 +319,11 @@ visualize_cv <- function(fcs, directory, id, cv_repeats = 100) {
     ggplot2::geom_col(
       ggplot2::aes(
         x = .data$key.value /
-          cv_repeats * 100,
+          ncol(fcs$mod$cv$pred) * 100,
         y = .data$count,
         fill = ifelse(.data$key.ground_truth == 1,
-                      "DLBCL", "Non-DLBCL"
+                      levels(fcs$metadata$Condition)[[2]],
+                      levels(fcs$metadata$Condition)[[1]]
         )
       )
     ) +

@@ -5,7 +5,7 @@
 \title{Generate a figure for the model tested in the CV step implemented in
 \code{\link[=classify]{classify()}}}
 \usage{
-visualize_cv(fcs, directory, id, cv_repeats = 100)
+visualize_cv(fcs, directory = NULL, id = NULL)
 }
 \arguments{
 \item{fcs}{A diagnFCS object}
@@ -13,8 +13,6 @@ visualize_cv(fcs, directory, id, cv_repeats = 100)
 \item{directory}{character(1), path to save output to, checked for existence}
 
 \item{id}{folder name of output folder, generated if not existent}
-
-\item{cv_repeats}{Numer of repeats in CV}
 }
 \value{
 A ggplot that is also printed to pdf
