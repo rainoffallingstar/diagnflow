@@ -18,7 +18,8 @@ test_that("The classify, visualize_glmnet, score_cv works with simple test data"
   set.seed(2463)
   outp <- classify(fcs = fcs,
                    directory = tempdir(),
-                   id = "test", "glmnet", verbose = FALSE, cv_repeats = 5,
+                   id = "test", "glmnet", verbose = FALSE,
+                   cv_repeats = 5,
                    folds = 5, load = FALSE, save = FALSE)
   coefs <- glmnet::coef.glmnet(outp$mod$model$object$glmnet.fit,
                       s = outp$mod$model$object$lambda.min)

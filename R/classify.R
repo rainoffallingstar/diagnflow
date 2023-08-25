@@ -8,6 +8,7 @@
 #' @param ... Passed to called methods, will be -in contrast to [preprocess()]
 #'   and [generate_mat]- directly passed to the model_ function
 #' @param cv_repeats Number of cross-validation repeats
+#' @param folds Number of folds in Cross-Validation
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in use_methods
 #' @param verbose logical(1), Should the function output progress messages
@@ -20,6 +21,7 @@
 classify <- function(fcs, classify_method, ...,
                      id = NULL, directory = NULL,
                      cv_repeats = 100,
+                     folds = 10,
                      own_functions = FALSE,
                      verbose = FALSE, progressbar = FALSE,
                      load = TRUE, save = TRUE) {
@@ -149,16 +151,16 @@ classify <- function(fcs, classify_method, ...,
     fcs$mod$cv$pred <-
       withCallingHandlers(
         {
-          future.apply::future_mapply(function(seed, folds, ...) {
+          future.apply::future_mapply(function(seed, fold_no, ...) {
             # if (verbose) message("Construct k-folds")
             set.seed(seed)
-            foldno <- sample(rep(seq(folds),
+            foldno <- sample(rep(seq(fold_no),
                                  length = nrow(fcs$mod$train$clean)
             ))
 
             # if (verbose) message("Create models")
             set.seed(seed)
-            cv_model <- lapply(seq(folds), function(i) {
+            cv_model <- lapply(seq(fold_no), function(i) {
               rlang::exec(paste0("model_", classify_method),
                           X = fcs$mod$train$clean[foldno != i, ],
                           y = fcs$metadata$Condition[foldno != i],
@@ -167,7 +169,7 @@ classify <- function(fcs, classify_method, ...,
             })
 
             # if (verbose) message("Apply generated models")
-            cv_predict <- lapply(seq(folds), function(i) {
+            cv_predict <- lapply(seq(fold_no), function(i) {
               rlang::exec(
                 function(model_output, newX) {
                   cv_model[[i]]$model(model_output, newX,
@@ -180,13 +182,14 @@ classify <- function(fcs, classify_method, ...,
             })
 
             pred <- character()
-            for (i in seq(folds)) {
+            for (i in seq(fold_no)) {
               pred[which(foldno == i)] <- cv_predict[[i]]
             }
 
             return(pred)
           },
           seed = 1:cv_repeats,
+          fold_no = folds,
           MoreArgs = list(
             ...
           ),
