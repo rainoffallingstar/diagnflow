@@ -11,6 +11,7 @@ classify(
   id = NULL,
   directory = NULL,
   cv_repeats = 100,
+  folds = 10,
   own_functions = FALSE,
   verbose = FALSE,
   progressbar = FALSE,
@@ -32,6 +33,8 @@ and \link{generate_mat}- directly passed to the model_ function}
 \item{directory}{character(1), path to save output to, checked for existence}
 
 \item{cv_repeats}{Number of cross-validation repeats}
+
+\item{folds}{Number of folds in Cross-Validation}
 
 \item{own_functions}{logical(1), Does the user also provide their own
 functions in use_methods}

@@ -26,7 +26,8 @@ load_slots <- function(fcs, directory, verbose = FALSE) {
 #' @param data  List of uniform flowSets constituting different sample aliquots
 #'   ("tubes")
 #' @param metadata A [tibble::tibble()], metadata with one row per data sample
-#' @param PositiveCondition Mostly semantics. The class to be predicted in binomial classification
+#' @param PositiveCondition Mostly semantics. The class to be predicted in
+#'   binomial classification
 #'
 #' @details Using a S3 object as more of a quick-and-dirty solution
 #' @return S3 Object of Class diagnFCS
@@ -53,7 +54,8 @@ new_diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
 
 #' Exposed function to create diagnFCS objects
 #'
-#' TODO: Explain structure of slot data better
+#' Calls upon low-level constructor `new_diagnFCS()`, `create_lookup_matrix()`
+#' and `validate_diagnFCS()`
 #'
 #' @param data  List of uniform flowSets constituting different sample aliquots
 #'   ("tubes")
@@ -65,6 +67,8 @@ new_diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
 diagnFCS <- function(data, metadata) {
   if (!tibble::is_tibble(metadata)) metadata <- tibble::as_tibble(metadata)
   new_diagnFCS(data, metadata) %>%
+    # Fails if markers of respective not homogenous
+    create_lookup_matrix() %>%
     validate_diagnFCS()
 }
 
@@ -86,10 +90,8 @@ validate_diagnFCS <- function(objec) {
   if (!all(sapply(objec$data, function(clas) class(clas) == "flowSet"))) {
     stop("Non-flowSet elements in data slot")
   }
-  # Fails if tubes not homogenous:
-  lookupmatrix <- create_lookup_matrix(objec$data)
-  # ToDo: check if fluorphores in lookup_matrix correspond to names(ff)
-  invisible(objec)
+  # TODO Check if fluorphores in lookup_matrix correspond to names(ff)
+  return(objec)
 }
 
 #' @method print diagnFCS

@@ -5,9 +5,10 @@
 #'   saved to `fcs$dir` and used for all downstream functions if not specified
 #'   otherwise
 #' @param id Folder name of output folder, folder generated if not existent,
-#'   defaults to concatenated preprocess_methods, concatenated with parameters passed to
-#'   QC functions and saved to `fcs$id$preprocess`
-#' @param preprocess_methods Character Vector of the QC methods to be applied in order
+#'   defaults to concatenated preprocess_methods, concatenated with parameters
+#'   passed to QC functions and saved to `fcs$id$preprocess`
+#' @param preprocess_methods Character Vector of the QC methods to be applied in
+#'   order
 #' @param ... Named Parameters for QC functions named after the corresponding
 #'   function
 #' @param own_functions logical(1), Does the user also provide their own
@@ -24,8 +25,8 @@
 #'   and "id."
 #'
 #'   The parameters specified in ... should be named according to the
-#'   corresponding QC function as specified in preprocess_methods in the form of: *(Name
-#'   of QC method)*_*(Parameter Name)*.
+#'   corresponding QC function as specified in preprocess_methods in the form
+#'   of: *(Name of QC method)*_*(Parameter Name)*.
 #'
 #' @return diagnFCS object
 #' @export
@@ -194,11 +195,12 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
 #' Generate a matrix from preprocessed flow cytometry data
 #'
 #' @param fcs diagnFCS object with non-empty slots "clean" and "filt"
-#' @param directory character(1), defaults to `file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)`
+#' @param directory character(1), defaults to
+#'   `file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)`
 #' @param id folder name of output folder, generated if `NULL`
 #' @param slot_in slot of fcs with data to use
-#' @param generate_mat_methods character vector of function names, e.g. "binning" for
-#'   [use_binning()]
+#' @param generate_mat_methods character vector of function names, e.g.
+#'   "binning" for [use_binning()]
 #' @param ... Passed to called methods
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in generate_mat_methods

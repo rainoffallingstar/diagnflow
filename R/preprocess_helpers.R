@@ -493,7 +493,7 @@ use_binning <- function(ff, ff2,
 #' @param verbose logical(1), Should the function print progress messages
 #'
 #' @details
-#' Run time
+#' Run time heavily scales with the `dims`
 #' @return A character vector
 multidim_bin <- function(outp_factors, dims = 2, verbose = FALSE) {
   # -------------------------------------------

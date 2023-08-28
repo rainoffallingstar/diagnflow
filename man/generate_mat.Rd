@@ -21,14 +21,15 @@ generate_mat(
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slots "clean" and "filt"}
 
-\item{generate_mat_methods}{character vector of function names, e.g. "binning" for
-\code{\link[=use_binning]{use_binning()}}}
+\item{generate_mat_methods}{character vector of function names, e.g.
+"binning" for \code{\link[=use_binning]{use_binning()}}}
 
 \item{...}{Passed to called methods}
 
 \item{slot_in}{slot of fcs with data to use}
 
-\item{directory}{character(1), defaults to \code{file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)}}
+\item{directory}{character(1), defaults to
+\code{file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)}}
 
 \item{id}{folder name of output folder, generated if \code{NULL}}
 

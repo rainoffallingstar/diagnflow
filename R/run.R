@@ -156,7 +156,7 @@ run_diagnFlow <- function(fcs,
         fcs <- rlang::exec(
           .fn = classify, fcs = fcs,
           classify_method = classify_method, !!!classify_params,
-          cv_repeats = 100, own_functions = FALSE,
+          own_functions = FALSE,
           verbose = verbose, progressbar = progressbar,
           load = load, save = save
         )

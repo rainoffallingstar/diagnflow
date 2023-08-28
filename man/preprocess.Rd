@@ -24,10 +24,11 @@ saved to \code{fcs$dir} and used for all downstream functions if not specified
 otherwise}
 
 \item{id}{Folder name of output folder, folder generated if not existent,
-defaults to concatenated preprocess_methods, concatenated with parameters passed to
-QC functions and saved to \code{fcs$id$preprocess}}
+defaults to concatenated preprocess_methods, concatenated with parameters
+passed to QC functions and saved to \code{fcs$id$preprocess}}
 
-\item{preprocess_methods}{Character Vector of the QC methods to be applied in order}
+\item{preprocess_methods}{Character Vector of the QC methods to be applied in
+order}
 
 \item{...}{Named Parameters for QC functions named after the corresponding
 function}
@@ -56,8 +57,8 @@ to a slot named "clean". The ID and directory are noted in the slots "dir"
 and "id."
 
 The parameters specified in ... should be named according to the
-corresponding QC function as specified in preprocess_methods in the form of: \emph{(Name
-of QC method)}_\emph{(Parameter Name)}.
+corresponding QC function as specified in preprocess_methods in the form
+of: \emph{(Name of QC method)}_\emph{(Parameter Name)}.
 }
 \examples{
 \dontrun{

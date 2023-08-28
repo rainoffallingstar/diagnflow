@@ -20,5 +20,5 @@ A character vector
 Tally all combinations of two columns
 }
 \details{
-Run time
+Run time heavily scales with the \code{dims}
 }

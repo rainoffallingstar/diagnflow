@@ -1,4 +1,9 @@
-test_that("use_binning() has the expected output", {
+# test_that("use_metrics() provides the expected output for simple normally distributed data.",{
+#   # TODO
+# })
+
+
+test_that("use_binning() provides exactly the expected output for one- and two-dimensional binning.", {
   expect_error(use_binning("Unvalid Argument", dims = 1))
 
   ff <- (system.file("extdata", "0877408774.B08", package = "flowCore") %>%
@@ -26,16 +31,4 @@ test_that("use_binning() has the expected output", {
         .name_repair = ~ vctrs::vec_as_names(
           ..., repair = "minimal", quiet = TRUE)) %>%
       as.numeric())
-
-  # dim <- 1
-  # expect_equal({
-  #   use_binning(ff, dims = dim, bins = bin) %>%
-  #     as.numeric()}, rep(bin^(ncol(ff)-dim),
-  #                        (bin^dim)*choose(ncol(ff), dim)))
-  #
-  # dim <- 2
-  # expect_equal({
-  #   use_binning(ff, dims = dim, bins = bin) %>%
-  #     as.numeric()}, rep(bin^(ncol(ff)-dim),
-  #                        (bin^dim)*choose(ncol(ff), dim)))
 })

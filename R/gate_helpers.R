@@ -415,174 +415,51 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobj,
   invisible(patched)
 }
 
-# TODO
-# regate <- function(fcs){
-#   fcs <- QC_comp(fcs, slot_in = "data", slot_out = "notrans", verbose = TRUE) |>
-#     QC_outlier(lower_quantile_fluor = 1e-3,
-#                upper_quantile_fluor = 1 - 1e-3,
-#                slot_in = "notrans", slot_out = "notrans", verbose = TRUE) |>
-#     QC_sat(cutoff = 262144 - 1e-5 * 262144,
-#            slot_in = "notrans", slot_out = "notrans", verbose = TRUE)
-# }
-
-#' Create lookup matrix for antibodies used in each tube
-#'
-#' For convenience in the downstream workflow. Also serves as a quality control.
-#'
-#' @param data List of uniform flowSets constituting different sample aliquots
-#'   ("tubes")
-#' @param regex Regular Expression defining FCS header fields of interest
-#' @details Use "^\\$P\\d+S$" to focus on antibodies or e.g. "^\\$P\\d+N$" for
-#'   the used fluorophores.
-#' @return Character Matrix
-create_antibody_matrix <- function(data, regex = "^\\$P\\d+S$") {
-  stopifnot(is.character(regex))
-  # Looping through all tubes
-  # antibodies is a list of named character vectors
-  antibodies <- lapply(data, function(data) {
-    # Looping through all samples of that tube
-    # tubeantib is a named character or NULL
-    # NULL if all values are NA
-    tubeantib <- flowCore::fsApply(data, function(elem) {
-      # Identifiying relevant header fields
-      relevfields <- stringr::str_detect(names(elem@description), regex)
-      # Grabbing those relevant fields
-      antib <- elem@description[relevfields] %>%
-        # List to named character vector
-        unlist()
-      # as_tibble_row fails on NULL input
-      if (!is.null(antib)) {
-        # Removes the row names and feels nicer to handle
-        # Maybe unnecessary
-        antib <- tibble::as_tibble_row(antib, .name_repair = "unique")
-        colnames(antib) <- vctrs::vec_as_names(colnames(antib),
-                                               repair = "unique",
-                                               quiet = TRUE
-        )
-      }
-      return(antib)
-    })
-    nonull <- sum(sapply(tubeantib, is.null))
-    if (nonull != length(tubeantib) & nonull != 0) {
-      rlang::warn(paste(
-        "In one presumed control tube antibodies are noted for",
-        length(tubeantib) - nonull, "of",
-        length(tubeantib), "samples.",
-        "All antibody names for this tube are set to NA."
-      ))
-      tubeantib <- NULL
-    }
-    tubeantib <- tubeantib %>%
-      unique() %>%
-      unlist()
-    if (!is.null(nrow(tubeantib))) {
-      if (nrow(tubeantib) != 1) {
-        rlang::abort(paste(
-          "Heterogenous dataset:", nrow(tubeantib),
-          "different antibody combinations"
-        ))
-      }
-    }
-    return(tubeantib)
-  })
-  maxantiblength <- max(sapply(antibodies, length))
-  antibodies <- mapply(function(ro, roname) {
-    if (is.null(ro)) {
-      ro <- c("tube" = roname, rep(NA, maxantiblength))
-    } else {
-      ro <- c(
-        "tube" = roname, ro,
-        rep(NA, maxantiblength - length(ro))
-      )
-    }
-    return(ro)
-  }, antibodies, names(antibodies), SIMPLIFY = FALSE)
-  columnnames <- sapply(antibodies, names) %>%
-    apply(1, dplyr::na_if, "") %>%
-    stats::na.omit() %>%
-    unique()
-
-  if (nrow(columnnames) != 1) {
-    rlang::abort(paste(
-      "Heterogenous dataset:",
-      nrow(columnnames),
-      "different header field name combinations"
-    ))
-  }
-  contrtubes <- sapply(antibodies, function(ro) is.na(ro) %>% sum() != 0)
-  antibodies[contrtubes] <-
-    lapply(antibodies[contrtubes], function(ro) {
-      names(ro) <- as.character(columnnames)
-      return(ro)
-    })
-  # antibodies <- mapply(function(ro, roname){
-  #   ro <- c("tube" = roname, ro)
-  # }, antibodies, names(antibodies))
-  antibodies %>%
-    dplyr::bind_rows() %>%
-    return()
-}
-
 
 #' Create an antibody-to-channel lookup table
 #'
-#' @param data List of uniform flowSets constituting different sample aliquots
+#' @param fcs a `diagnFCS` object with slot `data` conatining a list of uniform flowSets constituting different sample aliquots
 #'   ("tubes")
 #'
-#' @details Internally calls upon the function create_antibody_matrix twice with
-#'   the parameters regex = "^\\$P\\dS$" and regex = "^\\$P\\dN$" respectively,
-#'   then creates a lookup matrix combining the two outputs
-#' @return A Character Matrix
-create_lookup_matrix <- function(data) {
-  antibmat <- create_antibody_matrix(data = data, regex = "^\\$P\\d+S$")
-  fluormat <- create_antibody_matrix(data = data, regex = "^\\$P\\d+N$")
-  relevcol <- colnames(antibmat) %>%
-    stringr::str_replace("S", "N")
-  fluormat <- fluormat[relevcol]
-  fluorophores <- fluormat[, -1] %>%
-    unique()
-  if (nrow(fluorophores) != 1) {
-    rlang::abort(paste(
-      "Heterogenous dataset:",
-      nrow(fluormat),
-      "different flurophore combinations"
-    ))
-  }
-  out <- stringr::str_replace_all(as.character(fluorophores), "-", ".")
-  names(out) <- names(fluorophores) %>%
-    stringr::str_replace("N", "S")
-  dplyr::bind_rows(
-    antibmat,
-    c(
-      "tube" = "fluorophore",
-      out
-    )
-  ) %>%
-    return()
+#' @details Internally calls upon flowCore::markernames
+#' @return a `diagnFCS` object with a tibble in slot `lookup_matrix`
+create_lookup_matrix <- function(fcs) {
+  fcs$lookup_matrix <- mapply(function(fs, tubs) {
+    nams <- flowCore::markernames(fs)
+    if (typeof(nams) == "list")
+      stop("Inconsistent marker names for tube ", tubs)
+    else nams
+  },
+  fcs$data, names(fcs$data), SIMPLIFY = FALSE) %>%
+    dplyr::bind_rows()
+  return(fcs)
+  # TODO Check for homgeneity of fluorophore names
+  # TODO Better handling for inconsistent marker names for tubes
 }
 
 #' Look up fluorophore
 #'
-#' Quickly look up a fluorophore for a specified antibody
+#' Quickly look up a fluorophore for a specified antibody using a flowSet-level
+#' lookup matrix. This complements the flowFrame-level function `flowCore::getChannelMarker()`
 #'
-#' @param antibody Character Vector of length one
-#' @param tubename Tube Number if tubes have names tube`number`
-#' @param tubepos Tube Position as a more reasonable alternative
+#' @param antibody `character` Vector of length one
+#' @param lookup_matrix `tibble::tibble` Lookup Matrix as generated by
+#'   `create_lookup_matrix()`
+#' @param tube_position `numeric` Tube Position as in `fcs$data` / `fcs$lookup_matrix`
 #'
 #' @return Character Vector
-lookup_chan <- function(antibody, tubename = NULL, tubepos = NULL) {
+lookup_chan <- function(antibody,
+                        lookup_matrix,
+                        tube_position
+                        # TODO stained_tube_position
+                        ) {
   stopifnot(is.character(antibody))
-  stopifnot(!is.null(tubename) | !is.null(tubepos))
-  if (!is.null(tubename)) {
-    stopifnot(is.numeric(tubename))
-    lookup <- rownames(lookup_matrix)[
-      which(lookup_matrix[, paste0("tube", tubename)] == antibody)
+  stopifnot(tibble::is_tibble(lookup_matrix))
+  stopifnot(is.numeric(tube_position))
+
+  lookup <- colnames(lookup_matrix)[
+      which(lookup_matrix[tube_position,] == antibody)
     ]
-  } else {
-    lookup <- rownames(lookup_matrix)[
-      which(lookup_matrix[, tubepos] == antibody)
-    ]
-  }
   if (length(lookup) != 1) {
     return(NA)
   }
