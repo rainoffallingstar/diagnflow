@@ -16,5 +16,6 @@ diagnFCS(data, metadata)
 S3 Object of Class diagnFCS
 }
 \description{
-TODO: Explain structure of slot data better
+Calls upon low-level constructor \code{new_diagnFCS()}, \code{create_lookup_matrix()}
+and \code{validate_diagnFCS()}
 }

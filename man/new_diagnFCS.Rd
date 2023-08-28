@@ -12,7 +12,8 @@ new_diagnFCS(data, metadata, PositiveCondition = NULL)
 
 \item{metadata}{A \code{\link[tibble:tibble]{tibble::tibble()}}, metadata with one row per data sample}
 
-\item{PositiveCondition}{Mostly semantics. The class to be predicted in binomial classification}
+\item{PositiveCondition}{Mostly semantics. The class to be predicted in
+binomial classification}
 }
 \value{
 S3 Object of Class diagnFCS

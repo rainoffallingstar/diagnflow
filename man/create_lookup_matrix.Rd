@@ -4,20 +4,18 @@
 \alias{create_lookup_matrix}
 \title{Create an antibody-to-channel lookup table}
 \usage{
-create_lookup_matrix(data)
+create_lookup_matrix(fcs)
 }
 \arguments{
-\item{data}{List of uniform flowSets constituting different sample aliquots
+\item{fcs}{a \code{diagnFCS} object with slot \code{data} conatining a list of uniform flowSets constituting different sample aliquots
 ("tubes")}
 }
 \value{
-A Character Matrix
+a \code{diagnFCS} object with a tibble in slot \code{lookup_matrix}
 }
 \description{
 Create an antibody-to-channel lookup table
 }
 \details{
-Internally calls upon the function create_antibody_matrix twice with
-the parameters regex = "^\\$P\\dS$" and regex = "^\\$P\\dN$" respectively,
-then creates a lookup matrix combining the two outputs
+Internally calls upon flowCore::markernames
 }

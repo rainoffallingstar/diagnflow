@@ -1,4 +1,4 @@
-# lookup_matrix works
+# lookup_matrix extracts the correct row names for our test dataset
 
     structure(list(FITC.A = c(NA, "Lambda", "CD8", NA, "FMC7", "CD103", 
     "IgM", "CD24"), PE.A = c(NA, "Kappa", "CD56", NA, "CD23", "CD11c", 

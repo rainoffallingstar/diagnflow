@@ -37,18 +37,18 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   chan_x_orig <- chan_x
   if (!chan_x %in% rownames(lookup_matrix)) {
     chan_x_orig <- chan_x
-    chan_x <- lookup_chan(chan_x, tubepos = tube_pos_stained)
+    chan_x <- lookup_chan(chan_x, tube_position = tube_pos_stained)
   }
   chan_y_orig <- chan_y
   if (!chan_y %in% rownames(lookup_matrix)) {
     chan_y_orig <- chan_y
-    chan_y <- lookup_chan(chan_y, tubepos = tube_pos_stained)
+    chan_y <- lookup_chan(chan_y, tube_position = tube_pos_stained)
   }
 
   if (length(filter_names) == 0) filter_names <- NULL
 
   filter_channels <- sapply(filter_names, lookup_chan,
-                            tubepos = tube_pos_stained
+                            tube_position = tube_pos_stained
   )
 
   filtobjs <- lapply(
@@ -477,16 +477,16 @@ lookup_chan <- function(antibody,
 #' @param data Stained flowFrame, not necessary for gate_method = "quantile"
 #' @param gaterange Range in channel where the gate may be placed for
 #'   gate_method = "mindens"
-#' @param tubepos positon of tube, passed to [lookup_chan()]
+#' @param tube_position positon of tube, passed to [lookup_chan()]
 #' @param ... Passed to the called gating method
 #'
 #' @return rectangleGate for gate_method = "quantile"
-thresh <- function(marker, tubepos, ...,
+thresh <- function(marker, tube_position, ...,
                    rawdata, gate_method = "quantile",
                    data = NULL, gaterange = NULL,
                    quantiles = NULL) {
   # Look up fluorophore for antibody
-  chan <- lookup_chan(antibody = marker, tubepos = tubepos)
+  chan <- lookup_chan(antibody = marker, tube_position = tube_position)
 
   # Calculate threshold from raw data
   if (gate_method == "quantile") {
@@ -535,7 +535,7 @@ thresh <- function(marker, tubepos, ...,
           "falling back to quantile gating."
         )
         thresh(
-          marker = marker, tubepos = tubepos,
+          marker = marker, tube_position = tube_position,
           rawdata = rawdata, gate_method = "quantile",
           data = data, quantiles = quantiles
         )
@@ -559,7 +559,7 @@ thresh <- function(marker, tubepos, ...,
           "\nFalling back to quantile gating."
         )
         thresh(
-          marker = marker, tubepos = tubepos,
+          marker = marker, tube_position = tube_position,
           rawdata = rawdata, gate_method = "quantile",
           data = data, gaterange = gaterange, quantiles = quantiles
         )
@@ -582,7 +582,7 @@ thresh <- function(marker, tubepos, ...,
           "\nFalling back to quantile gating."
         )
         thresh(
-          marker = marker, tubepos = tubepos,
+          marker = marker, tube_position = tube_position,
           rawdata = rawdata, gate_method = "quantile",
           data = data, quantiles = quantiles
         )
@@ -603,7 +603,7 @@ thresh <- function(marker, tubepos, ...,
           "\nFalling back to quantile gating."
         )
         thresh(
-          marker = marker, tubepos = tubepos,
+          marker = marker, tube_position = tube_position,
           rawdata = rawdata, gate_method = "quantile",
           data = data, quantiles = quantiles
         )
@@ -625,7 +625,7 @@ thresh <- function(marker, tubepos, ...,
           "\nFalling back to quantile gating."
         )
         thresh(
-          marker = marker, tubepos = tubepos,
+          marker = marker, tube_position = tube_position,
           rawdata = rawdata, gate_method = "quantile",
           data = data, gaterange = gaterange, quantiles = quantiles
         )

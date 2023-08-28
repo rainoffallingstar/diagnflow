@@ -6,7 +6,7 @@
 \usage{
 thresh(
   marker,
-  tubepos,
+  tube_position,
   ...,
   rawdata,
   gate_method = "quantile",
@@ -18,7 +18,7 @@ thresh(
 \arguments{
 \item{marker}{Antibody}
 
-\item{tubepos}{positon of tube, passed to \code{\link[=lookup_chan]{lookup_chan()}}}
+\item{tube_position}{positon of tube, passed to \code{\link[=lookup_chan]{lookup_chan()}}}
 
 \item{...}{Passed to the called gating method}
 

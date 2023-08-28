@@ -139,7 +139,7 @@ gate <- function(fcs, gate_method = NULL, ...,
           mapply(function(sample_names, rawdata, data) {
             thresh(
               marker = "CD19",
-              tubepos = 2,
+              tube_position = 2,
               ...,
               gate_method = gate_method,
               rawdata = rawdata,
@@ -199,8 +199,8 @@ gate <- function(fcs, gate_method = NULL, ...,
       if(use_quadgating){
         withCallingHandlers(
           {
-            chan1 <- lookup_chan(antibody = "Lambda", tubepos = 2)
-            chan2 <- lookup_chan(antibody = "Kappa", tubepos = 2)
+            chan1 <- lookup_chan(antibody = "Lambda", tube_position = 2)
+            chan2 <- lookup_chan(antibody = "Kappa", tube_position = 2)
             fcs$filt$obj$tubes[[2]]$LC <- mapply(function(sample_names, data) {
               openCyto::gate_quad_sequential(fr = data,
                                              channels = c(chan1, chan2),
@@ -226,7 +226,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             mapply(function(sample_names, rawdata, data) {
               thresh(
                 marker = "Lambda",
-                tubepos = 2,
+                tube_position = 2,
                 ...,
                 gate_method = gate_method,
                 rawdata = rawdata,
@@ -253,7 +253,7 @@ gate <- function(fcs, gate_method = NULL, ...,
               mapply(function(sample_names, rawdata, data) {
                 thresh(
                   marker = "Kappa",
-                  tubepos = 2,
+                  tube_position = 2,
                   ...,
                   gate_method = gate_method,
                   rawdata = rawdata,
@@ -322,7 +322,7 @@ gate <- function(fcs, gate_method = NULL, ...,
           mapply(function(sample_names, rawdata, data) {
             thresh(
               marker = "CD19",
-              tubepos = 3,
+              tube_position = 3,
               ...,
               gate_method = gate_method,
               rawdata = rawdata,
@@ -344,7 +344,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             mapply(function(sample_names, rawdata, data) {
               thresh(
                 marker = "CD3",
-                tubepos = 3,
+                tube_position = 3,
                 ...,
                 gate_method = gate_method,
                 rawdata = rawdata,
@@ -394,8 +394,8 @@ gate <- function(fcs, gate_method = NULL, ...,
       if(use_quadgating){
         withCallingHandlers(
           {
-            chan1 <- lookup_chan(antibody = "CD4", tubepos = 3)
-            chan2 <- lookup_chan(antibody = "CD8", tubepos = 3)
+            chan1 <- lookup_chan(antibody = "CD4", tube_position = 3)
+            chan2 <- lookup_chan(antibody = "CD8", tube_position = 3)
             fcs$filt$obj$tubes[[3]]$CD4_CD8 <-
               mapply(function(sample_names, data) {
                 openCyto::gate_quad_sequential(fr = data,
@@ -421,7 +421,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             mapply(function(sample_names, rawdata, data) {
               thresh(
                 marker = "CD4",
-                tubepos = 3,
+                tube_position = 3,
                 ...,
                 gate_method = gate_method,
                 rawdata = rawdata,
@@ -449,7 +449,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             mapply(function(sample_names, rawdata, data) {
               thresh(
                 marker = "CD8",
-                tubepos = 3,
+                tube_position = 3,
                 ...,
                 gate_method = gate_method,
                 rawdata = rawdata,
@@ -517,7 +517,7 @@ gate <- function(fcs, gate_method = NULL, ...,
               mapply(function(sample_names, rawdata, data) {
                 thresh(
                   marker = "CD19",
-                  tubepos = j,
+                  tube_position = j,
                   ...,
                   gate_method = gate_method,
                   rawdata = rawdata,

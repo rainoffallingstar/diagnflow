@@ -89,23 +89,23 @@ apply2ff_gating <- function(fcs, fu,
     }
 
     # Prepare vectors to differentiate unstained and stained tubes
-    stained_tubepos <- which(
+    stained_tube_position <- which(
       sapply(lookup_matrix, function(co) !all(is.na(co)))
     )
-    unstained_tubepos <- which(
+    unstained_tube_position <- which(
       sapply(lookup_matrix, function(co) all(is.na(co)))
     )
     # Recycle the unstained tubes for the nearest stained tubes
     unstained_ind <- NULL
-    for (i in seq_along(unstained_tubepos)) {
+    for (i in seq_along(unstained_tube_position)) {
       unstained_ind <- c(
         unstained_ind,
         rep(
-          unstained_tubepos[[i]],
-          sum(c(-Inf, unstained_tubepos, Inf)[[i + 2]] >
-                stained_tubepos &
-                unstained_tubepos[[i]] <=
-                stained_tubepos)
+          unstained_tube_position[[i]],
+          sum(c(-Inf, unstained_tube_position, Inf)[[i + 2]] >
+                stained_tube_position &
+                unstained_tube_position[[i]] <=
+                stained_tube_position)
         )
       )
     }
@@ -169,10 +169,10 @@ apply2ff_gating <- function(fcs, fu,
         )
         return(c(prevfilts, newfilts))
       },
-      tube = fcs$filt$tubes[stained_tubepos],
+      tube = fcs$filt$tubes[stained_tube_position],
       control = fcs$filt$tubes[unstained_ind],
-      prevfilts = fcs$filt$obj$tubes[stained_tubepos],
-      antibods = as.list(lookup_matrix)[stained_tubepos],
+      prevfilts = fcs$filt$obj$tubes[stained_tube_position],
+      antibods = as.list(lookup_matrix)[stained_tube_position],
       MoreArgs = list(ignore_antibods = ignore_antibods,
                       gatmethod = gatmethod),
       SIMPLIFY = FALSE
@@ -201,7 +201,7 @@ apply2ff_gating <- function(fcs, fu,
           tibble::as_tibble() %>%
           dplyr::select(-dplyr::any_of(ignore_antibods))
       }
-    }, tube = fcs$filt$tubes[stained_tubepos],
+    }, tube = fcs$filt$tubes[stained_tube_position],
     filtobj_lis = fcs$filt$obj$gate_all) %>%
     dplyr::bind_cols()
   return(outp)
