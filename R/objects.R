@@ -60,13 +60,15 @@ new_diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
 #' @param data  List of uniform flowSets constituting different sample aliquots
 #'   ("tubes")
 #' @param metadata A [tibble::tibble()], metadata with one row per data sample
+#' @param PositiveCondition Mostly semantics. The class to be predicted in
+#'   binomial classification
 #'
 #' @return S3 Object of Class diagnFCS
 #' @export
 #'
-diagnFCS <- function(data, metadata) {
+diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
   if (!tibble::is_tibble(metadata)) metadata <- tibble::as_tibble(metadata)
-  new_diagnFCS(data, metadata) %>%
+  new_diagnFCS(data, metadata, PositiveCondition) %>%
     # Fails if markers of respective not homogenous
     create_lookup_matrix() %>%
     validate_diagnFCS()
