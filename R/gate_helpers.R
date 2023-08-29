@@ -437,7 +437,7 @@ create_lookup_matrix <- function(fcs) {
       nam_matrix$key[[1]]
     } else nams
   },
-  fcs$data, names(fcs$data), SIMPLIFY = FALSE) %>%
+  fcs$data, seq_along(fcs$data), SIMPLIFY = FALSE) %>%
     dplyr::bind_rows()
   return(fcs)
   # TODO Check for homgeneity of fluorophore names
