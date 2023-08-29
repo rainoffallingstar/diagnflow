@@ -426,9 +426,16 @@ create_QCbiplots <- function(sample_names, unstained, stained, filtobj,
 create_lookup_matrix <- function(fcs) {
   fcs$lookup_matrix <- mapply(function(fs, tubs) {
     nams <- flowCore::markernames(fs)
-    if (typeof(nams) == "list")
-      stop("Inconsistent marker names for tube ", tubs)
-    else nams
+    if (typeof(nams) == "list"){
+      # lapply flowCore::markernames over fs
+      nam_matrix <- mapply(flowCore::markernames, fs) %>%
+        vctrs::vec_count()
+      # Interpretation is clear, see ?flowCore::markernames
+      warning("Inconsistent marker names for tube ", tubs,
+              "\nValues: ", paste(nam_matrix$key, collapse = " vs. "),
+              "\nCount: ", paste(nam_matrix$count, collapse = " vs. "))
+      nam_matrix$key[[1]]
+    } else nams
   },
   fcs$data, names(fcs$data), SIMPLIFY = FALSE) %>%
     dplyr::bind_rows()
