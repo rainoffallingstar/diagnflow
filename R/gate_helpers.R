@@ -35,12 +35,12 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   . <- "Prevent R CMD CHECK note"
   # Resolve Samples
   chan_x_orig <- chan_x
-  if (!chan_x %in% rownames(lookup_matrix)) {
+  if (!chan_x %in% colnames(fcs$lookup_matrix)) {
     chan_x_orig <- chan_x
     chan_x <- lookup_chan(chan_x, tube_position = tube_pos_stained)
   }
   chan_y_orig <- chan_y
-  if (!chan_y %in% rownames(lookup_matrix)) {
+  if (!chan_y %in% colnames(fcs$lookup_matrix)) {
     chan_y_orig <- chan_y
     chan_y <- lookup_chan(chan_y, tube_position = tube_pos_stained)
   }

@@ -37,7 +37,7 @@ new_diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
     stopifnot("Condition" %in% colnames(metadata))
     metadata <- metadata %>%
       dplyr::mutate(
-        Condition = factor(Condition,
+        Condition = factor(.data$Condition,
                            levels = c(
                              unique(Condition[!Condition == PositiveCondition]),
                              PositiveCondition

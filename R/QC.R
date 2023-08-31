@@ -594,7 +594,7 @@ QC_transf <- function(fcs,
             function(ff) {
               flowTrans::flowTrans(
                 ff, fun_fluor,
-                rownames(lookup_matrix)[!is.na(antibodies)],
+                colnames(fcs$lookup_matrix)[!is.na(antibodies)],
                 n2f = FALSE,
                 parameters.only = FALSE
               )$result
@@ -621,8 +621,8 @@ QC_transf <- function(fcs,
           outp <- flowCore::transform(
             tube,
             flowCore::transformList(
-              from = rownames(lookup_matrix)[!is.na(antibodies)],
-              to = rownames(lookup_matrix)[!is.na(antibodies)],
+              from = colnames(fcs$lookup_matrix)[!is.na(antibodies)],
+              to = colnames(fcs$lookup_matrix)[!is.na(antibodies)],
               tfun = transfun,
               transformationId = fun_fluor
             )
@@ -634,7 +634,7 @@ QC_transf <- function(fcs,
       }
     },
     tube = fcs[[slot_out]],
-    antibodies = as.list(lookup_matrix),
+    antibodies = fcs$lookup_matrix %>% t() %>% as.data.frame() %>% as.list(),
     MoreArgs = list(is_flowtrans = is_flowtrans)
     )
 
@@ -653,7 +653,7 @@ QC_transf <- function(fcs,
       }
       fcs[[slot_out]] <- mapply(function(tube, antibodies) {
         if (any(!is.na(antibodies))) {
-          normalize_channel_names <- rownames(lookup_matrix)[
+          normalize_channel_names <- colnames(fcs$lookup_matrix)[
             antibodies %in% normalize_markers
           ]
           if (verbose) {
@@ -673,7 +673,7 @@ QC_transf <- function(fcs,
         }
       },
       tube = fcs[[slot_out]],
-      antibodies = as.list(lookup_matrix)
+      antibodies = fcs$lookup_matrix %>% t() %>% as.data.frame() %>% as.list()
       )
     }
   }
@@ -772,7 +772,7 @@ QC_outlier <- function(fcs, lower_quantile_scatter = 0,
     }
   },
   tube = fcs[[slot_in]],
-  antibodies = as.list(lookup_matrix)
+  antibodies = fcs$lookup_matrix %>% t() %>% as.data.frame() %>% as.list()
   )
   return(fcs)
 }

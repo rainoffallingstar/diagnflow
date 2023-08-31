@@ -553,7 +553,7 @@ gate <- function(fcs, gate_method = NULL, ...,
       }
 
       # Naming
-      names(fcs$filt$tubes) <- colnames(lookup_matrix)[1:length(fcs$filt$tubes)]
+      names(fcs$filt$tubes) <- 1:length(fcs$filt$tubes)
 
       for (i in 1:length(fcs$filt$tubes)) {
         flowCore::sampleNames(fcs$filt$tubes[[i]]) <-

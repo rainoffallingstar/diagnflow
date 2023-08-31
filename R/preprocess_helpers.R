@@ -83,17 +83,17 @@ apply2ff_gating <- function(fcs, fu,
     if (verbose) message("Applying Gating")
     if (progressbar) {
       pb <- progressr::progressor(
-        steps = sum(!is.na(lookup_matrix)) *
+        steps = sum(!is.na(fcs$lookup_matrix)) *
           length(fcs$filt$tubes) * length(fcs$filt$tubes$tube1)
       )
     }
 
     # Prepare vectors to differentiate unstained and stained tubes
     stained_tube_position <- which(
-      sapply(lookup_matrix, function(co) !all(is.na(co)))
+      sapply(fcs$lookup_matrix %>% t(), function(co) !all(is.na(co)))
     )
     unstained_tube_position <- which(
-      sapply(lookup_matrix, function(co) all(is.na(co)))
+      sapply(fcs$lookup_matrix %>% t(), function(co) all(is.na(co)))
     )
     # Recycle the unstained tubes for the nearest stained tubes
     unstained_ind <- NULL
@@ -158,7 +158,7 @@ apply2ff_gating <- function(fcs, fu,
           antibods[!is.na(antibods) &
                      !antibods %in% ignore_antibods &
                      !antibods %in% names(prevfilts)],
-          rownames(lookup_matrix)[!is.na(antibods) &
+          colnames(fcs$lookup_matrix)[!is.na(antibods) &
                                     !antibods %in% ignore_antibods &
                                     !antibods %in% names(prevfilts)],
           MoreArgs = list(
@@ -172,7 +172,7 @@ apply2ff_gating <- function(fcs, fu,
       tube = fcs$filt$tubes[stained_tube_position],
       control = fcs$filt$tubes[unstained_ind],
       prevfilts = fcs$filt$obj$tubes[stained_tube_position],
-      antibods = as.list(lookup_matrix)[stained_tube_position],
+      antibods = (fcs$lookup_matrix %>% t() %>% as.data.frame() %>% as.list())[stained_tube_position],
       MoreArgs = list(ignore_antibods = ignore_antibods,
                       gatmethod = gatmethod),
       SIMPLIFY = FALSE
