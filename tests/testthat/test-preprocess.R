@@ -11,22 +11,27 @@ fcs <- readRDS("diagnFCS_testdata.RDS") %>%
     if(verbose) message(colnames(ff))
     return(ff)
   }, slot_in = "data")
+fcs <- create_lookup_matrix(fcs)
 
 test_that(
-  "generate_mat - transform_mat produces the expected matrix",
+  "generate_mat produces the expected matrix",
   {
     expect_equal({
-      tmp <- generate_mat(
+      fcs <- generate_mat(
         fcs = fcs,
         directory = tempdir(),
         id = "test", generate_mat_methods = "binning",
         binning_dims = dim, binning_bins = bin, verbose = TRUE,
-        save = FALSE) %>%
-        transform_mat()
-      tmp$mod$train$clean %>%
+        save = FALSE)
+      fcs$mod$train$raw %>%
         as.matrix() %>%
         as.numeric()
     },
-    matrix(2048, nrow = 110, ncol = 48) %>%
+    matrix(2048, nrow = nrow(fcs$metadata),
+           ncol = (sum(!is.na(fcs$lookup_matrix)) +
+             3*sum(apply(!is.na(fcs$lookup_matrix), 1, any))) *
+             bin) %>%
       as.numeric())
   })
+
+# TODO:  transform_mat() averages redundant columns

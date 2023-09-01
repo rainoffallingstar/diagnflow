@@ -61,12 +61,25 @@ apply2ff <- function(fcs, fu,
         utils::capture.output(utils::str(args))
       )
     }
-    outp <- lapply(fcs[[slot_in]], function(fs, args){
-      mapply(function(ff, args){
+    # TODO Also include FSC / SSC
+    outp <- mapply(function(fs, antibods, fu, args, chans){
+      tib <- mapply(function(ff, fu, args, chans, antibods){
+        ff <- ff[, c(colnames(ff)[grep("(SSC|FSC)", colnames(ff))],
+                     chans[!is.na(antibods)])]
+        colnames(ff) <- c(colnames(ff)[grep("(SSC|FSC)", colnames(ff))],
+                          antibods[!is.na(antibods)])
         rlang::exec(fu, ff, !!!args)
-      }, fs, MoreArgs = list(args = args), SIMPLIFY = TRUE) %>%
-        as.numeric()
-    }, args = args)
+      }, fs, MoreArgs = list(fu = fu, args = args,
+                             chans = chans,
+                             antibods = antibods), SIMPLIFY = TRUE) %>%
+        t() %>% tibble::as_tibble()
+    }, fcs[[slot_in]][fcs$lookup_matrix %>% is.na() %>% apply(1, all)],
+    antibods = as.list(as.data.frame(t(fcs$lookup_matrix[
+      !fcs$lookup_matrix %>% is.na() %>% apply(1, all),]))),
+    MoreArgs = list(fu = fu,
+                    args = args,
+                    chans = colnames(fcs$lookup_matrix)),
+    SIMPLIFY = FALSE)
     return(outp)
   }
 }

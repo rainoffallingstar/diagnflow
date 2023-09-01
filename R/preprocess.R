@@ -369,7 +369,9 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     }) %>%
       # TODO Manage multiple methods by appending the method to the column names
       # For now this is not necessary as apply2ff_metrics prepends the used metric / metrics
-      dplyr::bind_cols()
+      dplyr::bind_cols(.name_repair = "unique_quiet") %>%
+      sapply(as.numeric) %>%
+      tibble::as_tibble()
 
     if (save) {
       saveRDS(
@@ -402,7 +404,6 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
 #'   functions in generate_mat_methods, TODO
 #' @param verbose logical(1), Should the function output progress messages
 #' @param dummy Generate Dummy variables Y/N
-#' @param backbone_markers Generate mean over specified backbone markers = columns
 #'
 #' @return A diagnFCS object with the matrix clean in the slot $mod$train
 #' @export
@@ -410,25 +411,34 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
                           transform_methods = NULL,
                           dummy = TRUE,
                           ...,
-                          filt = FALSE, backbone_markers = "CD20",
+                          filt = FALSE,
                           own_functions = FALSE,
                           verbose = FALSE) {
   . <- "Prevent R CMD CHECK Note"
-  fcs$mod$train$clean <- fcs$mod$train$raw %>%
-    dplyr::rename_with(~gsub("[^_]*_", "", .x))
+  fcs$mod$train$clean <- fcs$mod$train$raw
 
   # Relying on vctrs::vec_as_names grammar here
   if(any(grepl("\\.{3}\\d+$", colnames(fcs$mod$train$clean)))){
+    actual_column_names <- gsub("\\.{3}\\d+$", "",
+                                colnames(fcs$mod$train$clean))
+    backbone_markers <- actual_column_names[
+      duplicated(actual_column_names)] %>%
+      unique()
+    tmp_unduplicated <- fcs$mod$train$clean %>%
+      dplyr::select(-dplyr::contains(paste0(backbone_markers, ".")))
     for(backbone_mark in backbone_markers){
-    fcs$mod$train$clean <- fcs$mod$train$clean %>%
-      dplyr::select(-dplyr::contains(paste0(backbone_mark, "..."))) %>%
-      dplyr::bind_cols(
-        fcs$mod$train$clean %>%
-          dplyr::rowwise() %>%
-          dplyr::summarise(!!backbone_mark :=
-                             mean(dplyr::c_across(
-                               dplyr::contains(paste0(backbone_mark, "..."))))))
-  }}
+      tmp_unduplicated <- tmp_unduplicated %>%
+        dplyr::bind_cols(
+          fcs$mod$train$clean %>%
+            dplyr::select(dplyr::contains(paste0(backbone_mark, "."))) %>%
+            dplyr::rowwise() %>%
+            dplyr::summarise(!!backbone_mark :=
+                               mean(dplyr::c_across(dplyr::everything()))))
+    }
+    fcs$mod$train$clean <- tmp_unduplicated
+  }
+
+
 
   if (filt) {
     if (verbose) message("Appending gating metadata to matrix")
@@ -477,7 +487,8 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
     # Lambda.Kappa.squ = (Lambda.n - Kappa.n)^2,
   }
 
-  if(dummy){
+  if(dummy & all(c("CD4", "CD8", "Lambda", "Kappa") %in%
+                 colnames(fcs$mod$train$clean))){
     if (verbose) message("Creating dummy variables")
     fcs$mod$train$clean <- fcs$mod$train$clean %>%
       dplyr::mutate( # Dummy Variables
