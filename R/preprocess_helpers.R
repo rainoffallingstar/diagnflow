@@ -54,10 +54,20 @@ apply2ff <- function(fcs, fu,
       ignore_antibods = ignore_antibods
     )
   } else {
-    stop(paste0(
-      "Only application of either use_metrics ",
-      "or use_gating implemented as of now."
-    ))
+    args <- rlang::list2(...)
+    if (verbose) {
+      message(
+        "Passing parameters ",
+        utils::capture.output(utils::str(args))
+      )
+    }
+    outp <- lapply(fcs[[slot_in]], function(fs, args){
+      mapply(function(ff, args){
+        rlang::exec(fu, ff, !!!args)
+      }, fs, MoreArgs = list(args = args), SIMPLIFY = TRUE) %>%
+        as.numeric()
+    }, args = args)
+    return(outp)
   }
 }
 #' @describeIn apply2ff apply2ff_gating
@@ -141,8 +151,8 @@ apply2ff_gating <- function(fcs, fu,
                 # Return FilterObject
                 # Using rlang::exec to use quasi-quotation of channel name
                 return(rlang::exec(flowCore::rectangleGate,
-                            filterId = antibod,
-                            !!chan := c(filt_thresh, Inf))
+                                   filterId = antibod,
+                                   !!chan := c(filt_thresh, Inf))
                 )
               }
             },
@@ -159,8 +169,8 @@ apply2ff_gating <- function(fcs, fu,
                      !antibods %in% ignore_antibods &
                      !antibods %in% names(prevfilts)],
           colnames(fcs$lookup_matrix)[!is.na(antibods) &
-                                    !antibods %in% ignore_antibods &
-                                    !antibods %in% names(prevfilts)],
+                                        !antibods %in% ignore_antibods &
+                                        !antibods %in% names(prevfilts)],
           MoreArgs = list(
             tube = tube,
             control = control,
@@ -412,7 +422,7 @@ apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
 #' it in conjunction with `fsApply(use.exprs = TRUE)`
 #'
 #' @param ff Stained [flowCore::flowFrame]
-#' @param ff2 Unstained [flowCore::flowFrame]
+#' @param ff2 For legacy purposes
 #' @param bins Number of bins
 #' @param dims Dimensions of binning, results concatenated if `length(dims) > 1`
 #' @param cut_edges Discard part of the lowest and highest values to handle
@@ -421,7 +431,7 @@ apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
 #' @param verbose logical(1), Should the function print progress messages
 #'
 #' @return A numeric tibble row
-use_binning <- function(ff, ff2,
+use_binning <- function(ff, ff2 = NULL,
                         dims = 1,
                         bins = 10,
                         cut_edges = FALSE,
@@ -455,7 +465,7 @@ use_binning <- function(ff, ff2,
                                 .fns = ~ cut(.x, bins,
                                              ordered_result = TRUE,
                                              labels = 1:bins
-    )))
+                                )))
 
   # 1d: Tally columns, 2d: Tally all combinations of two columns
   lapply(dims, function(dims) {

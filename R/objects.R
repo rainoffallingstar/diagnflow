@@ -39,7 +39,8 @@ new_diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
       dplyr::mutate(
         Condition = factor(.data$Condition,
                            levels = c(
-                             unique(Condition[!Condition == PositiveCondition]),
+                             unique(.data$Condition[!.data$Condition ==
+                                                      PositiveCondition]),
                              PositiveCondition
                            ))
       )
