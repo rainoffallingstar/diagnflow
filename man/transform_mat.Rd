@@ -12,7 +12,6 @@ transform_mat(
   dummy = TRUE,
   ...,
   filt = FALSE,
-  backbone_markers = "CD20",
   own_functions = FALSE,
   verbose = FALSE
 )
@@ -32,8 +31,6 @@ output a matrix, may be a formula, TODO}
 \item{...}{Passed to called methods, TODO}
 
 \item{filt}{Logical(1), Append parameters generated from \code{\link[=gate]{gate()}}?}
-
-\item{backbone_markers}{Generate mean over specified backbone markers = columns}
 
 \item{own_functions}{logical(1), Does the user also provide their own
 functions in generate_mat_methods, TODO}

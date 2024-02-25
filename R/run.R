@@ -53,7 +53,7 @@ run_diagnFlow <- function(fcs,
   # just to simplify the pipeline code
   # redundant with parameter handling in functions
   if (is.null(preprocess_methods)) preprocess_params <- NULL
-  if (is.null(gate_method)) gate_method <- NULL
+  if (is.null(gate_method)) gate_params <- NULL
   if (is.null(generate_mat_methods)) generate_mat_params <- NULL
   if (is.null(classify_method)) classify_params <- NULL
 

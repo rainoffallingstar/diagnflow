@@ -136,9 +136,10 @@ gate <- function(fcs, gate_method = NULL, ...,
       if (verbose) message("-- Creating Filter Object")
       fcs$filt$obj$tubes[[2]]$CD19 <- withCallingHandlers(
         {
-          mapply(function(sample_names, rawdata, data) {
+          mapply(function(sample_names, rawdata, data, lookup_matrix) {
             thresh(
               marker = "CD19",
+              lookup_matrix = lookup_matrix,
               tube_position = 2,
               ...,
               gate_method = gate_method,
@@ -149,7 +150,9 @@ gate <- function(fcs, gate_method = NULL, ...,
           },
           flowCore::sampleNames(fcs$clean[[1]]),
           rawdata = fcs$clean[[1]],
-          data = fcs$clean[[2]], SIMPLIFY = FALSE
+          data = fcs$clean[[2]],
+          MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
+          SIMPLIFY = FALSE
           )
         },
         warning = warn_handler
@@ -223,9 +226,10 @@ gate <- function(fcs, gate_method = NULL, ...,
             lapply(fcs$filt$obj$tubes[[2]]$LC,
                    function(elem) elem[[1]])
           } else {
-            mapply(function(sample_names, rawdata, data) {
+            mapply(function(sample_names, rawdata, data, lookup_matrix) {
               thresh(
                 marker = "Lambda",
+                lookup_matrix = lookup_matrix,
                 tube_position = 2,
                 ...,
                 gate_method = gate_method,
@@ -236,6 +240,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             flowCore::sampleNames(fcs$clean[[1]]),
             rawdata = fcs$clean[[1]],
             data = fcs$filt$tubes[[2]],
+            MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
             SIMPLIFY = FALSE
             )}
         },
@@ -250,9 +255,10 @@ gate <- function(fcs, gate_method = NULL, ...,
               lapply(fcs$filt$obj$tubes[[2]]$LC,
                      function(elem) elem[[3]])
             } else {
-              mapply(function(sample_names, rawdata, data) {
+              mapply(function(sample_names, rawdata, data, lookup_matrix) {
                 thresh(
                   marker = "Kappa",
+                  lookup_matrix = lookup_matrix,
                   tube_position = 2,
                   ...,
                   gate_method = gate_method,
@@ -263,6 +269,7 @@ gate <- function(fcs, gate_method = NULL, ...,
               flowCore::sampleNames(fcs$clean[[1]]),
               rawdata = fcs$clean[[1]],
               data = fcs$filt$tubes[[2]],
+              MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
               SIMPLIFY = FALSE
               )}
           },
@@ -319,9 +326,10 @@ gate <- function(fcs, gate_method = NULL, ...,
       if (verbose) message("-- Creating Filter Object")
       fcs$filt$obj$tubes[[3]]$CD19 <- withCallingHandlers(
         {
-          mapply(function(sample_names, rawdata, data) {
+          mapply(function(sample_names, rawdata, data, lookup_matrix) {
             thresh(
               marker = "CD19",
+              lookup_matrix = lookup_matrix,
               tube_position = 3,
               ...,
               gate_method = gate_method,
@@ -332,7 +340,9 @@ gate <- function(fcs, gate_method = NULL, ...,
           },
           flowCore::sampleNames(fcs$clean[[1]]),
           rawdata = fcs$clean[[1]],
-          data = fcs$clean[[3]], SIMPLIFY = FALSE
+          data = fcs$clean[[3]],
+          MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
+          SIMPLIFY = FALSE
           )
         },
         warning = warn_handler
@@ -341,9 +351,10 @@ gate <- function(fcs, gate_method = NULL, ...,
       fcs$filt$obj$tubes[[3]]$CD3 <-
         withCallingHandlers(
           {
-            mapply(function(sample_names, rawdata, data) {
+            mapply(function(sample_names, rawdata, data, lookup_matrix) {
               thresh(
                 marker = "CD3",
+                lookup_matrix = lookup_matrix,
                 tube_position = 3,
                 ...,
                 gate_method = gate_method,
@@ -355,6 +366,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             flowCore::sampleNames(fcs$clean[[1]]),
             rawdata = fcs$clean[[1]],
             data = fcs$clean[[3]],
+            MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
             SIMPLIFY = FALSE
             )
           },
@@ -418,9 +430,10 @@ gate <- function(fcs, gate_method = NULL, ...,
             lapply(fcs$filt$obj$tubes[[3]]$CD4_CD8,
                    function(elem) elem[[1]])
           } else {
-            mapply(function(sample_names, rawdata, data) {
+            mapply(function(sample_names, rawdata, data, lookup_matrix) {
               thresh(
                 marker = "CD4",
+                lookup_matrix = lookup_matrix,
                 tube_position = 3,
                 ...,
                 gate_method = gate_method,
@@ -431,6 +444,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             flowCore::sampleNames(fcs$clean[[1]]),
             rawdata = fcs$clean[[1]],
             data = fcs$filt$tubes[[3]],
+            MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
             SIMPLIFY = FALSE
             )}
         },
@@ -446,9 +460,10 @@ gate <- function(fcs, gate_method = NULL, ...,
             lapply(fcs$filt$obj$tubes[[3]]$CD4_CD8,
                    function(elem) elem[[3]])
           } else {
-            mapply(function(sample_names, rawdata, data) {
+            mapply(function(sample_names, rawdata, data, lookup_matrix) {
               thresh(
                 marker = "CD8",
+                lookup_matrix = lookup_matrix,
                 tube_position = 3,
                 ...,
                 gate_method = gate_method,
@@ -460,6 +475,7 @@ gate <- function(fcs, gate_method = NULL, ...,
             flowCore::sampleNames(fcs$clean[[1]]),
             rawdata = fcs$clean[[1]],
             data = fcs$filt$tubes[[3]],
+            MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
             SIMPLIFY = FALSE
             )}
         },
@@ -514,9 +530,10 @@ gate <- function(fcs, gate_method = NULL, ...,
           if (verbose) message("-- Creating Filter Object")
           fcs$filt$obj$tubes[[j]]$CD19 <- withCallingHandlers(
             {
-              mapply(function(sample_names, rawdata, data) {
+              mapply(function(sample_names, rawdata, data, lookup_matrix) {
                 thresh(
                   marker = "CD19",
+                  lookup_matrix = lookup_matrix,
                   tube_position = j,
                   ...,
                   gate_method = gate_method,
@@ -528,6 +545,7 @@ gate <- function(fcs, gate_method = NULL, ...,
               flowCore::sampleNames(fcs$clean[[4]]),
               rawdata = fcs$clean[[4]],
               data = fcs$clean[[j]],
+              MoreArgs = list(lookup_matrix = fcs$lookup_matrix),
               SIMPLIFY = FALSE
               )
             },
