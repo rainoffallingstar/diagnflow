@@ -17,6 +17,7 @@
 #' @param generate_mat_methods One or multiple feature extraction methods,
 #'   passed to `generate_mat()`
 #' @param generate_mat_params Passed to `generate_mat(...)`
+#' @param transform_mat_params Passed to `transform_mat(...)`
 #' @param classify_method Binary Classification Method, passed to `model()`
 #' @param classify_params Passed to `classify(...)`
 #' @param id_prefix Affixed to newly generated `id` if id not specified
@@ -44,6 +45,7 @@ run_diagnFlow <- function(fcs,
                           gate_method = NULL, gate_params = NULL,
                           generate_mat_methods = NULL,
                           generate_mat_params = NULL,
+                          transform_mat_params = NULL,
                           classify_method = NULL, classify_params = NULL,
                           id_prefix = NULL, id = NULL, id_suffix = NULL,
                           verbose = TRUE, progressbar = TRUE,
@@ -144,8 +146,7 @@ run_diagnFlow <- function(fcs,
         verbose = verbose, progressbar = progressbar,
         load = load, save = save
       ) %>%
-        transform_mat(filt = (!is.null(gate_method) & filt),
-                      dummy = dummy, backbone_markers = "CD20")
+        transform_mat(!!!transform_mat_params)
 
       if (is.null(classify_method)) {
         if (verbose) {

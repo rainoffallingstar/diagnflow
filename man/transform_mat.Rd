@@ -9,7 +9,9 @@ transform_mat(
   directory = NULL,
   id = NULL,
   transform_methods = NULL,
-  dummy = TRUE,
+  dummy_variable1 = NULL,
+  dummy_operator = NULL,
+  dummy_variable2 = NULL,
   ...,
   filt = FALSE,
   own_functions = FALSE,
@@ -26,7 +28,11 @@ transform_mat(
 \item{transform_methods}{character vector of function names that receive and
 output a matrix, may be a formula, TODO}
 
-\item{dummy}{Generate Dummy variables Y/N}
+\item{dummy_variable1}{Character vector,}
+
+\item{dummy_operator}{Character vector, possible elements: "log", "sum"}
+
+\item{dummy_variable2}{Chracter vector.}
 
 \item{...}{Passed to called methods, TODO}
 
