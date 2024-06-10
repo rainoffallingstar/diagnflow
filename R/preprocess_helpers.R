@@ -340,8 +340,7 @@ apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
             for (i in seq_along(flowCore::colnames(elem))) {
               if (!flowCore::colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")) {
                 flowCore::colnames(elem)[[i]] <-
-                  desc[namdescs == flowCore::colnames(elem)[[i]]] %>%
-                  gsub("CD45 APC-H7", "CD45", .)
+                  desc[namdescs == flowCore::colnames(elem)[[i]]]
               }
             }
 

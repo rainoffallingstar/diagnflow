@@ -402,14 +402,18 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
 #' @param filt Logical(1), Append parameters generated from [gate()]?
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in generate_mat_methods, TODO
+#' @param dummy_variable1 Character vector,
+#' @param dummy_operator Character vector, possible elements: "log", "sum"
+#' @param dummy_variable2 Chracter vector.
 #' @param verbose logical(1), Should the function output progress messages
-#' @param dummy Generate Dummy variables Y/N
 #'
 #' @return A diagnFCS object with the matrix clean in the slot $mod$train
 #' @export
 transform_mat <- function(fcs, directory = NULL, id = NULL,
                           transform_methods = NULL,
-                          dummy = TRUE,
+                          dummy_variable1 = NULL,
+                          dummy_operator = NULL,
+                          dummy_variable2 = NULL,
                           ...,
                           filt = FALSE,
                           own_functions = FALSE,
@@ -417,88 +421,83 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
   . <- "Prevent R CMD CHECK Note"
   fcs$mod$train$clean <- fcs$mod$train$raw
 
-  # Relying on vctrs::vec_as_names grammar here
-  if(any(grepl("\\.{3}\\d+$", colnames(fcs$mod$train$clean)))){
-    actual_column_names <- gsub("\\.{3}\\d+$", "",
-                                colnames(fcs$mod$train$clean))
-    backbone_markers <- actual_column_names[
-      duplicated(actual_column_names)] %>%
-      unique()
-    tmp_unduplicated <- fcs$mod$train$clean %>%
-      dplyr::select(-dplyr::contains(paste0(backbone_markers, ".")))
-    for(backbone_mark in backbone_markers){
-      tmp_unduplicated <- tmp_unduplicated %>%
-        dplyr::bind_cols(
-          fcs$mod$train$clean %>%
-            dplyr::select(dplyr::contains(paste0(backbone_mark, "."))) %>%
-            dplyr::rowwise() %>%
-            dplyr::summarise(!!backbone_mark :=
-                               mean(dplyr::c_across(dplyr::everything()))))
-    }
-    fcs$mod$train$clean <- tmp_unduplicated
-  }
-
-
-
-  if (filt) {
-    if (verbose) message("Appending gating metadata to matrix")
+  if(!is.null(fcs$filt_amount)){
     fcs$mod$train$clean <- fcs$mod$train$clean %>%
       dplyr::bind_cols(
         fcs$filt$amount %>%
           dplyr::rename_with(function(nam) {
             nam %>%
-              gsub("cd", "CD", .) %>%
+              gsub("^cd", "^CD", .) %>%
               gsub("(^[a-z])", "\\U\\1", ., perl = TRUE) %>%
               paste0(".n")
-          }),
+          })
+      )
+  }
+
+  if(!is.null(fcs$filt_perc)){
+    fcs$mod$train$clean <- fcs$mod$train$clean %>%
+      dplyr::bind_cols(
         fcs$filt$perc %>%
           dplyr::rename_with(function(nam) {
             nam %>%
-              gsub("cd", "CD", .) %>%
+              gsub("^cd", "^CD", .) %>%
               gsub("(^[a-z])", "\\U\\1", ., perl = TRUE) %>%
               paste0(".perc")
           })
-      ) %>%
-      dplyr::mutate( # Dummy Variables
-        # CD4-CD8-Ratio
-        CD4.CD8.n = (.data$CD4.n + 1) / (.data$CD8.n + 1),
-        # Lambda-Kappa-Ratio
-        Lambda.Kappa.n = log(abs(.data$Lambda.n - .data$Kappa.n) + 1),
-        # Lambda+Kappa (Light Chain Expression)
-        LambdaPKappa.n = .data$Lambda.n + .data$Kappa.n
       )
-
-    # # Lambda-Kappa-Diff. (Light Chain Restriction)
-    # Lambda.Kappa.abs = abs(Lambda.n - Kappa.n),
-    # # Lambda-Kappa-Ratio (Light Chain Restriction)
-    # Lambda.Kappa.log = abs(log(Lambda.n + 1) - log(Kappa.n + 1)))
-
-    # # CD4-CD8-Ratio
-    # CD4.CD8.log = log(CD4.n + 1) - log(CD8.n + 1),
-    # # Lambda*Kappa (Light Chain Expression)
-    # LambdaXKappa = Lambda.n * Kappa.n,
-    # # Log Lambda*Kappa (Light Chain Expression)
-    # LambdaXKappa.log = log(LambdaXKappa + 1),
-
-    # # Log Lambda+Kappa (Light Chain Expression)
-    # LambdaPKappa.log = log(LambdaPKappa + 1),
-
-    # # Lambda-Kappa-Diff. (Light Chain Restriction)
-    # Lambda.Kappa.squ = (Lambda.n - Kappa.n)^2,
   }
 
-  if(dummy & all(c("CD4", "CD8", "Lambda", "Kappa") %in%
-                 colnames(fcs$mod$train$clean))){
+
+  if(!is.null(dummy_variable1) &
+     !is.null(dummy_operator) &
+     !is.null(dummy_variable2)){
     if (verbose) message("Creating dummy variables")
-    fcs$mod$train$clean <- fcs$mod$train$clean %>%
-      dplyr::mutate( # Dummy Variables
-        # CD4-CD8-Ratio
-        CD4.CD8 = (.data$CD4 + 1) / (.data$CD8 + 1),
-        # Lambda-Kappa-Ratio
-        Lambda.Kappa = log(abs(.data$Lambda - .data$Kappa) + 1e3),
-        # Lambda+Kappa (Light Chain Expression)
-        LambdaPKappa = .data$Lambda + .data$Kappa
-      )}
+
+    stopifnot(length(dummy_variable1) == length(dummy_operator),
+              length(dummy_variable1) == length(dummy_variable2))
+    stopifnot(is.character(dummy_variable1),
+              is.character(dummy_operator),
+              is.character(dummy_variable2))
+
+    antibodies <- gsub(
+      "^[a-zA-Z]*_", "",
+      colnames(fcs$mod$train$clean))
+    metrics <- regmatches(colnames(fcs$mod$train$clean),
+                          regexpr("(^[a-zA-Z]*_)",
+                                  colnames(fcs$mod$train$clean)))
+
+    stopifnot(dummy_variable1 %in% antibodies,
+              dummy_variable2 %in% antibodies)
+    stopifnot(dummy_operator %in% c("log", "sum"))
+
+    colnam_dummy <-
+      paste(paste0(metr, dummy_operator),
+            dummy_variable1,
+            dummy_variable2, sep = "_")
+
+    if("log" %in% dummy_operator){
+      dummy_log <-
+        mapply(function(var1, var2){
+          abs(log(fcs$mod$train$raw[metrics == metr & var1 == antibodies] /
+                    (fcs$mod$train$raw[metrics == metr & var2 == antibodies] +
+                    1e-10)))
+        }, dummy_variable1[dummy_operator == "log"],
+        dummy_variable2[dummy_operator == "log"]) %>% as.data.frame()
+      colnames(dummy_log) <- colnam_dummy[dummy_operator == "log"]
+      fcs$mod$train$clean <- fcs$mod$train$clean %>%
+        dplyr::bind_cols(dummy_log)}
+
+    if("sum" %in% dummy_operator){
+      dummy_sum <-
+        mapply(function(var1, var2){
+          fcs$mod$train$raw[metrics == metr & var1 == antibodies] +
+            fcs$mod$train$raw[metrics == metr & var2 == antibodies]
+        }, dummy_variable1[dummy_operator == "sum"],
+        dummy_variable2[dummy_operator == "sum"]) %>% as.data.frame()
+      colnames(dummy_sum) <- colnam_dummy[dummy_operator == "sum"]
+      fcs$mod$train$clean <- fcs$mod$train$clean %>%
+        dplyr::bind_cols(dummy_sum)}
+  }
 
   return(fcs)
 }
