@@ -145,8 +145,13 @@ run_diagnFlow <- function(fcs,
         slot_in = generate_mat_slot_in,
         verbose = verbose, progressbar = progressbar,
         load = load, save = save
-      ) %>%
-        transform_mat(!!!transform_mat_params)
+      )
+
+      fcs <- rlang::exec(
+        .fn = transform_mat,
+        fcs = fcs,
+        !!!transform_mat_params,
+        verbose = verbose)
 
       if (is.null(classify_method)) {
         if (verbose) {

@@ -12,6 +12,7 @@ run_diagnFlow(
   gate_params = NULL,
   generate_mat_methods = NULL,
   generate_mat_params = NULL,
+  transform_mat_params = NULL,
   classify_method = NULL,
   classify_params = NULL,
   id_prefix = NULL,
@@ -46,6 +47,8 @@ quantile, mindens, mindens2; defaults to NULL which corresponds to none}
 passed to \code{generate_mat()}}
 
 \item{generate_mat_params}{Passed to \code{generate_mat(...)}}
+
+\item{transform_mat_params}{Passed to \code{transform_mat(...)}}
 
 \item{classify_method}{Binary Classification Method, passed to \code{model()}}
 

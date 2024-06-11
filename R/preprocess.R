@@ -399,7 +399,6 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
 #' @param transform_methods character vector of function names that receive and
 #'   output a matrix, may be a formula, TODO
 #' @param ... Passed to called methods, TODO
-#' @param filt Logical(1), Append parameters generated from [gate()]?
 #' @param own_functions logical(1), Does the user also provide their own
 #'   functions in generate_mat_methods, TODO
 #' @param dummy_variable1 Character vector,
@@ -415,7 +414,6 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
                           dummy_operator = NULL,
                           dummy_variable2 = NULL,
                           ...,
-                          filt = FALSE,
                           own_functions = FALSE,
                           verbose = FALSE) {
   . <- "Prevent R CMD CHECK Note"
