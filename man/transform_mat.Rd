@@ -13,7 +13,6 @@ transform_mat(
   dummy_operator = NULL,
   dummy_variable2 = NULL,
   ...,
-  filt = FALSE,
   own_functions = FALSE,
   verbose = FALSE
 )
@@ -35,8 +34,6 @@ output a matrix, may be a formula, TODO}
 \item{dummy_variable2}{Chracter vector.}
 
 \item{...}{Passed to called methods, TODO}
-
-\item{filt}{Logical(1), Append parameters generated from \code{\link[=gate]{gate()}}?}
 
 \item{own_functions}{logical(1), Does the user also provide their own
 functions in generate_mat_methods, TODO}

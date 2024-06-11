@@ -460,41 +460,44 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
     antibodies <- gsub(
       "^[a-zA-Z]*_", "",
       colnames(fcs$mod$train$clean))
-    metrics <- regmatches(colnames(fcs$mod$train$clean),
-                          regexpr("(^[a-zA-Z]*_)",
-                                  colnames(fcs$mod$train$clean)))
-
     stopifnot(dummy_variable1 %in% antibodies,
               dummy_variable2 %in% antibodies)
     stopifnot(dummy_operator %in% c("log", "sum"))
 
-    colnam_dummy <-
-      paste(paste0(metr, dummy_operator),
-            dummy_variable1,
-            dummy_variable2, sep = "_")
 
-    if("log" %in% dummy_operator){
-      dummy_log <-
-        mapply(function(var1, var2){
-          abs(log(fcs$mod$train$raw[metrics == metr & var1 == antibodies] /
-                    (fcs$mod$train$raw[metrics == metr & var2 == antibodies] +
-                    1e-10)))
-        }, dummy_variable1[dummy_operator == "log"],
-        dummy_variable2[dummy_operator == "log"]) %>% as.data.frame()
-      colnames(dummy_log) <- colnam_dummy[dummy_operator == "log"]
-      fcs$mod$train$clean <- fcs$mod$train$clean %>%
-        dplyr::bind_cols(dummy_log)}
+    metrics <- regmatches(colnames(fcs$mod$train$clean),
+                          regexpr("(^[a-zA-Z]*_)",
+                                  colnames(fcs$mod$train$clean)))
 
-    if("sum" %in% dummy_operator){
-      dummy_sum <-
-        mapply(function(var1, var2){
-          fcs$mod$train$raw[metrics == metr & var1 == antibodies] +
-            fcs$mod$train$raw[metrics == metr & var2 == antibodies]
-        }, dummy_variable1[dummy_operator == "sum"],
-        dummy_variable2[dummy_operator == "sum"]) %>% as.data.frame()
-      colnames(dummy_sum) <- colnam_dummy[dummy_operator == "sum"]
-      fcs$mod$train$clean <- fcs$mod$train$clean %>%
-        dplyr::bind_cols(dummy_sum)}
+    for(metr in unique(metrics)){
+      colnam_dummy <-
+        paste(paste0(metr, dummy_operator),
+              dummy_variable1,
+              dummy_variable2, sep = "_")
+
+      if("log" %in% dummy_operator){
+        dummy_log <-
+          mapply(function(var1, var2){
+            abs(log(fcs$mod$train$raw[metrics == metr & var1 == antibodies] /
+                      (fcs$mod$train$raw[metrics == metr & var2 == antibodies] +
+                         1e-10)))
+          }, dummy_variable1[dummy_operator == "log"],
+          dummy_variable2[dummy_operator == "log"]) %>% as.data.frame()
+        colnames(dummy_log) <- colnam_dummy[dummy_operator == "log"]
+        fcs$mod$train$clean <- fcs$mod$train$clean %>%
+          dplyr::bind_cols(dummy_log)}
+
+      if("sum" %in% dummy_operator){
+        dummy_sum <-
+          mapply(function(var1, var2){
+            fcs$mod$train$raw[metrics == metr & var1 == antibodies] +
+              fcs$mod$train$raw[metrics == metr & var2 == antibodies]
+          }, dummy_variable1[dummy_operator == "sum"],
+          dummy_variable2[dummy_operator == "sum"]) %>% as.data.frame()
+        colnames(dummy_sum) <- colnam_dummy[dummy_operator == "sum"]
+        fcs$mod$train$clean <- fcs$mod$train$clean %>%
+          dplyr::bind_cols(dummy_sum)}
+    }
   }
 
   return(fcs)
