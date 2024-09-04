@@ -370,8 +370,8 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
       # TODO Manage multiple methods by appending the method to the column names
       # For now this is not necessary as apply2ff_metrics prepends the used metric / metrics
       dplyr::bind_cols(.name_repair = "unique_quiet") %>%
-      sapply(as.numeric) %>%
-      tibble::as_tibble()
+      tibble::as_tibble() %>%
+      dplyr::mutate(dplyr::across(dplyr::everything(), as.numeric))
 
     if (save) {
       saveRDS(
