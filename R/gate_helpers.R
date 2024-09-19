@@ -433,13 +433,20 @@ create_lookup_matrix <- function(fcs) {
     nams <- flowCore::markernames(fs)
     if (typeof(nams) == "list"){
       # lapply flowCore::markernames over fs
-      nam_matrix <- mapply(flowCore::markernames, fs) %>%
+      nam_matrix <- mapply(flowCore::markernames, fs) %>% t() %>%
         vctrs::vec_count()
       # Interpretation is clear, see ?flowCore::markernames
-      warning("Inconsistent marker names for tube ", tubs,
-              "\nValues: ", paste(nam_matrix$key, collapse = " vs. "),
-              "\nCount: ", paste(nam_matrix$count, collapse = " vs. "))
-      nam_matrix$key[[1]]
+      different_logic <- apply(
+        as.data.frame(nam_matrix$key)[2:nrow(nam_matrix$key),], 1,
+        function(ro) ro != nam_matrix$key[1,]) %>%
+        apply(1, any)
+      different_char <- as.data.frame(nam_matrix$key)[,different_logic] %>%
+        apply(2, paste, collapse = " vs. ")
+      warning(
+        "Inconsistent marker names for tube ", tubs,
+        "\nConflicting Values: ", paste(different_char, collapse = " and "),
+        "\nCount: ", paste0(nam_matrix$count, collapse = " vs. "))
+      nam_matrix$key[,1]
     } else nams
   },
   fcs$data, seq_along(fcs$data), SIMPLIFY = FALSE) %>%
