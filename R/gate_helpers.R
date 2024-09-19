@@ -441,12 +441,13 @@ create_lookup_matrix <- function(fcs) {
         function(ro) ro != nam_matrix$key[1,]) %>%
         apply(1, any)
       different_char <- as.data.frame(nam_matrix$key)[,different_logic] %>%
+        as.data.frame() %>%
         apply(2, paste, collapse = " vs. ")
       warning(
         "Inconsistent marker names for tube ", tubs,
         "\nConflicting Values: ", paste(different_char, collapse = " and "),
-        "\nCount: ", paste0(nam_matrix$count, collapse = " vs. "))
-      nam_matrix$key[,1]
+        "\nCount: ", paste0(nam_matrix$count, sep = " vs. "))
+      nam_matrix$key[1,]
     } else nams
   },
   fcs$data, seq_along(fcs$data), SIMPLIFY = FALSE) %>%
