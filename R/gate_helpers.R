@@ -439,7 +439,7 @@ create_lookup_matrix <- function(fcs) {
           dplyr::mutate(
             dplyr::across(
               dplyr::everything(),
-              function(val) ifelse(is.na(val), "None", val)))
+              function(val) ifelse(is.na(val), "NA", val)))
       } else {
         marker_list <- t(marker_list)
       }
@@ -458,7 +458,7 @@ create_lookup_matrix <- function(fcs) {
         "Inconsistent marker names for tube ", tubs,
         "\nConflicting Values: ", paste(different_char, collapse = " / "),
         "\nCount: ", paste0(nam_matrix$count, collapse = " vs. "))
-      nam_matrix$key[1,]
+      nam_matrix$key[1,] %>% dplyr::na_if("NA")
     } else nams
   },
   fcs$data, seq_along(fcs$data), SIMPLIFY = FALSE) %>%
