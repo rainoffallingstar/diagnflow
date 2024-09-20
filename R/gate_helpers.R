@@ -458,11 +458,16 @@ create_lookup_matrix <- function(fcs) {
         "Inconsistent marker names for tube ", tubs,
         "\nConflicting Values: ", paste(different_char, collapse = " / "),
         "\nCount: ", paste0(nam_matrix$count, collapse = " vs. "))
-      nam_matrix$key[1,] %>% dplyr::na_if("NA")
+      nam_matrix$key[1,]
     } else nams
   },
   fcs$data, seq_along(fcs$data), SIMPLIFY = FALSE) %>%
-    dplyr::bind_rows()
+    dplyr::bind_rows()%>%
+    dplyr::mutate(
+      dplyr::across(
+        dplyr::everything(),
+        dplyr::na_if, "NA"
+        ))
   return(fcs)
   # TODO Check for homgeneity of fluorophore names
   # TODO Better handling for inconsistent marker names for tubes
