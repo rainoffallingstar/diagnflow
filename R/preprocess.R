@@ -142,6 +142,9 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
 
       if (verbose) message("- Applying QC measures")
       for (command in preprocess_methods) {
+        # BUG: does not work if preprocess_methods is length(1)
+        # This should never occur in practice as compensation doesn't require
+        # parameters
         if (length(QC_param_list[[command]]) == 0) {
           fcs <- rlang::exec(paste0("QC_", command),
                              fcs = fcs, verbose = verbose

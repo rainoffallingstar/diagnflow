@@ -7,10 +7,11 @@
 QC_debris(
   fcs,
   modality = "flowStats::lymphGate",
+  scatter_channels = c("FSC.A", "SSC.A"),
+  ...,
   slot_in = "clean",
   slot_out = "clean",
   verbose = FALSE,
-  ...,
   QC_plots = FALSE,
   output_dir = NULL,
   y_transform = ggcyto::scale_y_flowjo_biexp
@@ -19,16 +20,21 @@ QC_debris(
 \arguments{
 \item{fcs}{diagnFCS file}
 
-\item{modality}{character(1), method to use to gate out debris in FSC.A,
-defaults to flowStats::lymphGate}
+\item{modality}{character(1) with choice of \code{\link[openCyto:gate_mindensity2]{openCyto::gate_mindensity2()}},
+\code{\link[openCyto:gate_mindensity]{openCyto::gate_mindensity()}}, cutoff, \code{\link[flowStats:lymphGate]{flowStats::lymphGate()}},
+\code{\link[openCyto:gate_flowclust_2d]{openCyto::gate_flowclust_2d()}}, method to use to gate out debris in the
+specified channels, defaults to flowStats::lymphGate}
+
+\item{scatter_channels}{character(2), names of forward and side-scatter in
+that order}
+
+\item{...}{Passed to \code{\link[=create_QCfilt]{create_QCfilt()}}}
 
 \item{slot_in}{character(1)}
 
 \item{slot_out}{character(1)}
 
 \item{verbose}{logical(1)}
-
-\item{...}{Passed to \code{\link[=create_QCfilt]{create_QCfilt()}}}
 
 \item{QC_plots}{logical(1)}
 
@@ -41,4 +47,7 @@ diagnFCS file
 }
 \description{
 QC_debris
+}
+\details{
+Additional details...
 }

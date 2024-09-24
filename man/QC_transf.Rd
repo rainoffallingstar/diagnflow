@@ -10,7 +10,7 @@ QC_transf(
   fun_scatter_params = list(),
   discard_ssc_under = 4000,
   discard_fsc_under = 4000,
-  scatter_channels = c("FSC.A", "FSC.H", "SSC.A"),
+  scatter_channels = c("FSC.A", "SSC.A", "FSC.H"),
   fun_fluor = NULL,
   fun_fluor_params = list(),
   normalise_scatter = FALSE,
