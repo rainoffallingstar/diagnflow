@@ -12,8 +12,7 @@ Hyperparameter Tuning setup.
 
 ## Installation
 
-You can install the (eventually) released version of diagnFlow from
-`github` with:
+You can install the released version of diagnFlow from this git repository with:
 
 ``` r
 install.packages("remotes")
