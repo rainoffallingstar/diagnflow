@@ -8,6 +8,7 @@ run_diagnFlow(
   fcs,
   preprocess_methods = NULL,
   preprocess_params = NULL,
+  custom_gate_wrapper = "gate_LNdata",
   gate_method = NULL,
   gate_params = NULL,
   generate_mat_methods = NULL,
@@ -37,6 +38,9 @@ run_diagnFlow(
 in that order; defaults to NULL which corresponds to none}
 
 \item{preprocess_params}{Passed to \code{preprocess(...)}}
+
+\item{custom_gate_wrapper}{The name of your gating function structured
+accordingly to the prototype function gate_LNdata}
 
 \item{gate_method}{One gating method, passed to \code{gate()}; one of none, tail,
 quantile, mindens, mindens2; defaults to NULL which corresponds to none}

@@ -11,6 +11,7 @@ thresh(
   ...,
   rawdata,
   gate_method = "quantile",
+  norm2_fsc_a = "FSC.A",
   data = NULL,
   gaterange = NULL,
   quantiles = NULL

@@ -26,6 +26,7 @@
 #' @export
 create_QCplot <- function(fcs, chan_x, chan_y,
                           tube_pos_unstained, tube_pos_stained,
+                          scatter_channels = c("FSC.A", "FSC.H", "SSC.A"),
                           filter_names = NULL, align_scales = FALSE,
                           transform = TRUE, verbose = FALSE,
                           slot_in = "clean", exclude_n_cells = 0,
@@ -85,7 +86,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
       if (!grepl("mclMultiv", fun_scatter)){
         if(verbose) message("Transforming channels ",
                             paste(c(chan_x, chan_y)[c(chan_x, chan_y) %in%
-                                                      c("FSC.A", "FSC.H", "SSC.A")],
+                                                      scatter_channels],
                                   sep = ", "),
                             " using ", fun_scatter, " to match the gate ",
                             filter_names)
@@ -93,9 +94,9 @@ create_QCplot <- function(fcs, chan_x, chan_y,
           stainedtubes,
           flowCore::transformList(
             from = c(chan_x, chan_y)[c(chan_x, chan_y) %in%
-                                       c("FSC.A", "FSC.H", "SSC.A")],
+                                       scatter_channels],
             to =  c(chan_x, chan_y)[c(chan_x, chan_y) %in%
-                                      c("FSC.A", "FSC.H", "SSC.A")],
+                                      scatter_channels],
             tfun = do.call(fun_scatter, list()),
             transformationId = fun_scatter
           ))
@@ -104,9 +105,9 @@ create_QCplot <- function(fcs, chan_x, chan_y,
             unstainedtubes,
             flowCore::transformList(
               from = c(chan_x, chan_y)[c(chan_x, chan_y) %in%
-                                         c("FSC.A", "FSC.H", "SSC.A")],
+                                         scatter_channels],
               to =  c(chan_x, chan_y)[c(chan_x, chan_y) %in%
-                                        c("FSC.A", "FSC.H", "SSC.A")],
+                                        scatter_channels],
               tfun = do.call(fun_scatter, list()),
               transformationId = fun_scatter
             ))}
@@ -122,7 +123,7 @@ create_QCplot <- function(fcs, chan_x, chan_y,
       if (!grepl("mclMultiv", fun_fluor)){
         if(verbose) message("Transforming channels ",
                             paste(c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
-                                                      c("FSC.A", "FSC.H", "SSC.A")],
+                                                      scatter_channels],
                                   sep = ", "),
                             " using ", fun_fluor, " to match the gate ",
                             filter_names)
@@ -132,9 +133,9 @@ create_QCplot <- function(fcs, chan_x, chan_y,
           stainedtubes,
           flowCore::transformList(
             from = c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
-                                       c("FSC.A", "FSC.H", "SSC.A")],
+                                       scatter_channels],
             to =  c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
-                                      c("FSC.A", "FSC.H", "SSC.A")],
+                                      scatter_channels],
             tfun = do.call(fun_fluor, list()),
             transformationId = fun_fluor
           ))
@@ -143,9 +144,9 @@ create_QCplot <- function(fcs, chan_x, chan_y,
             unstainedtubes,
             flowCore::transformList(
               from = c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
-                                         c("FSC.A", "FSC.H", "SSC.A")],
+                                         scatter_channels],
               to =  c(chan_x, chan_y)[!c(chan_x, chan_y) %in%
-                                        c("FSC.A", "FSC.H", "SSC.A")],
+                                        scatter_channels],
               tfun = do.call(fun_fluor, list()),
               transformationId = fun_fluor
             ))}
@@ -517,6 +518,7 @@ lookup_chan <- function(antibody,
 #' @return rectangleGate for gate_method = "quantile"
 thresh <- function(marker, lookup_matrix, tube_position, ...,
                    rawdata, gate_method = "quantile",
+                   norm2_fsc_a = "FSC.A",
                    data = NULL, gaterange = NULL,
                    quantiles = NULL) {
   # Look up fluorophore for antibody
@@ -542,7 +544,7 @@ thresh <- function(marker, lookup_matrix, tube_position, ...,
                 !!chan := c(filt_thresh, Inf)
     )
   } else if (gate_method == "norm2") {
-    flowStats::norm2Filter(chan, "FSC.A", filterId = marker)
+    flowStats::norm2Filter(chan, norm2_fsc_a, filterId = marker)
   } else if (gate_method == "tail") {
     stop("Not supported in current openCyto version")
     # openCyto::gate_tail(

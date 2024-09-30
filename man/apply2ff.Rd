@@ -11,6 +11,7 @@ apply2ff(
   fu,
   output_dir = NULL,
   ...,
+  scatter_channels = NULL,
   slot_in = "clean",
   verbose = TRUE,
   progressbar = TRUE,
@@ -37,6 +38,7 @@ apply2ff_metrics(
   fu,
   ...,
   slot_in = "clean",
+  scatter_channels = c("FSC.A", "SSC.A"),
   verbose = FALSE,
   progressbar = FALSE
 )
@@ -50,6 +52,8 @@ apply2ff_metrics(
 
 \item{...}{Parameters to function 'fu'}
 
+\item{scatter_channels}{Scatter channels, defaults to \code{grep(FSC|SSC)}}
+
 \item{slot_in}{slot of fcs to use for}
 
 \item{verbose}{logical(1), Should the function print progress messages}
@@ -61,8 +65,6 @@ apply2ff_metrics(
 \item{save}{Save data if \code{output_dir} is not \code{NULL} Y/N}
 
 \item{ignore_antibods}{Backbone antibodies to ignore}
-
-\item{gatmethod}{gating method used in apply2ff_gating}
 }
 \value{
 a numeric matrix

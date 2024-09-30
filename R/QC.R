@@ -301,12 +301,13 @@ QC_sat <- function(fcs, cutoff = 262144 - (1e-3 * 262144),
   ))
 }
 
-singlets <- function(rawdata, quant) {
+singlets <- function(rawdata, quant, fsc_a = "FSC.A",
+                     fsc_h = "FSC.H") {
   # Calculate threshold from raw data
   # We could also use ratio and transform
   ratios <-
-    (flowCore::exprs(rawdata)[, "FSC.A"] -
-       flowCore::exprs(rawdata)[, "FSC.H"])^2
+    (flowCore::exprs(rawdata)[, fsc_a] -
+       flowCore::exprs(rawdata)[, fsc_h])^2
 
   cutoff_doub <- ratios %>%
     stats::quantile(probs = quant, type = 7) %>%
@@ -331,16 +332,19 @@ QC_doub <- function(fcs,
 QC_doub2 <- function(fcs,
                      prediction_level = 0.99,
                      use_sidescatter = FALSE,
+                     sidescatter = "SSC.A",
+                     fsc_a = "FSC.A",
+                     fsc_h = "FSC.H",
                      slot_in = "clean",
                      slot_out = "clean") {
   # Use sidescatter for gate_singlet call?
-  if (use_sidescatter) {
+  if (!use_sidescatter) {
     use_sidescatter <- NULL
   } else {
-    use_sidescatter <- "SSC.A"
+    use_sidescatter <- sidescatter
   }
   # Workflow
-  fcs <- create_QCfilt(fcs, flowStats::gate_singlet, "FSC.A", "FSC.H",
+  fcs <- create_QCfilt(fcs, flowStats::gate_singlet, fsc_a, fsc_h,
                        sidescatter = use_sidescatter,
                        prediction_level = prediction_level,
                        slot_in = slot_in,

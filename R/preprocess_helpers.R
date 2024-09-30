@@ -11,16 +11,16 @@
 #' @param slot_in slot of fcs to use for
 #' @param verbose logical(1), Should the function print progress messages
 #' @param output_dir Where to load / save intermediate steps
+#' @param scatter_channels Scatter channels, defaults to `grep(FSC|SSC)`
 #' @param load Load data if available Y/N
 #' @param save Save data if `output_dir` is not `NULL` Y/N
 #' @param progressbar logical(1), Display progressbar Y/N
 #' @param ignore_antibods Backbone antibodies to ignore
-#' @param gatmethod gating method used in apply2ff_gating
 #'
 #' @name apply2ff
 apply2ff <- function(fcs, fu,
                      output_dir = NULL,
-                     ...,
+                     ..., scatter_channels = NULL,
                      slot_in = "clean",
                      verbose = TRUE, progressbar = TRUE,
                      load = FALSE, save = FALSE,
@@ -63,9 +63,12 @@ apply2ff <- function(fcs, fu,
     }
     outp <- mapply(function(fs, antibods, fu, args, chans){
       tib <- mapply(function(ff, fu, args, chans, antibods){
-        ff <- ff[, c(colnames(ff)[grep("(SSC|FSC)", colnames(ff))],
+        if(is.null(scatter_channels)){
+          scatter_channels <- grep("(SSC|FSC)", colnames(ff))
+            }
+        ff <- ff[, c(colnames(ff)[scatter_channels],
                      chans[!is.na(antibods)])]
-        colnames(ff) <- c(colnames(ff)[grep("(SSC|FSC)", colnames(ff))],
+        colnames(ff) <- c(colnames(ff)[scatter_channels],
                           antibods[!is.na(antibods)])
         rlang::exec(fu, ff, !!!args)
       }, fs, MoreArgs = list(fu = fu, args = args,
@@ -230,6 +233,7 @@ apply2ff_gating <- function(fcs, fu,
 }
 #' @describeIn apply2ff apply2ff_metrics
 apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
+                             scatter_channels = c("FSC.A", "SSC.A"),
                              verbose = FALSE, progressbar = FALSE) {
   . <- "Prevent R CMD CHECK Note"
 
@@ -324,18 +328,16 @@ apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
           tibs <- future.apply::future_mapply(function(elem, elem2,
                                                        desc, namdescs,
                                                        verbose) {
-            # Choose channels of interest: FSC.A, SSC.A and
-            # channels with a non-NA description
-            # TODO replace hard-coded choice of FSC.A, SSC.A by parameter in
-            # apply2ff
-            elem <- elem[, namdescs %in% c("FSC.A", "SSC.A") |
+            # Choose channels of interest: scatter channels and
+            # channels with a non-NA description (= stained)
+            elem <- elem[, namdescs %in% scatter_channels |
                            !is.na(desc)]
-            elem2 <- elem2[, namdescs %in% c("FSC.A", "SSC.A") |
+            elem2 <- elem2[, namdescs %in% scatter_channels |
                              !is.na(desc)]
 
             # Rename channels with non-NA description
             for (i in seq_along(flowCore::colnames(elem))) {
-              if (!flowCore::colnames(elem)[[i]] %in% c("FSC.A", "SSC.A")) {
+              if (!flowCore::colnames(elem)[[i]] %in% scatter_channels) {
                 flowCore::colnames(elem)[[i]] <-
                   desc[namdescs == flowCore::colnames(elem)[[i]]]
               }

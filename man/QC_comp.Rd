@@ -7,7 +7,7 @@
 QC_comp(fcs, slot_in = "data", slot_out = "clean", verbose = FALSE)
 }
 \arguments{
-\item{fcs}{diagnFSC object}
+\item{fcs}{diagnFCS object}
 
 \item{slot_in}{Slot with data to compensate}
 
@@ -16,7 +16,7 @@ QC_comp(fcs, slot_in = "data", slot_out = "clean", verbose = FALSE)
 \item{verbose}{Should the function print progress messages?}
 }
 \value{
-a diagnFSC object
+a diagnFCS object
 }
 \description{
 Simple \code{\link[flowCore:compensation-class]{flowCore::compensate()}} wrapper for diagnFCS objects

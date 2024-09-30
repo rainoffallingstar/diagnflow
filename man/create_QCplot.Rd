@@ -10,6 +10,7 @@ create_QCplot(
   chan_y,
   tube_pos_unstained,
   tube_pos_stained,
+  scatter_channels = c("FSC.A", "FSC.H", "SSC.A"),
   filter_names = NULL,
   align_scales = FALSE,
   transform = TRUE,
