@@ -5,5 +5,4 @@ test_that("new_diagnFCS generates a valid diagnFCS object", {
     diagnFCS(fcs$data, fcs$metadata)
     , "diagnFCS"
   )
-  # TODO Test out error conditions in validate_diagnFCS
 })

@@ -1,5 +1,4 @@
 # Create test data analogue to test-model_helpers.R
-# TODO Also test multinomial here
 
 fcs <- new_diagnFCS(data = NULL,
                     metadata = tibble::tibble(
@@ -32,10 +31,3 @@ test_that("The classify, visualize_glmnet, score_cv works with simple test data"
   # Does score_cv work as intended?
   expect_gt(mean(score_cv(outp)$auc), 0.95)
 })
-
-
-# TODO Test score_cv
-
-# TODO Test visualize_cv
-
-# TODO Test visualize_glmnet

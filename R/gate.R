@@ -1,4 +1,4 @@
-#' Wrapper for various flow cytometry gating functions
+#' Prototype for your own gating function
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
 #' @param gate_method Gating Function evaluated by [thresh()]
@@ -27,7 +27,7 @@
 #'
 #' @return diagnFCS object
 #' @export
-gate <- function(fcs, gate_method = NULL, ...,
+gate_LNdata <- function(fcs, gate_method = NULL, ...,
                  directory = NULL, id = NULL,
                  return_ident = FALSE, quadgate_fun = NULL,
                  verbose = TRUE, progressbar = FALSE,

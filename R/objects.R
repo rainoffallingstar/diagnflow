@@ -93,14 +93,13 @@ validate_diagnFCS <- function(objec) {
   if (!all(sapply(objec$data, function(clas) class(clas) == "flowSet"))) {
     stop("Non-flowSet elements in data slot")
   }
-  # TODO Check if fluorphores in lookup_matrix correspond to names(ff)
   return(objec)
 }
 
 #' @method print diagnFCS
 #' @export
 print.diagnFCS <- function(x, ...) {
-  # Weirdly roxygen2 doesn't recognise this as a method, which makes the
+  # Bug in roxygen2 makes it not recognise this as a method, which makes the
   # explicit @method necessary
   attri <- attributes(x)
   message(

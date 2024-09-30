@@ -33,5 +33,3 @@ test_that(
              bin) %>%
       as.numeric())
   })
-
-# TODO:  transform_mat() averages redundant columns

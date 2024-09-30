@@ -44,8 +44,6 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
   stopifnot(length(verbose) == 1 && is.logical(verbose))
   stopifnot(length(own_functions) == 1 && is.logical(own_functions))
 
-  # TODO only allow QC function names that don't break regex
-
   # QC functions should exist
   if(is.null(preprocess_methods)){
     preprocess_methods <- "none"
@@ -69,13 +67,10 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
 
   # Evaluate and store ... arguments
   QC_parameters <- rlang::list2(...)
-  # better solved in evaluate_grid
-  # TODO resolve redundant structure
   QC_param_list <- sapply(preprocess_methods, function(nam) {
     params <- QC_parameters[
       stringr::str_detect(names(QC_parameters), paste0("^", nam))
     ]
-    # Value Handling for length(params) == 0 necessary?
     names(params) <- stringr::str_replace(
       names(params),
       paste0("^", nam, "_"),
@@ -116,10 +111,6 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
   output_dir <- file.path(fcs$dir, fcs$id$preprocess)
   if (save & !dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
 
-  # -----------------------------------------
-  # TODO
-  # -----------------------------------------
-  # fcs$filt <- list()
   if (preprocess_methods[1] != "none") {
     if (verbose) {
       message(
@@ -327,13 +318,10 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     # Passed parameters
     # Evaluate and store ... arguments
     use_parameters <- rlang::list2(...)
-    # better solved in evaluate_grid
-    # TODO resolve redundant structure
     use_param_list <- lapply(generate_mat_methods, function(nam) {
       params <- use_parameters[
         stringr::str_detect(names(use_parameters), paste0("^", nam))
       ]
-      # Value Handling for length(params) == 0 necessary?
       names(params) <- stringr::str_replace(
         names(params),
         paste0("^", nam, "_"),
@@ -344,7 +332,6 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     names(use_param_list) <- generate_mat_methods
 
     # Apply functions
-    # TODO Return fcs in apply2ff and change the structure here accordingly
     fcs$mod$train$raw <- lapply(generate_mat_methods, function(meth) {
       if (verbose) message("Applying method: ", meth)
 
@@ -357,9 +344,6 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
           load = TRUE, save = TRUE
         )
       } else {
-        # if(verbose) {
-        #   message("Passing parameters ")
-        #   utils::capture.output(utils::str(use_param_list[[meth]]))}
         apply2ff(
           fcs = fcs, fu = paste0("use_", meth),
           output_dir = output_dir,
@@ -370,8 +354,6 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
         )
       }
     }) %>%
-      # TODO Manage multiple methods by appending the method to the column names
-      # For now this is not necessary as apply2ff_metrics prepends the used metric / metrics
       dplyr::bind_cols(.name_repair = "unique_quiet") %>%
       tibble::as_tibble() %>%
       dplyr::mutate(dplyr::across(dplyr::everything(), as.numeric))

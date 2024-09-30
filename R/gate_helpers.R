@@ -78,7 +78,6 @@ create_QCplot <- function(fcs, chan_x, chan_y,
             strsplit(fcs$id$preprocess, "/",
                      fixed = TRUE)[[1]][[1]])) {
     # Check 2: Which gates
-    # TODO check channels of filter objects instead of hard-coding filter names
     if ("Debris" %in% filter_names) {
       fun_scatter <- regexpr(pattern = "(?<=transf\\.fun\\.scatter_)[^_]*",
                              fcs$id$preprocess, perl = TRUE) %>%
@@ -469,8 +468,6 @@ create_lookup_matrix <- function(fcs) {
         dplyr::na_if, "NA"
         ))
   return(fcs)
-  # TODO Check for homgeneity of fluorophore names
-  # TODO Better handling for inconsistent marker names for tubes
 }
 
 #' Look up fluorophore
@@ -557,7 +554,6 @@ thresh <- function(marker, lookup_matrix, tube_position, ...,
     #   ...
     # )
   } else if (gate_method == "mindens2") {
-    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
         openCyto::gate_mindensity2(data, chan,
@@ -581,16 +577,14 @@ thresh <- function(marker, lookup_matrix, tube_position, ...,
       }
     )
   } else if (gate_method == "tailstained") {
-    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
-        stop("Not supported in current openCyto version")
-        # openCyto::gate_tail(data, chan,
-        #                     filterId = marker, strict = FALSE,
-        #                     side = "left", auto_tol = TRUE,
-        #                     positive = TRUE,
-        #                     ...
-        # )
+        openCyto::gate_tail(data, chan,
+                            filterId = marker, strict = FALSE,
+                            side = "left", auto_tol = TRUE,
+                            positive = TRUE,
+                            ...
+        )
       },
       error = function(e) {
         warning(
@@ -605,7 +599,6 @@ thresh <- function(marker, lookup_matrix, tube_position, ...,
       }
     )
   } else if (gate_method == "flowclust1d") {
-    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
         openCyto::gate_flowclust_1d(data, chan,
@@ -628,7 +621,6 @@ thresh <- function(marker, lookup_matrix, tube_position, ...,
       }
     )
   } else if (gate_method == "rangeGate") {
-    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
         flowStats::rangeGate(data, chan,
@@ -649,7 +641,6 @@ thresh <- function(marker, lookup_matrix, tube_position, ...,
       }
     )
   } else if (gate_method == "mindens") {
-    # flowStats::rangeGate(data, chan, filterId = marker, sd = 0) %>% return()
     tryCatch(
       {
         openCyto::gate_mindensity(data, chan,

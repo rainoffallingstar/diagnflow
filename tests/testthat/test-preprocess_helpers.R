@@ -1,7 +1,3 @@
-# test_that("use_metrics() provides the expected output for simple normally distributed data.",{
-#   # TODO
-# })
-
 
 test_that("use_binning() provides exactly the expected output for one- and two-dimensional binning.", {
   expect_error(use_binning("Unvalid Argument", dims = 1))

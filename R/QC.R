@@ -211,12 +211,12 @@ create_QCfilt <- function(fcs, fu,
 #' For now, the wrapper function fails if no spillover matrix is provided under
 #' the keyword `$SPILL` in the FCS header.
 #'
-#' @param fcs diagnFSC object
+#' @param fcs diagnFCS object
 #' @param slot_in Slot with data to compensate
 #' @param slot_out Slot to write compensated data to
 #' @param verbose Should the function print progress messages?
 #'
-#' @return a diagnFSC object
+#' @return a diagnFCS object
 #' @export
 #'
 QC_comp <- function(fcs,

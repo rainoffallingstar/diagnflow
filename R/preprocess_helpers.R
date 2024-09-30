@@ -26,7 +26,7 @@ apply2ff <- function(fcs, fu,
                      load = FALSE, save = FALSE,
                      ignore_antibods = c("CD19", "CD3")) {
   # End-User has to for example call progressr::handlers(global = TRUE)
-  # for the prgressbar to be displayed
+  # for the progressbar to be displayed
   if (as.character(fu) == "use_metrics") {
     apply2ff_metrics(
       fcs = fcs, fu = fu,
@@ -61,7 +61,6 @@ apply2ff <- function(fcs, fu,
         utils::capture.output(utils::str(args))
       )
     }
-    # TODO Also include FSC / SSC
     outp <- mapply(function(fs, antibods, fu, args, chans){
       tib <- mapply(function(ff, fu, args, chans, antibods){
         ff <- ff[, c(colnames(ff)[grep("(SSC|FSC)", colnames(ff))],
@@ -215,7 +214,7 @@ apply2ff_gating <- function(fcs, fu,
       } else {
         mapply(function(filtobjs, tube) {
           mapply(function(elem, filtobj) {
-            # TODO: Is the filter really an antibody?
+            # TODO Value handling: Is the filter really an antibody?
             # Current naive way problematic if e.g. !is.null(quadgate_fun)
             filtres <- flowCore::filter(elem, filtobj)
             return(sum(filtres@subSet) / length(filtres@subSet))
@@ -249,7 +248,6 @@ apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
 
   # Choose channels of interest and identify control tubes redundant with
   # create_antibody_matrix() in gating.R
-  # TODO Refactor gate() / create_antibody_matrix() to allow central implemt.
   descs <- sapply(fcs[[slot_in]], function(tube) {
 
     # Get descriptions and count unique combinations
@@ -277,7 +275,6 @@ apply2ff_metrics <- function(fcs, fu, ..., slot_in = "clean",
 
 
   # Make sure the channel names align over all tubes and samples
-  # TODO Too rough a prerequisite?
   stopifnot(all(1 ==
                   sapply(fcs[[slot_in]], function(tube) {
                     nrow(

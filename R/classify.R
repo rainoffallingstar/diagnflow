@@ -25,10 +25,6 @@ classify <- function(fcs, classify_method, ...,
                      own_functions = FALSE,
                      verbose = FALSE, progressbar = FALSE,
                      load = TRUE, save = TRUE) {
-  # TODO Which columns of the tibble in the slot metadat constitute what?
-  # -> Either implement parameters for this or impose specific column names in
-  # [diagnFCS()]
-
   if (!is.null(directory)) {
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
@@ -336,29 +332,7 @@ visualize_cv <- function(fcs,
     ) +
     ggplot2::xlab("misclassified in % of all CV runs")
 
-  # TODO more plot from diagnFACS
-  # TODO print to pdf
-
   return(plot_tricky)
-
-  # # Putting all together
-  # outp <- ggpubr:: ggarrange(plotlist = list(
-  #   ggpubr:: ggarrange(
-  #     plotlist = list(figure$glmnet$zoomed,
-  #                     ggpubr:: ggarrange(plotlist = list(figure$cv_results,
-  #                                                        figure$misclass_diagn),
-  #                                        ncol = 1,
-  #                                        labels = c("b", "c"))),
-  #     nrow = 1,
-  #     labels = c("a", NULL),
-  #     widths = c(3, 1)),
-  #   ggpubr:: ggarrange(plotlist = list(figure$scatterplot_cv_probabs),
-  #                      nrow = 1,
-  #                      labels = c("d"),
-  #                      widths = c(2, 1, 1))),
-  #   ncol = 1,
-  #   heights = c(2, 1))
-  # outp
 }
 
 #' Visualize glmnet model
@@ -415,12 +389,11 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
     "name" = fcs$mod$plot$mat$name %>% unique(),
     "lambda" = fcs$mod$model$object$glmnet.fit$lambda
   ) %>%
-    # rename() %>%
     dplyr::left_join(fcs$mod$plot$mat, ., by = "name", copy = TRUE)
 
   fcs$mod$plot$mat$lambda <- sapply(fcs$mod$plot$mat$lambda, as.numeric)
 
-  ## ----color-linetype--------------------------------------------------------------------------------------
+  ## ----color-linetype--------------------------------------------------------
 
   fcs$mod$plot$colors <- colorspace::qualitative_hcl(
     n = length(unique(fcs$mod$plot$mat$coef)), palette = "Dark 2"
@@ -433,7 +406,7 @@ visualize_glmnet <- function(fcs, restrictto = NULL,
   names(fcs$mod$plot$ltypes) <- unique(fcs$mod$plot$mat$coef)
 
   #'
-  ## ----ggplot2-glmnet, fig.width=15, fig.height=10---------------------------------------------------------
+  ## ----ggplot2-glmnet, fig.width=15, fig.height=10---------------------------
   figure <- list()
 
   if (!is.null(restrictto)) {

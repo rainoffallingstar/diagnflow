@@ -11,6 +11,8 @@
 #'   `preprocess()`; of none, comp, transf, debris, sat - and their combinations
 #'   in that order; defaults to NULL which corresponds to none
 #' @param preprocess_params Passed to `preprocess(...)`
+#' @param custom_gate_wrapper The name of your gating function structured
+#'   accordingly to the prototype function gate_LNdata
 #' @param gate_method One gating method, passed to `gate()`; one of none, tail,
 #'   quantile, mindens, mindens2; defaults to NULL which corresponds to none
 #' @param gate_params Passed to `gate(...)`
@@ -42,6 +44,7 @@
 #' @export
 run_diagnFlow <- function(fcs,
                           preprocess_methods = NULL, preprocess_params = NULL,
+                          custom_gate_wrapper = "gate_LNdata",
                           gate_method = NULL, gate_params = NULL,
                           generate_mat_methods = NULL,
                           generate_mat_params = NULL,
@@ -112,7 +115,7 @@ run_diagnFlow <- function(fcs,
     # Gate
     fcs <- fcs %>%
       rlang::exec(
-        .fn = gate,
+        .fn = custom_gate_wrapper,
         gate_method = gate_method,
         !!!gate_params,
         verbose = verbose, progressbar = progressbar,
@@ -170,8 +173,6 @@ run_diagnFlow <- function(fcs,
           verbose = verbose, progressbar = progressbar,
           load = load, save = save
         )
-
-        # TODO optionally return plots and metrics
       }
     }
 
@@ -194,7 +195,6 @@ params2string <- function(params) {
     return("noparam")
   } else {
     # Transform the values to a named character vector
-    # TODO Sort values if character vector is a list to prevent unnecessary reruns
     unlis <- unlist(params)
     # Order unlis based on names
     if (!is.null(unlis)) {

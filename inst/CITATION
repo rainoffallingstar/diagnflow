@@ -7,6 +7,6 @@ citEntry(
   author   = "Johannes Mammen",
   year     = 2021,
   textVersion = paste(
-  "diagnFlow R Package. CC BY 4.0 Johannes Mammen 2021."
+  "diagnFlow R Package. CC BY 4.0 Johannes Mammen 2024."
   )
 )

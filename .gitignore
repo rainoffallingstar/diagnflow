@@ -6,16 +6,4 @@
 renv*
 inst/doc
 .Rprofile
-data-raw/*.RDS
-data-raw/*.zip
-data-raw/bug 2022-08-04/
-data-raw/test/
-data-raw/flowcap_II/
-data-raw/evaluate_cv/zzz_run_in_folder_evaluate_cv/
-data-raw/evaluate_cv/adjust_gating/*.mp4
-data-raw/evaluate_cv/adjust_gating/full_77a68661_plots/*.mp4
-data-raw/evaluate_cv/adjust_gating/full_dad6e9fd_plots/*.mp4
-data-raw/evaluate_cv/adjust_gating/zzz_archive/
-data-raw/evaluate_cv/pipelines/*.RDS
-data-raw/evaluate_cv/pipelines/zzz_archive/
-data-raw/evaluate_cv/pipelines/----runs----/
+data-raw/
