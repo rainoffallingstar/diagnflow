@@ -16,7 +16,8 @@ You can install the (eventually) released version of diagnFlow from
 `github` with:
 
 ``` r
-devtools::install_packages("j-mammen/diagnFlow")
+install.packages("remotes")
+remotes::install_git("https://git.embl.de/mammen/diagnflow)
 ```
 
 <!-- ## Example -->
