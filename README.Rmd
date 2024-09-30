@@ -26,5 +26,6 @@ The goal of diagnFlow is to provides Preprocessing, Modelling and Cross-Validati
 You can install the released version of diagnFlow from `github` with:
 
 ``` r
-devtools::install_packages("j-mammen/diagnFlow")
+install.packages("remotes")
+remotes::install_git("https://git.embl.de/mammen/diagnflow.git")
 ```
