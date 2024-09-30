@@ -11,7 +11,7 @@
 #' @param slot_in slot of fcs to use for
 #' @param verbose logical(1), Should the function print progress messages
 #' @param output_dir Where to load / save intermediate steps
-#' @param scatter_channels Scatter channels, defaults to `grep(FSC|SSC)`
+#' @param scatter_channels Scatter channels, defaults to regex "FSC|SSC"
 #' @param load Load data if available Y/N
 #' @param save Save data if `output_dir` is not `NULL` Y/N
 #' @param progressbar logical(1), Display progressbar Y/N
@@ -63,12 +63,20 @@ apply2ff <- function(fcs, fu,
     }
     outp <- mapply(function(fs, antibods, fu, args, chans){
       tib <- mapply(function(ff, fu, args, chans, antibods){
+        if(!any(scatter_channels %in% colnames(ff))){
+          warning(paste(scatter_channels, collapse = " / "),
+                  " not found in data, ",
+                  "defaulting to grep(\"(SSC|FSC)\".")
+          scatter_channels <- NULL
+        }
         if(is.null(scatter_channels)){
-          scatter_channels <- grep("(SSC|FSC)", colnames(ff))
+          scatter_channels_pos <- grep("(SSC|FSC)", colnames(ff))
+        } else {
+          scatter_channels_pos <-
             }
-        ff <- ff[, c(colnames(ff)[scatter_channels],
+        ff <- ff[, c(colnames(ff)[scatter_channels_pos],
                      chans[!is.na(antibods)])]
-        colnames(ff) <- c(colnames(ff)[scatter_channels],
+        colnames(ff) <- c(colnames(ff)[scatter_channels_pos],
                           antibods[!is.na(antibods)])
         rlang::exec(fu, ff, !!!args)
       }, fs, MoreArgs = list(fu = fu, args = args,

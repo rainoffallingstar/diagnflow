@@ -193,6 +193,7 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
 #'   `file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)`
 #' @param id folder name of output folder, generated if `NULL`
 #' @param slot_in slot of fcs with data to use
+#' @param scatter_channels Scatter channels passed to `apply2ff()`
 #' @param generate_mat_methods character vector of function names, e.g.
 #'   "binning" for [use_binning()]
 #' @param ... Passed to called methods
@@ -227,7 +228,7 @@ preprocess <- function(fcs, directory, id = NULL, preprocess_methods = NULL,
 #' @export
 #'
 generate_mat <- function(fcs, generate_mat_methods, ...,
-                         slot_in = "clean",
+                         slot_in = "clean", scatter_channels = NULL,
                          directory = NULL, id = NULL,
                          own_functions = FALSE,
                          verbose = FALSE, progressbar = FALSE,
@@ -339,6 +340,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
         apply2ff(
           fcs = fcs, fu = paste0("use_", meth),
           output_dir = output_dir,
+          scatter_channels = scatter_channels,
           verbose = verbose, slot_in = slot_in,
           progressbar = progressbar,
           load = TRUE, save = TRUE
@@ -347,6 +349,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
         apply2ff(
           fcs = fcs, fu = paste0("use_", meth),
           output_dir = output_dir,
+          scatter_channels = scatter_channels,
           !!!use_param_list[[meth]],
           verbose = verbose, slot_in = slot_in,
           progressbar = progressbar,
