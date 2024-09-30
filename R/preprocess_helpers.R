@@ -72,7 +72,7 @@ apply2ff <- function(fcs, fu,
         if(is.null(scatter_channels)){
           scatter_channels_pos <- grep("(SSC|FSC)", colnames(ff))
         } else {
-          scatter_channels_pos <-
+          scatter_channels_pos <- colnames(ff) %in% scatter_channels
             }
         ff <- ff[, c(colnames(ff)[scatter_channels_pos],
                      chans[!is.na(antibods)])]
