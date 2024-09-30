@@ -6,9 +6,7 @@
 <!-- badges: start -->
 <!-- badges: end -->
 
-The goal of diagnFlow is to provides Preprocessing, Modelling and
-Cross-Validation methods for Flow Cytometry data in a Grid Search
-Hyperparameter Tuning setup.
+The goal of diagnFlow is to provide Preprocessing, Modelling and Cross-Validation methods for clinical multi-tube Flow Cytometry data.
 
 ## Installation
 
