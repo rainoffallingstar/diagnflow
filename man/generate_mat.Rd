@@ -9,6 +9,7 @@ generate_mat(
   generate_mat_methods,
   ...,
   slot_in = "clean",
+  scatter_channels = NULL,
   directory = NULL,
   id = NULL,
   own_functions = FALSE,
@@ -27,6 +28,8 @@ generate_mat(
 \item{...}{Passed to called methods}
 
 \item{slot_in}{slot of fcs with data to use}
+
+\item{scatter_channels}{Scatter channels passed to \code{apply2ff()}}
 
 \item{directory}{character(1), defaults to
 \code{file.path(fcs$dir, fcs$id$preprocess, fcs$id$gate)}}

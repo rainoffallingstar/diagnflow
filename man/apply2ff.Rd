@@ -52,7 +52,7 @@ apply2ff_metrics(
 
 \item{...}{Parameters to function 'fu'}
 
-\item{scatter_channels}{Scatter channels, defaults to \code{grep(FSC|SSC)}}
+\item{scatter_channels}{Scatter channels, defaults to regex "FSC|SSC"}
 
 \item{slot_in}{slot of fcs to use for}
 
