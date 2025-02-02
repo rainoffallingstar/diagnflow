@@ -23,8 +23,8 @@
 #' Alternatively you can directly use the also exposed wrapped functions:
 #' \enumerate{
 #' \item Construct your `diagnFCS` object using the constructor [diagnFCS()]
-#' \item Run [preprocess()]
-#' \item Run [gate()]
+#' \item Optional: Run [preprocess()]
+#' \item Optional: Run [cluster()] or provide a custom gating function (for requirements see example function [gate_LNdata()])
 #' \item Run [generate_mat()]
 #' \item Run [transform_mat()]
 #' \item Run [classify()]

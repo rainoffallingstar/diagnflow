@@ -17,8 +17,8 @@ The recommended approach is to use the provided wrapper function after construct
 Alternatively you can directly use the also exposed wrapped functions:
 \enumerate{
 \item Construct your \code{diagnFCS} object using the constructor \code{\link[=diagnFCS]{diagnFCS()}}
-\item Run \code{\link[=preprocess]{preprocess()}}
-\item Run \code{\link[=gate]{gate()}}
+\item Optional: Run \code{\link[=preprocess]{preprocess()}}
+\item Optional: Run \code{\link[=cluster]{cluster()}} or provide a custom gating function (for requirements see example function \code{\link[=gate_LNdata]{gate_LNdata()}})
 \item Run \code{\link[=generate_mat]{generate_mat()}}
 \item Run \code{\link[=transform_mat]{transform_mat()}}
 \item Run \code{\link[=classify]{classify()}}
