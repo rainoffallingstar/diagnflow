@@ -433,6 +433,11 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
       )
   }
 
+  if(!is.null(fcs$cluster$proportion$clean)){
+    fcs$mod$train$clean <- fcs$mod$train$clean %>%
+      dplyr::bind_cols(fcs$cluster$proportion$clean)
+  }
+
 
   if(!is.null(dummy_variable1) &
      !is.null(dummy_operator) &
