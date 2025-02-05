@@ -7,19 +7,24 @@
 #' @param id Folder name of output folder, folder generated if not existent,
 #'   defaults to `cluster`, saved to `fcs$id$cluster` concatenated with the
 #'   parameters passed to [flowPeaks::flowPeaks()]
-#' @param return_ident Save subset vectors over cells for all chosen channels and
-#'   samples to `fcs$filt$ident`
+#' @param subset_cells Subset cells in each tube to the significant clusters
+#'   (see Details).
 #' @param save logical(1), Save to `file.path(fcs$dir, fcs$id$preprocess, id)`
 #'   Y/N
 #' @param load logical(1), Load data from `file.path(fcs$dir, fcs$id$preprocess,
 #'   id)` if it exists Y/N
 #' @param verbose logical(1), Display progress messages Y/N
-#' @param progressbar logical(1), Display a progress bar Y/N
 #'
-#' @details Merged cell populations by tube and condition are saved in `fcs$cluster$allcells`,
+#' @details Merged cell populations by tube and condition are saved in
+#'   `fcs$cluster$allcells`, a lookup table for each of these cells in
+#'   `fcs$cluster$cell2individual`, the clustering objects in
+#'   `fcs$cluster$flowpeaks`, all cluster proportions in
+#'   `fcs$cluster$proportion$raw`, and signficant cluster proportions with a T
+#'   statistic over 0.5 in `fcs$cluster$proportion$clean`,
 #'
-#'   `fcs$filt$tubes` and
-#'   `fcs$filt$pos`, filter objects in `fcs$filt$obj`
+#'   if `subset_cells` is TRUE, all cells in clusters deemed relevant for
+#'   differentiating between the labels are subset and saved in
+#'   `fcs$filt$tubes`.
 #'
 #'   The folder specified in id can be identical to the one specified in
 #'   [preprocess()], which might be a good idea to keep a clear folder
@@ -27,12 +32,228 @@
 #'
 #' @return diagnFCS object
 #' @export
-cluster <- function(fcs, gate_method = NULL, ...,
-                    directory = NULL, id = NULL,
-                    return_ident = FALSE, quadgate_fun = NULL,
-                    verbose = TRUE, progressbar = FALSE,
+cluster <- function(fcs, ..., directory = NULL, id = NULL,
+                    subset_cells = FALSE, verbose = TRUE,
                     load = TRUE, save = TRUE){
+  # Static variables later on passed to cluster
+  slot_in <- "clean"
+  stained_channels <- fcs$lookup_matrix |> apply(1, function(ro) !all(is.na(ro)))
+  verbose <- TRUE
 
+  if(!require(flowPeaks)) "Please install flowPeaks to use clustering in diagnFlow."
+
+  fcs$cluster <- list()
+
+  # Conjoin all cells for clustering in slot allcells
+  if(verbose) message("Conjoin all cells for clustering")
+  fcs$cluster$allcells <- lapply(
+    as.character(unique(fcs$metadata$Condition)),
+    function(condition){
+      mapply(function(tubeno, condition){
+        ff <- fcs[[slot_in]][[tubeno]][
+          fcs$metadata$Condition == condition
+        ][[1]]
+        ff@exprs <- do.call(rbind,
+                            mapply(
+                              function(ff) ff@exprs,
+                              fcs[[slot_in]][[tubeno]][
+                                fcs$metadata$Condition == condition
+                              ],
+                              SIMPLIFY = FALSE
+                            )
+        )
+        return(ff)
+      },
+      seq(fcs[[slot_in]])[stained_channels],
+      condition = condition)
+    })
+  names(fcs$cluster$allcells) <- as.character(unique(fcs$metadata$Condition))
+
+
+  # Lookup for cell to individual_no in slot cell2individual
+  if(verbose) message("Create lookup cell > sample")
+  fcs$cluster$cell2individual <- lapply(
+    as.character(unique(fcs$metadata$Condition)),
+    function(condition){
+      mapply(function(tubeno, condition){
+        mapply(function(ff, individual) rep(individual, nrow(ff)),
+               fcs[[slot_in]][[tubeno]][
+                 fcs$metadata$Condition == condition
+               ], fcs$metadata$individual_no[
+                 fcs$metadata$Condition == condition
+               ], SIMPLIFY = TRUE) |>
+          unlist()
+      },
+      seq(fcs[[slot_in]])[stained_channels],
+      MoreArgs = list(condition = condition),
+      SIMPLIFY = FALSE)
+    })
+  names(fcs$cluster$cell2individual) <-
+    as.character(unique(fcs$metadata$Condition))
+
+  # Sanity Check
+  for(condition in as.character(unique(fcs$metadata$Condition))){
+    for(tubeno in seq(fcs$cluster$allcells[[condition]]))
+    {
+      stopifnot(
+        length(fcs$cluster$cell2individual[[condition]][[tubeno]]) ==
+          nrow(fcs$cluster$allcells[[condition]][[tubeno]])
+      )
+    }
+  }
+  rm(condition, tubeno)
+
+  # Cluster
+  if(verbose) message("Run clustering")
+  fcs$cluster$flowpeaks <- lapply(
+    as.character(unique(fcs$metadata$Condition)),
+    function(condition){
+      future.apply::future_mapply(function(ff){
+        flowPeaks::flowPeaks(asinh(ff@exprs), tol = 0.1, h0 = 1, h = 1.5)
+      }, fcs$cluster$allcells[[condition]],
+      SIMPLIFY = FALSE)
+    })
+
+  names(fcs$cluster$flowpeaks) <- as.character(unique(fcs$metadata$Condition))
+
+  # Another sanity check
+  for(condition in as.character(unique(fcs$metadata$Condition))){
+    for(tubeno in seq(fcs$allcells[[condition]]))
+    {
+      stopifnot(nrow(fcs$allcells[[condition]][[tubeno]]) ==
+                  length(fcs$cluster$flowpeaks[[condition]][[tubeno]]$peaks.cluster))
+    }
+  }
+  rm(condition, tubeno)
+
+  # Calculate cluster proportions
+  if(verbose) message("Calculate cluster proportions")
+  fcs$cluster$proportion$raw <- lapply(
+    as.character(unique(fcs$metadata$Condition)),
+    function(condition){
+      future.apply::future_mapply(function(cell2ind,
+                                           cluster_obj,
+                                           allcells_part,
+                                           tubeno,
+                                           condition,
+                                           metadata){
+        df <- data.table::data.table(
+          individual_no = cell2ind,
+          Cluster = cluster_obj$peaks.cluster)[
+            , .(Cluster, Cell_Count = .N), by=.(individual_no)][
+              , .(Proportion = .N/Cell_Count),
+              by=.(individual_no, Cluster)] |>
+          unique() |>
+          data.table::dcast(formula = individual_no ~ Cluster,
+                            fill = 0, value.var = "Proportion")
+        colnames(df)[-1] <- paste0(condition,  ".", colnames(df)[-1])
+
+        df2 <- data.table::data.table(
+          individual_no = cell2ind,
+          Cluster = flowPeaks::assign.flowPeaks(
+            cluster_obj,
+            asinh(allcells_part@exprs),
+            tol=0, fc=0))
+
+        if(verbose & df2$Cluster < 1){
+          message("Excluding clusters for ", condition, " in tube ", tubeno)}
+
+        df2 <- df2[Cluster > 0,][
+          , .(Cluster, Cell_Count = .N), by=.(individual_no)][
+            , .(Proportion = .N/Cell_Count),
+            by=.(individual_no, Cluster)] |>
+          unique() |>
+          data.table::dcast(formula = individual_no ~ Cluster,
+                            fill = 0, value.var = "Proportion")
+
+        colnames(df2)[-1] <- paste0(
+          as.character(unique(fcs$metadata$Condition))[
+            as.character(unique(fcs$metadata$Condition)) != condition], ".",
+          colnames(df2)[-1])
+
+        df <- merge(metadata[metadata$Condition == condition,
+                             "individual_no"], df,
+                    by = "individual_no", all = TRUE) |>
+          merge(df2, by = "individual_no", all = TRUE)
+        colnames(df)[-1] <- paste0(tubeno, ".", colnames(df)[-1])
+        return(df[match(metadata$individual_no[metadata$Condition == condition],
+                        df$individual_no), -1])
+
+      }, fcs$cluster$cell2individual[[condition]],
+      fcs$cluster$flowpeaks[[condition]],
+      fcs$cluster$allcells[[condition]],
+      seq(fcs$cluster$cell2individual[[condition]]),
+      MoreArgs = list(condition = condition,
+                      metadata = fcs$metadata[
+                        ,c("individual_no", "Condition")] |>
+                        data.table::as.data.table(),
+                      verbose = verbose),
+      SIMPLIFY = FALSE) |>
+        do.call(cbind, args = _)
+    }) |>
+    do.call(dplyr::bind_rows, args = _)
+
+  # Sanity check 1
+  stopifnot(nrow(fcs$cluster$proportion$raw) ==
+              nrow(fcs$metadata))
+
+  # Sanity check 2
+  stopifnot(
+    fcs$metadata$individual_no ==
+      (sapply(as.character(unique(fcs$metadata$Condition)),
+              \(x) fcs$metadata$individual_no[fcs$metadata$Condition == x]) |>
+         unlist())[
+           sapply(as.character(unique(fcs$metadata$Condition)),
+                  \(x) fcs$metadata$individual_no[fcs$metadata$Condition == x]) |>
+             unlist() |>
+             match(fcs$metadata$individual_no, table = _)
+         ]
+  )
+
+  # Align to fcs$metadata
+  fcs$cluster$proportion$raw <- fcs$cluster$proportion$raw[
+    sapply(as.character(unique(fcs$metadata$Condition)),
+           \(x) fcs$metadata$individual_no[fcs$metadata$Condition == x]) |>
+      unlist() |>
+      match(fcs$metadata$individual_no, table = _),]
+
+  # Check NA
+  if(verbose){
+    conditions_NA <- vctrs::vec_count(fcs$metadata$Condition[
+      apply(fcs$cluster$proportion$raw, 1,  \(x) sum(is.na(x))) != 0])
+
+    message("No cells for ",
+            paste0(conditions_NA$count, " samples with condition ",
+                   '"', conditions_NA$key,'"')
+            |> paste(collapse = " / "),
+            ". Affected clusters:\n",
+            colnames(fcs$cluster$proportion$raw)[
+              sapply(fcs$cluster$proportion$raw,  \(x) sum(is.na(x))) != 0] |>
+              paste(collapse = " / ")
+    )
+  }
+
+  # Replace NA with 0
+  fcs$cluster$proportion$raw <- fcs$cluster$proportion$raw |>
+    apply(2, tidyr::replace_na, 0)
+
+  # Filter clusters using T-Test
+  ttest <- mapply(
+    function(co, group1) t.test(co[group1], co[!group1])$statistic,
+    as.list(fcs$cluster$proportion$raw[,-1]),
+    MoreArgs = list(group1 = fcs$metadata$Condition ==
+                      fcs$metadata$Condition[[1]]),
+    SIMPLIFY = TRUE)
+  fcs$cluster$proportion$clean <-
+    fcs$cluster$proportion$raw[, abs(ttest) > 0.5, with = FALSE]
+
+  if(subset_cells){
+    if(is.null(fcs$filt)) fcs$filt <- list()
+    stop("Not implemented yet")
+    fcs$filt$tubes <- NULL
+  }
+
+  return(fcs)
 }
 
 
@@ -67,10 +288,10 @@ cluster <- function(fcs, gate_method = NULL, ...,
 #' @return diagnFCS object
 #' @export
 gate_LNdata <- function(fcs, gate_method = NULL, ...,
-                 directory = NULL, id = NULL,
-                 return_ident = FALSE, quadgate_fun = NULL,
-                 verbose = TRUE, progressbar = FALSE,
-                 load = TRUE, save = TRUE) {
+                        directory = NULL, id = NULL,
+                        return_ident = FALSE, quadgate_fun = NULL,
+                        verbose = TRUE, progressbar = FALSE,
+                        load = TRUE, save = TRUE) {
 
   # Gating modality
   if(is.null(gate_method)){

@@ -1,6 +1,6 @@
 Package: diagnFlow
 Title: Machine Learning Workflow for Clinical Multi-Tube Flow Cytometry Data
-Version: 4.1.0.9001
+Version: 4.1.0.9002
 Authors@R: 
     person(given = "Johannes",
            family = "Mammen",
@@ -41,6 +41,7 @@ Suggests:
     rmarkdown,
     knitr,
     testthat (>= 3.0.0),
+    flowPeaks,
     digest
 Config/testthat/edition: 3
 VignetteBuilder: knitr
