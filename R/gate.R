@@ -36,7 +36,8 @@
 #'
 #' @return diagnFCS object
 #' @export
-cluster <- function(fcs, ..., directory = NULL, id = NULL,
+cluster <- function(fcs, cluster_params = NULL,
+                    directory = NULL, id = NULL,
                     subset_cells = FALSE, verbose = TRUE,
                     load = TRUE, save = TRUE, slot_in = "clean",
                     stained_channels = apply(fcs$lookup_matrix, 1, \(x) !all(is.na(x)))){
@@ -55,13 +56,14 @@ cluster <- function(fcs, ..., directory = NULL, id = NULL,
     stopifnot(length(directory) == 1)
     stopifnot(dir.exists(directory))
     directory <- path.expand(directory)
-  } else {
+  } else if (load | save) {
     stopifnot(!is.null(fcs$dir), !is.null(fcs$id$preprocess))
     directory <- file.path(fcs$dir, fcs$id$preprocess)
   }
 
   # ID
   id_param_col <- params2string(rlang::dots_list(...))
+  output_dir <- NULL
 
   if (!is.null(id)) {
     if (is.numeric(id)) id <- as.character(id)
@@ -75,11 +77,10 @@ cluster <- function(fcs, ..., directory = NULL, id = NULL,
                                   directory = directory,
                                   category = "cluster",
                                   verbose = verbose)
+      # ----------- Create directory for downstream output  -----------
+      output_dir <- file.path(directory, fcs$id$cluster)
     }
   }
-
-  # ----------- Create directory for downstream output  -----------
-  output_dir <- file.path(directory, fcs$id$cluster)
 
   if (save & !dir.exists(file.path(output_dir))) {
     dir.create(file.path(output_dir), recursive = TRUE)
@@ -154,10 +155,12 @@ cluster <- function(fcs, ..., directory = NULL, id = NULL,
     fcs$cluster$flowpeaks <- lapply(
       cond_vec,
       function(condition){
-        future.apply::future_mapply(function(ff, ...){
-          flowPeaks::flowPeaks(asinh(ff@exprs), ...)
+        future.apply::future_mapply(function(ff, cluster_params){
+          rlang::exec(flowPeaks::flowPeaks,
+                      ff@exprs,
+                      !!!cluster_params)
         }, fcs$cluster$allcells[[condition]],
-        MoreArgs = list(...),
+        MoreArgs = list(cluster_params = cluster_params),
         SIMPLIFY = FALSE)
       })
 
@@ -200,7 +203,7 @@ cluster <- function(fcs, ..., directory = NULL, id = NULL,
             individual_no = cell2ind,
             Cluster = flowPeaks::assign.flowPeaks(
               cluster_obj,
-              asinh(allcells_part@exprs),
+              allcells_part@exprs,
               tol=0, fc=0))
 
           if(verbose & df2$Cluster < 1){
@@ -304,7 +307,7 @@ cluster <- function(fcs, ..., directory = NULL, id = NULL,
       saveRDS(fcs$cluster[c("cell2individual",
                             "flowpeaks",
                             "proportion",
-                            "subset_vector")],
+                            "subset_table")],
               file = file.path(output_dir, "cluster.RDS"))
     }
   }
@@ -313,38 +316,55 @@ cluster <- function(fcs, ..., directory = NULL, id = NULL,
   if(subset_cells){
     if(is.null(fcs$filt)) fcs$filt <- list()
 
-    # -------  Choose cluster -------
-    tubes <- colnames(fcs$cluster$proportion$clean) |> gsub("\\..*$", "", x = _)
-    conditions <- colnames(fcs$cluster$proportion$clean) |>
-      gsub("^[^\\.]+\\.", "", x = _) |> gsub("\\.[^\\.]*$", "", x = _)
-    cluster_no <- colnames(fcs$cluster$proportion$clean) |> gsub("^.*\\.", "", x = _)
-    stopifnot(length(tubes) == length(condition))
-    stopifnot(length(tubes) == length(cluster_no))
+    if(is.null(fcs$cluster$subset_table)){
 
-    # -------  Generate vector for subsetting -------
+      # -------  Choose cluster -------
+      tubes <- colnames(fcs$cluster$proportion$clean) |>
+        gsub("\\..*$", "", x = _)
+      conditions <- colnames(fcs$cluster$proportion$clean) |>
+        gsub("^[^\\.]+\\.", "", x = _) |>
+        gsub("\\.[^\\.]*$", "", x = _)
+      clusters <- colnames(fcs$cluster$proportion$clean) |>
+        gsub("^.*\\.", "", x = _)
+      stopifnot(length(tubes) == length(condition))
+      stopifnot(length(tubes) == length(cluster_no))
 
-    cell2clust_all <- lapply(unique(conditions),
-                             function(condition){
-                               future.apply::future_mapply(
-                                 function(clust, cell2ind){
-                                   data.table::as.data.table(cell2ind)[
-                                     ,cluster := clust@peaks.cluster]
-                                 },
-                                 fcs$cluster$flowpeaks[[condition]],
-                                 fcs$cluster$cell2individual[[condition]])
-                             }) |> lapply(do.call, rbind)
-    names(cell2clust_all) <- unique(conditions)
+      # -------  Generate vector for subsetting -------
+
+      fcs$cluster$subset_table <- future.apply::future_lapply(
+        tubes, function(tube){
+          mapply(function(condition, cluster_no, tube){
+            data.table(subset = (
+              fcs$cluster$flowpeaks[[condition]][[tube]] == cluster_no
+            ) |
+              (
+                flowPeaks::assign.flowPeaks(
+                  fcs$cluster$flowpeaks[[condition]][[tube]],
+                  fcs$cluster$allcells[[
+                    cond_vec[cond_vec != condition]]][[tube]]@exprs,
+                  tol=0, fc=0) == cluster_no
+              ),
+            tube = tube,
+            individual_no =
+              fcs$cluster$cell2individual[[condition]][[tube]])
+          },
+          condition = conditions[tubes == tube],
+          cluster_no = clusters[tubes == tube],
+          MoreArgs = list(tube = tube)) |>
+            do.call(rbind, args = _)
+        })
+    }
+
 
     # ------- Subset samples -------
 
-    fcs$filt$tubes <- lapply(fcs[[slot_in]],
-                             function(fs){
-                               mapply(
-                                 function(ff, cell2clust, i){
-                                   ff[cell2clust[individual_no == i,],]
-                                 }, fs, cell2clust_all, seq_along(fs)
-                               )
-                             })
+    fcs$filt$tubes <- future.apply::future_mapply(function(fs, subset_table){
+      mapply(function(ff, i, subset_table){
+        ff[subset_table$subset[subset_table$individual_no == i],]
+      }, fs, seq_along(fs),
+      moreArgs = list(subset_table)
+      ) |> as("flowSet")
+    }, fcs[[slot_in]], fcs$cluster$subset_table)
   }
 
   return(fcs)

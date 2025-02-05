@@ -12,6 +12,8 @@
 #'   in that order; defaults to NULL which corresponds to none
 #' @param preprocess_params Passed to `preprocess(...)`
 #' @param cluster Y/N
+#' @param cluster_subset_cells subset cells to relevant clusters, see
+#'   [`diagnFlow::cluster()`]
 #' @param cluster_params Passed to `flowPeaks::flowPeaks(...)`
 #' @param custom_gate_wrapper The name of your gating function structured
 #'   accordingly to the prototype function gate_LNdata
@@ -48,9 +50,8 @@ run_diagnFlow <- function(fcs,
                           preprocess_methods = NULL, preprocess_params = NULL,
                           custom_gate_wrapper = "gate_LNdata",
                           cluster = FALSE,
-                          cluster_params = list(
-                            subset_cells = FALSE, tol=0.1, h0=1, h=1.5
-                            ),
+                          cluster_subset_cells = FALSE,
+                          cluster_params = NULL,
                           gate_method = NULL, gate_params = NULL,
                           generate_mat_methods = NULL,
                           generate_mat_params = NULL,
@@ -118,10 +119,17 @@ run_diagnFlow <- function(fcs,
         load = load, save = save
       )
 
+    if(!cluster & "clustering" %in% generate_mat_methods & verbose){
+      message("Clustering in generate_mat_methods, ",
+              "setting argument cluster TRUE")
+      cluster <- TRUE
+    }
+
     # Cluster
     if(cluster){
       fcs <- fcs |>
-        cluster(!!!cluster_params,
+        cluster(cluster_params = cluster_params,
+                subset_cells = cluster_subset_cells,
                 verbose = verbose,
                 load = load, save = save)
     } else {

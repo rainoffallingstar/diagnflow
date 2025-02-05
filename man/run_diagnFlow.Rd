@@ -9,6 +9,8 @@ run_diagnFlow(
   preprocess_methods = NULL,
   preprocess_params = NULL,
   custom_gate_wrapper = "gate_LNdata",
+  cluster = FALSE,
+  cluster_params = list(subset_cells = FALSE, tol = 0.1, h0 = 1, h = 1.5),
   gate_method = NULL,
   gate_params = NULL,
   generate_mat_methods = NULL,
@@ -41,6 +43,10 @@ in that order; defaults to NULL which corresponds to none}
 
 \item{custom_gate_wrapper}{The name of your gating function structured
 accordingly to the prototype function gate_LNdata}
+
+\item{cluster}{Y/N}
+
+\item{cluster_params}{Passed to \code{flowPeaks::flowPeaks(...)}}
 
 \item{gate_method}{One gating method, passed to \code{gate()}; one of none, tail,
 quantile, mindens, mindens2; defaults to NULL which corresponds to none}

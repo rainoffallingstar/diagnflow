@@ -333,33 +333,45 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
     names(use_param_list) <- generate_mat_methods
 
     # Apply functions
-    fcs$mod$train$raw <- lapply(generate_mat_methods, function(meth) {
-      if (verbose) message("Applying method: ", meth)
+    if("clustering" %in% generate_mat_methods &
+       is.null(fcs$cluster$proportion$clean)){
+      fcs <- diagnFlow::cluster(fcs, save = FALSE, load = FALSE)
+    }
 
-      if (length(use_param_list[[meth]]) == 0) {
-        apply2ff(
-          fcs = fcs, fu = paste0("use_", meth),
-          output_dir = output_dir,
-          scatter_channels = scatter_channels,
-          verbose = verbose, slot_in = slot_in,
-          progressbar = progressbar,
-          load = TRUE, save = TRUE
-        )
-      } else {
-        apply2ff(
-          fcs = fcs, fu = paste0("use_", meth),
-          output_dir = output_dir,
-          scatter_channels = scatter_channels,
-          !!!use_param_list[[meth]],
-          verbose = verbose, slot_in = slot_in,
-          progressbar = progressbar,
-          load = TRUE, save = TRUE
-        )
-      }
-    }) %>%
-      dplyr::bind_cols(.name_repair = "unique_quiet") %>%
-      tibble::as_tibble() %>%
-      dplyr::mutate(dplyr::across(dplyr::everything(), as.numeric))
+    if("clustering" %in% generate_mat_methods &
+       length(generate_mat_methods) == 1){
+      fcs$mod$train$raw <- fcs$cluster$proportion$clean
+    } else {
+      fcs$mod$train$raw <- lapply(generate_mat_methods[
+        generate_mat_methods != "clustering"],
+        function(meth) {
+          if (verbose) message("Applying method: ", meth)
+
+          if (length(use_param_list[[meth]]) == 0) {
+            apply2ff(
+              fcs = fcs, fu = paste0("use_", meth),
+              output_dir = output_dir,
+              scatter_channels = scatter_channels,
+              verbose = verbose, slot_in = slot_in,
+              progressbar = progressbar,
+              load = TRUE, save = TRUE
+            )
+          } else {
+            apply2ff(
+              fcs = fcs, fu = paste0("use_", meth),
+              output_dir = output_dir,
+              scatter_channels = scatter_channels,
+              !!!use_param_list[[meth]],
+              verbose = verbose, slot_in = slot_in,
+              progressbar = progressbar,
+              load = TRUE, save = TRUE
+            )
+          }
+        }) %>%
+        dplyr::bind_cols(.name_repair = "unique_quiet") %>%
+        tibble::as_tibble() %>%
+        dplyr::mutate(dplyr::across(dplyr::everything(), as.numeric))
+    }
 
     if (save) {
       saveRDS(
