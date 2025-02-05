@@ -154,9 +154,10 @@ cluster <- function(fcs, ..., directory = NULL, id = NULL,
     fcs$cluster$flowpeaks <- lapply(
       cond_vec,
       function(condition){
-        future.apply::future_mapply(function(ff){
-          flowPeaks::flowPeaks(asinh(ff@exprs), tol = 0.1, h0 = 1, h = 1.5)
+        future.apply::future_mapply(function(ff, ...){
+          flowPeaks::flowPeaks(asinh(ff@exprs), ...)
         }, fcs$cluster$allcells[[condition]],
+        MoreArgs = list(...),
         SIMPLIFY = FALSE)
       })
 

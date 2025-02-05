@@ -47,6 +47,10 @@
 run_diagnFlow <- function(fcs,
                           preprocess_methods = NULL, preprocess_params = NULL,
                           custom_gate_wrapper = "gate_LNdata",
+                          cluster = FALSE,
+                          cluster_params = list(
+                            subset_cells = FALSE, tol=0.1, h0=1, h=1.5
+                            ),
                           gate_method = NULL, gate_params = NULL,
                           generate_mat_methods = NULL,
                           generate_mat_params = NULL,
@@ -114,6 +118,13 @@ run_diagnFlow <- function(fcs,
         load = load, save = save
       )
 
+    # Cluster
+    if(cluster){
+      fcs <- fcs |>
+        cluster(!!!cluster_params,
+                verbose = verbose,
+                load = load, save = save)
+    } else {
     # Gate
     fcs <- fcs %>%
       rlang::exec(
@@ -123,8 +134,7 @@ run_diagnFlow <- function(fcs,
         verbose = verbose, progressbar = progressbar,
         load = load, save = save
       )
-
-
+    }
 
     # Generate matrix
     if (is.null(generate_mat_methods)) {
