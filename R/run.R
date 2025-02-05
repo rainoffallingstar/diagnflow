@@ -11,6 +11,8 @@
 #'   `preprocess()`; of none, comp, transf, debris, sat - and their combinations
 #'   in that order; defaults to NULL which corresponds to none
 #' @param preprocess_params Passed to `preprocess(...)`
+#' @param cluster Y/N
+#' @param cluster_params Passed to `flowPeaks::flowPeaks(...)`
 #' @param custom_gate_wrapper The name of your gating function structured
 #'   accordingly to the prototype function gate_LNdata
 #' @param gate_method One gating method, passed to `gate()`; one of none, tail,
