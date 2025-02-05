@@ -62,7 +62,7 @@ cluster <- function(fcs, cluster_params = NULL,
   }
 
   # ID
-  id_param_col <- params2string(rlang::dots_list(...))
+  id_param_col <- params2string(cluster_params)
   output_dir <- NULL
 
   if (!is.null(id)) {
