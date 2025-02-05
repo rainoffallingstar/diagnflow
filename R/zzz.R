@@ -2,7 +2,9 @@
   packageStartupMessage(
     "Welcome to diagnFlow! Get started with ?diagnFlow\n",
     'Cite as specified in citation("diagnFlow") if possible\n',
-    "Feel free to contact me if you encounter any issues"
+    "Feel free to contact me if you encounter any issues",
+    "Consider using library(future.apply)",
+    "e.g. with plan('multicore', workers = length(fcs$data))"
   )
 }
 

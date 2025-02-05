@@ -42,7 +42,8 @@ new_diagnFCS <- function(data, metadata, PositiveCondition = NULL) {
                              unique(.data$Condition[!.data$Condition ==
                                                       PositiveCondition]),
                              PositiveCondition
-                           ))
+                           )),
+        individual_no = seq_along(Condition)
       )
   }
   structure(list(
@@ -93,6 +94,8 @@ validate_diagnFCS <- function(objec) {
   if (!all(sapply(objec$data, function(clas) class(clas) == "flowSet"))) {
     stop("Non-flowSet elements in data slot")
   }
+  if (nrow(objec$metadata) !=
+      length(objec$data[[1]])) stop('Row number of metadata != sample number')
   return(objec)
 }
 

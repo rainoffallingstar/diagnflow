@@ -1,3 +1,42 @@
+#' Clustering function
+#'
+#' @param fcs diagnFCS object with non-empty slot "clean"
+#' @param ... Parameters passed to [flowPeaks::flowPeaks()],
+#' @param directory character(1), path to save output to, checked for existence,
+#'   defaults to `file.path(fcs$dir, fcs$id$preprocess)`
+#' @param id Folder name of output folder, folder generated if not existent,
+#'   defaults to `cluster`, saved to `fcs$id$cluster` concatenated with the
+#'   parameters passed to [flowPeaks::flowPeaks()]
+#' @param return_ident Save subset vectors over cells for all chosen channels and
+#'   samples to `fcs$filt$ident`
+#' @param save logical(1), Save to `file.path(fcs$dir, fcs$id$preprocess, id)`
+#'   Y/N
+#' @param load logical(1), Load data from `file.path(fcs$dir, fcs$id$preprocess,
+#'   id)` if it exists Y/N
+#' @param verbose logical(1), Display progress messages Y/N
+#' @param progressbar logical(1), Display a progress bar Y/N
+#'
+#' @details Merged cell populations by tube and condition are saved in `fcs$cluster$allcells`,
+#'
+#'   `fcs$filt$tubes` and
+#'   `fcs$filt$pos`, filter objects in `fcs$filt$obj`
+#'
+#'   The folder specified in id can be identical to the one specified in
+#'   [preprocess()], which might be a good idea to keep a clear folder
+#'   structure. The wrapper [run_diagnFlow()] implements this.
+#'
+#' @return diagnFCS object
+#' @export
+cluster <- function(fcs, gate_method = NULL, ...,
+                    directory = NULL, id = NULL,
+                    return_ident = FALSE, quadgate_fun = NULL,
+                    verbose = TRUE, progressbar = FALSE,
+                    load = TRUE, save = TRUE){
+
+}
+
+
+
 #' Prototype for your own gating function
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
