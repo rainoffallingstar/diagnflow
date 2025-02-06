@@ -10,7 +10,8 @@ run_diagnFlow(
   preprocess_params = NULL,
   custom_gate_wrapper = "gate_LNdata",
   cluster = FALSE,
-  cluster_params = list(subset_cells = FALSE, tol = 0.1, h0 = 1, h = 1.5),
+  cluster_subset_cells = FALSE,
+  cluster_params = NULL,
   gate_method = NULL,
   gate_params = NULL,
   generate_mat_methods = NULL,
@@ -45,6 +46,9 @@ in that order; defaults to NULL which corresponds to none}
 accordingly to the prototype function gate_LNdata}
 
 \item{cluster}{Y/N}
+
+\item{cluster_subset_cells}{subset cells to relevant clusters, see
+\code{\link[=cluster]{cluster()}}}
 
 \item{cluster_params}{Passed to \code{flowPeaks::flowPeaks(...)}}
 

@@ -6,7 +6,7 @@
 \usage{
 cluster(
   fcs,
-  ...,
+  cluster_params = list(tol = 0.1, h0 = 1, h = 1.5),
   directory = NULL,
   id = NULL,
   subset_cells = FALSE,
@@ -14,13 +14,11 @@ cluster(
   load = TRUE,
   save = TRUE,
   slot_in = "clean",
-  stained_channels = apply(fcs$lookup_matrix, 1, function(x) !all(is.na(x)))
+  stained_tubes = NULL
 )
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
-
-\item{...}{Parameters passed to \code{\link[flowPeaks:flowPeaks]{flowPeaks::flowPeaks()}},}
 
 \item{directory}{character(1), path to save output to, checked for existence,
 defaults to \code{file.path(fcs$dir, fcs$id$preprocess)}}
@@ -41,8 +39,10 @@ Y/N}
 
 \item{slot_in}{Use FlowSets saved in diagnFCS slot slot_in}
 
-\item{stained_channels}{Which channels are stained? Only those are
+\item{stained_tubes}{Which tubes are stained? Only those are
 concatenated and used for clustering. Defaults to \verb{ apply(fcs$lookup_matrix, 1, \\(x) !all(is.na(x)))}.}
+
+\item{...}{Parameters passed to \code{\link[flowPeaks:flowPeaks]{flowPeaks::flowPeaks()}},}
 }
 \value{
 diagnFCS object

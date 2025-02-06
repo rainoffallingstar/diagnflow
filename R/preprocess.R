@@ -445,7 +445,9 @@ transform_mat <- function(fcs, directory = NULL, id = NULL,
       )
   }
 
-  if(!is.null(fcs$cluster$proportion$clean)){
+  if(!is.null(fcs$cluster$proportion$clean) &
+     !any(colnames(fcs$cluster$proportion$clean) %in%
+          colnames(fcs$mod$train$clean))){
     fcs$mod$train$clean <- fcs$mod$train$clean %>%
       dplyr::bind_cols(fcs$cluster$proportion$clean)
   }
