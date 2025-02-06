@@ -228,15 +228,15 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
               dplyr::mutate(Cell_Count = dplyr::n()) |>
               dplyr::ungroup() |>
               dplyr::group_by(individual_no, Cluster) |>
-              dplyr::summarise(Proportion = .N/Cell_Count,
-                               .groups = "drop") |>
+              dplyr::reframe(Proportion = .N/Cell_Count) |>
               # faster data.table version
               # df[, data.table::`:=`(Cell_Count = .N), by = list(individual_no)]
               # df[,data.table::`:=`(Proportion = .N/Cell_Count),
               #    by=list(individual_no, Cluster)]
               #
               # df <- df[,c("individual_no", "Cluster", "Proportion")] |>
-              # unique() |>
+              unique() |>
+              data.table::as.data.table() |>
               data.table::dcast(formula = individual_no ~ Cluster,
                                 fill = 0, value.var = "Proportion")
             colnames(df)[-1] <- paste0(condition,  ".", colnames(df)[-1])
@@ -257,14 +257,14 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
               dplyr::mutate(Cell_Count = dplyr::n()) |>
               dplyr::ungroup() |>
               dplyr::group_by(individual_no, Cluster) |>
-              dplyr::summarise(Proportion = .N/Cell_Count,
-                               .groups = "drop") |>
+              dplyr::reframe(Proportion = .N/Cell_Count) |>
               # faster data.table version
               # df2[, data.table::`:=`(Cell_Count = .N), by = list(individual_no)]
               # df2[, data.table::`:=`(Proportion = .N/Cell_Count),
               #     by=list(individual_no, Cluster)]
               # df2 <- df2[,c("individual_no", "Cluster", "Proportion")]
               unique() |>
+              data.table::as.data.table() |>
               data.table::dcast(formula = individual_no ~ Cluster,
                                 fill = 0, value.var = "Proportion")
 
