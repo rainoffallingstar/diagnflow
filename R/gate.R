@@ -228,7 +228,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
               dplyr::mutate(Cell_Count = dplyr::n()) |>
               dplyr::ungroup() |>
               dplyr::group_by(individual_no, Cluster) |>
-              dplyr::reframe(Proportion = .N/Cell_Count) |>
+              dplyr::reframe(Proportion = dplyr::n()/Cell_Count) |>
               # faster data.table version
               # df[, data.table::`:=`(Cell_Count = .N), by = list(individual_no)]
               # df[,data.table::`:=`(Proportion = .N/Cell_Count),
@@ -257,7 +257,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
               dplyr::mutate(Cell_Count = dplyr::n()) |>
               dplyr::ungroup() |>
               dplyr::group_by(individual_no, Cluster) |>
-              dplyr::reframe(Proportion = .N/Cell_Count) |>
+              dplyr::reframe(Proportion = dplyr::n()/Cell_Count) |>
               # faster data.table version
               # df2[, data.table::`:=`(Cell_Count = .N), by = list(individual_no)]
               # df2[, data.table::`:=`(Proportion = .N/Cell_Count),
