@@ -248,7 +248,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
                 allcells_part@exprs,
                 tol=0, fc=0))
 
-            if(verbose & df2$Cluster < 1){
+            if(verbose & any(df2$Cluster < 1)){
               message("Excluding clusters for ", condition, " in tube ", tubeno)}
 
             df2 <- df2[df2$Cluster > 0,] |>
