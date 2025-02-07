@@ -154,7 +154,7 @@ run_diagnFlow <- function(fcs,
       }
       return(fcs)
     } else {
-      if (is.null(gate_method)) {
+      if (is.null(gate_method) & !cluster_subset_cells) {
         generate_mat_slot_in <- "clean"
       } else {
         generate_mat_slot_in <- c("filt", "tubes")
