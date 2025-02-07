@@ -43,6 +43,7 @@
 #' @param dummy Generate dummy variables in [transform_mat()]
 #' @param filt Was gating used, passed to [transform_mat()]
 #' @param backbone_markers Backbone markers, passed to `transform_mat()`
+#' @param cluster_filter_clusters filter clusters from `cluster()` using simple T test
 #'
 #' @return A diagnFlow with all analysis steps saved in their respondent slots
 #' @export
@@ -51,6 +52,7 @@ run_diagnFlow <- function(fcs,
                           custom_gate_wrapper = "gate_LNdata",
                           cluster = FALSE,
                           cluster_subset_cells = FALSE,
+                          cluster_filter_clusters = TRUE,
                           cluster_params = NULL,
                           gate_method = NULL, gate_params = NULL,
                           generate_mat_methods = NULL,
@@ -130,6 +132,7 @@ run_diagnFlow <- function(fcs,
       fcs <- fcs |>
         cluster(cluster_params = cluster_params,
                 subset_cells = cluster_subset_cells,
+                filter_clusters = cluster_filter_clusters,
                 verbose = verbose,
                 load = load, save = save)
     } else {

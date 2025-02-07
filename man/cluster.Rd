@@ -14,11 +14,14 @@ cluster(
   load = TRUE,
   save = TRUE,
   slot_in = "clean",
-  stained_tubes = NULL
+  stained_tubes = NULL,
+  filter_clusters = TRUE
 )
 }
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
+
+\item{cluster_params}{Passed to 'flowPeaks::flowPeaks()'}
 
 \item{directory}{character(1), path to save output to, checked for existence,
 defaults to \code{file.path(fcs$dir, fcs$id$preprocess)}}
@@ -42,7 +45,7 @@ Y/N}
 \item{stained_tubes}{Which tubes are stained? Only those are
 concatenated and used for clustering. Defaults to \verb{ apply(fcs$lookup_matrix, 1, \\(x) !all(is.na(x)))}.}
 
-\item{...}{Parameters passed to \code{\link[flowPeaks:flowPeaks]{flowPeaks::flowPeaks()}},}
+\item{filter_clusters}{Choose relevant cluster Y/N, defaults to TRUE}
 }
 \value{
 diagnFCS object
