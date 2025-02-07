@@ -435,10 +435,20 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
       function(fs, subset_tables){
         mapply(function(ff, i, subset_table){
           ff[subset_table$subset,]
-        }, fs, subset_tables
+        }, fs, subset_tables,
+        SIMPLIFY = FALSE
         ) |> as("flowSet")
       }, fcs[[slot_in]][names(fcs$cluster$subset_table)],
-      fcs$cluster$subset_table)
+      fcs$cluster$subset_table,
+      SIMPLIFY = FALSE)
+
+    # Add control tube if present
+    if(any(!stained_tubes)){
+      fcs$filt$tubes <- c(
+        fcs[[slot_in]][which(!stained_tubes)[[1]]],
+        fcs$filt$tubes
+      )
+    }
   }
 
   return(fcs)
