@@ -3,7 +3,6 @@
 #' Clustering function
 #'
 #' @param fcs diagnFCS object with non-empty slot "clean"
-#' @param ... Parameters passed to [flowPeaks::flowPeaks()],
 #' @param directory character(1), path to save output to, checked for existence,
 #'   defaults to `file.path(fcs$dir, fcs$id$preprocess)`
 #' @param id Folder name of output folder, folder generated if not existent,
@@ -20,6 +19,8 @@
 #' @param stained_tubes Which tubes are stained? Only those are
 #'   concatenated and used for clustering. Defaults to `
 #'   apply(fcs$lookup_matrix, 1, \(x) !all(is.na(x)))`.
+#' @param cluster_params Passed to 'flowPeaks::flowPeaks()'
+#' @param filter_clusters Choose relevant cluster Y/N, defaults to TRUE
 #'
 #' @details Merged cell populations by tube and condition are saved in
 #'   `fcs$cluster$allcells`, a lookup table for each of these cells in
@@ -43,7 +44,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
                     directory = NULL, id = NULL,
                     subset_cells = FALSE, verbose = TRUE,
                     load = TRUE, save = TRUE, slot_in = "clean",
-                    stained_tubes = NULL){
+                    stained_tubes = NULL, filter_clusters = TRUE){
 
   if(!require(flowPeaks)){
     stop("Please install flowPeaks to use clustering in diagnFlow.")}
@@ -365,6 +366,11 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
       apply(2, tidyr::replace_na, 0)
 
     # ------- Filter clusters using T-Test -------
+    if(subset_cells & !filter_clusters){
+      warning("Setting filter_clusters TRUE as subset_cells is TRUE.")
+    }
+
+    if(filter_clusters){
     ttest <- mapply(
       function(co, group1) t.test(co[group1], co[!group1])$statistic,
       as.list(as.data.frame(fcs$cluster$proportion$raw)),
@@ -374,6 +380,9 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
 
     fcs$cluster$proportion$clean <-
       tibble::as_tibble(fcs$cluster$proportion$raw)[, (abs(ttest) > 0.5)]
+    } else {
+      fcs$cluster$proportion$clean <- fcs$cluster$proportion$raw
+    }
 
     if (save) {
       if (verbose) message("Saving Clustering")
