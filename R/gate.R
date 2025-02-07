@@ -147,7 +147,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
                    fcs$metadata$Condition == condition
                  ], fcs$metadata$individual_no[
                    fcs$metadata$Condition == condition
-                 ], SIMPLIFY = TRUE) |>
+                 ], SIMPLIFY = FALSE) |>
             unlist()
         },
         seq(fcs[[slot_in]])[stained_tubes],
@@ -220,7 +220,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
                                                cond_vec,
                                                metadata,
                                                verbose){
-            df <- data.table::data.table(
+            df <- tibble::tibble(
               individual_no = cell2ind,
               Cluster = cluster_obj$peaks.cluster) |>
               # dplyr version
@@ -241,7 +241,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
                                 fill = 0, value.var = "Proportion")
             colnames(df)[-1] <- paste0(condition,  ".", colnames(df)[-1])
 
-            df2 <- data.table::data.table(
+            df2 <- tibble::tibble(
               individual_no = cell2ind,
               Cluster = flowPeaks::assign.flowPeaks(
                 cluster_obj,
