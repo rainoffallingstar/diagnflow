@@ -352,9 +352,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
       SIMPLIFY = TRUE)
 
     fcs$cluster$proportion$clean <-
-      fcs$cluster$proportion$raw[, abs(ttest) > 0.5, with = FALSE]
-
-
+      tibble::as_tibble(fcs$cluster$proportion$raw)[, abs(ttest) > 0.5]
 
     if (save) {
       if (verbose) message("Saving Clustering")
