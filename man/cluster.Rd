@@ -24,7 +24,7 @@ cluster(
 defaults to \code{file.path(fcs$dir, fcs$id$preprocess)}}
 
 \item{id}{Folder name of output folder, folder generated if not existent,
-defaults to \code{cluster}, saved to \code{fcs$id$cluster} concatenated with the
+defaults to \code{cluster}, saved to \code{fcs$id$gate} concatenated with the
 parameters passed to \code{\link[flowPeaks:flowPeaks]{flowPeaks::flowPeaks()}}}
 
 \item{subset_cells}{Subset cells in each tube to the significant clusters

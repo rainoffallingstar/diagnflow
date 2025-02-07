@@ -297,7 +297,7 @@ generate_mat <- function(fcs, generate_mat_methods, ...,
       if (verbose) message("Only using functions defined in diagnFlow")
       generate_mat_methods <- match.arg(
         generate_mat_methods, c(
-          "binning", "metrics", "gating"
+          "binning", "metrics", "gating", "clustering"
         ),
         several.ok = TRUE
       )

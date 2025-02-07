@@ -7,7 +7,7 @@
 #' @param directory character(1), path to save output to, checked for existence,
 #'   defaults to `file.path(fcs$dir, fcs$id$preprocess)`
 #' @param id Folder name of output folder, folder generated if not existent,
-#'   defaults to `cluster`, saved to `fcs$id$cluster` concatenated with the
+#'   defaults to `cluster`, saved to `fcs$id$gate` concatenated with the
 #'   parameters passed to [flowPeaks::flowPeaks()]
 #' @param subset_cells Subset cells in each tube to the significant clusters
 #'   (see Details).
@@ -75,19 +75,19 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
   if (!is.null(id)) {
     if (is.numeric(id)) id <- as.character(id)
     stopifnot(is.character(id) && length(id) == 1)
-    fcs$id$cluster <- file.path(id, id_param_col)
+    fcs$id$gate <- file.path(id, id_param_col)
   } else {
-    fcs$id$cluster <- file.path(id_param_col)
+    fcs$id$gate <- file.path(id_param_col)
 
     if(load | save){
-      fcs$id$cluster <- create_id(id_string = fcs$id$cluster,
+      fcs$id$gate <- create_id(id_string = fcs$id$gate,
                                   directory = directory,
                                   category = "cluster",
                                   verbose = verbose)
     }
   }
   # ----------- Create directory for downstream output  -----------
-  output_dir <- file.path(directory, fcs$id$cluster)
+  output_dir <- file.path(directory, fcs$id$gate)
 
   if((load | save) & !is.null(output_dir)){
     folder_exists <- dir.exists(file.path(output_dir))
@@ -206,6 +206,27 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
     }
     rm(condition, tubeno)
 
+    # Assign clusters for other condition
+    if(verbose) message("Assign cluster identities")
+    time_assign <- system.time({
+      fcs$cluster$flowpeaks2 <- lapply(
+        cond_vec,
+        function(condition){
+          future.apply::future_mapply(function(ff, cluster_obj){
+            flowPeaks::assign.flowPeaks(
+              cluster_obj,
+              ff@exprs,
+              tol=0, fc=0)
+          }, fcs$cluster$allcells[[condition]],
+          fcs$cluster$flowpeaks[[condition]],
+          SIMPLIFY = FALSE)
+        })
+    })
+    if(verbose) message("Time stats assigning to clusters:\n",
+                        time_assign[["elapsed"]])
+
+    names(fcs$cluster$flowpeaks) <- cond_vec
+
     # ------- Calculate cluster proportions -------
     if(verbose) message("Calculate cluster proportions")
     time_proportions <- system.time({
@@ -214,6 +235,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
         function(condition){
           future.apply::future_mapply(function(cell2ind,
                                                cluster_obj,
+                                               cluster_obj2,
                                                allcells_part,
                                                tubeno,
                                                condition,
@@ -243,10 +265,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
 
             df2 <- tibble::tibble(
               individual_no = cell2ind,
-              Cluster = flowPeaks::assign.flowPeaks(
-                cluster_obj,
-                allcells_part@exprs,
-                tol=0, fc=0))
+              Cluster = cluster_obj2)
 
             if(verbose & any(df2$Cluster < 1)){
               message("Excluding clusters for ", condition, " in tube ", tubeno)}
@@ -283,6 +302,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
 
           }, fcs$cluster$cell2individual[[condition]],
           fcs$cluster$flowpeaks[[condition]],
+          fcs$cluster$flowpeaks2[[condition]],
           fcs$cluster$allcells[[condition]],
           seq(fcs$cluster$cell2individual[[condition]]),
           MoreArgs = list(condition = condition,
@@ -359,8 +379,8 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
       # Excluding allcells
       saveRDS(fcs$cluster[c("cell2individual",
                             "flowpeaks",
-                            "proportion",
-                            "subset_table")],
+                            "flowpeaks2",
+                            "proportion")],
               file = file.path(output_dir, "cluster.RDS"))
     }
   }
@@ -373,14 +393,16 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
 
       # -------  Choose cluster -------
       tubes <- colnames(fcs$cluster$proportion$clean) |>
-        gsub("\\..*$", "", x = _)
+        gsub("\\..*$", "", x = _) |>
+        as.numeric()
       conditions <- colnames(fcs$cluster$proportion$clean) |>
         gsub("^[^\\.]+\\.", "", x = _) |>
         gsub("\\.[^\\.]*$", "", x = _)
       clusters <- colnames(fcs$cluster$proportion$clean) |>
-        gsub("^.*\\.", "", x = _)
-      stopifnot(length(tubes) == length(condition))
-      stopifnot(length(tubes) == length(cluster_no))
+        gsub("^.*\\.", "", x = _) |>
+        as.numeric()
+      stopifnot(length(tubes) == length(conditions))
+      stopifnot(length(tubes) == length(clusters))
 
       # -------  Generate vector for subsetting -------
 
@@ -392,7 +414,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
             ) |
               (
                 flowPeaks::assign.flowPeaks(
-                  fcs$cluster$flowpeaks[[condition]][[tube]],
+                  fcs$cluster$flowpeaks[[condition]][[tube]]$peaks.cluster,
                   fcs$cluster$allcells[[
                     cond_vec[cond_vec != condition]]][[tube]]@exprs,
                   tol=0, fc=0) == cluster_no
