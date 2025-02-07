@@ -346,7 +346,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
     # ------- Filter clusters using T-Test -------
     ttest <- mapply(
       function(co, group1) t.test(co[group1], co[!group1])$statistic,
-      as.list(fcs$cluster$proportion$raw[,-1]),
+      as.list(as.data.frame(fcs$cluster$proportion$raw)[,-1]),
       MoreArgs = list(group1 = fcs$metadata$Condition ==
                         fcs$metadata$Condition[[1]]),
       SIMPLIFY = TRUE)
