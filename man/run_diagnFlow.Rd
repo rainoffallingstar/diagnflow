@@ -11,6 +11,7 @@ run_diagnFlow(
   custom_gate_wrapper = "gate_LNdata",
   cluster = FALSE,
   cluster_subset_cells = FALSE,
+  cluster_filter_clusters = cluster,
   cluster_params = NULL,
   gate_method = NULL,
   gate_params = NULL,
@@ -49,6 +50,8 @@ accordingly to the prototype function gate_LNdata}
 
 \item{cluster_subset_cells}{subset cells to relevant clusters, see
 \code{\link[=cluster]{cluster()}}}
+
+\item{cluster_filter_clusters}{filter clusters from \code{cluster()} using simple T test}
 
 \item{cluster_params}{Passed to \code{flowPeaks::flowPeaks(...)}}
 

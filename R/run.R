@@ -52,7 +52,7 @@ run_diagnFlow <- function(fcs,
                           custom_gate_wrapper = "gate_LNdata",
                           cluster = FALSE,
                           cluster_subset_cells = FALSE,
-                          cluster_filter_clusters = TRUE,
+                          cluster_filter_clusters = cluster,
                           cluster_params = NULL,
                           gate_method = NULL, gate_params = NULL,
                           generate_mat_methods = NULL,
@@ -80,7 +80,11 @@ run_diagnFlow <- function(fcs,
     id <- paste(
       paste0(preprocess_methods, collapse = ""),
       params2string(preprocess_params),
-      paste0(gate_method, collapse = ""),
+      paste0(gate_method, "_",
+             ifelse(cluster, "clusterX", ""),
+             ifelse(cluster_subset_cells, "cluster_subset_cellsX", ""),
+             ifelse(cluster_filter_clusters, "cluster_filter_clusters", ""),
+             collapse = ""),
       params2string(gate_params),
       paste0(generate_mat_methods, collapse = ""),
       params2string(generate_mat_params),
@@ -121,9 +125,9 @@ run_diagnFlow <- function(fcs,
         load = load, save = save
       )
 
-    if(!cluster & "clustering" %in% generate_mat_methods & verbose){
-      message("Clustering in generate_mat_methods, ",
-              "setting argument cluster TRUE")
+    if(!cluster & "clustering" %in% generate_mat_methods){
+      if(verbose) {message("Clustering in generate_mat_methods, ",
+              "setting argument cluster TRUE")}
       cluster <- TRUE
     }
 

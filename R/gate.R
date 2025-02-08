@@ -19,7 +19,9 @@
 #' @param stained_tubes Which tubes are stained? Only those are
 #'   concatenated and used for clustering. Defaults to `
 #'   apply(fcs$lookup_matrix, 1, \(x) !all(is.na(x)))`.
-#' @param cluster_params Passed to 'flowPeaks::flowPeaks()'
+#' @param cluster_params named list with parameters for `flowPeaks::flowPeaks()`
+#'   (slots tol, h0, h) and `flowPeaks::assign.flowPeaks()` (slots tol_assign,
+#'   fc)
 #' @param filter_clusters Choose relevant cluster Y/N, defaults to TRUE
 #'
 #' @details Merged cell populations by tube and condition are saved in
@@ -40,7 +42,9 @@
 #' @return diagnFCS object
 #' @import data.table
 #' @export
-cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
+cluster <- function(fcs, cluster_params = list(tol=0.1,
+                                               h0=1,
+                                               h=1.5),
                     directory = NULL, id = NULL,
                     subset_cells = FALSE, verbose = TRUE,
                     load = TRUE, save = TRUE, slot_in = "clean",
@@ -70,7 +74,13 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
   }
 
   # ID
-  id_param_col <- params2string(cluster_params)
+  id_param_col <- params2string(c(X1 = ifelse(subset_cells,
+                                              "subset_cells",
+                                              ""),
+                                  cluster_params,
+                                  X2 = ifelse(filter_clusters,
+                                              "filter_clusters",
+                                              "")))
   output_dir <- NULL
 
   if (!is.null(id)) {
@@ -83,7 +93,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
     if(load | save){
       fcs$id$gate <- create_id(id_string = fcs$id$gate,
                                directory = directory,
-                               category = "cluster",
+                               category = "gate",
                                verbose = verbose)
     }
   }
@@ -217,12 +227,16 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
             flowPeaks::assign.flowPeaks(
               cluster_obj,
               ff@exprs,
-              tol=0, fc=0)
+              tol = ifelse(is.null(cluster_params$tol_assign),
+                           0, cluster_params$tol_assign),
+              fc = ifelse(is.null(cluster_params$fc),
+                          0, cluster_params$fc))
           }, fcs$cluster$allcells[[condition]],
           fcs$cluster$flowpeaks[[cond_vec[
             cond_vec != condition]]],
           SIMPLIFY = FALSE)
-        }, cond_vec = cond_vec)
+        }, cond_vec = cond_vec,
+        cluster_params = cluster_params)
     })
     if(verbose) message("Time stats assigning to clusters:\n",
                         time_assign[["elapsed"]])
@@ -371,17 +385,18 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
     }
 
     if(filter_clusters){
-    ttest <- mapply(
-      function(co, group1) t.test(co[group1], co[!group1])$statistic,
-      as.list(as.data.frame(fcs$cluster$proportion$raw)),
-      MoreArgs = list(group1 = fcs$metadata$Condition ==
-                        fcs$metadata$Condition[[1]]),
-      SIMPLIFY = TRUE)
+      ttest <- mapply(
+        function(co, group1) t.test(co[group1], co[!group1])$statistic,
+        as.list(as.data.frame(fcs$cluster$proportion$raw)),
+        MoreArgs = list(group1 = fcs$metadata$Condition ==
+                          fcs$metadata$Condition[[1]]),
+        SIMPLIFY = TRUE)
 
-    fcs$cluster$proportion$clean <-
-      tibble::as_tibble(fcs$cluster$proportion$raw)[, (abs(ttest) > 0.5)]
+      fcs$cluster$proportion$clean <-
+        tibble::as_tibble(fcs$cluster$proportion$raw)[, (abs(ttest) > 0.5)]
     } else {
-      fcs$cluster$proportion$clean <- fcs$cluster$proportion$raw
+      fcs$cluster$proportion$clean <-
+        tibble::as_tibble(fcs$cluster$proportion$raw)
     }
 
     if (save) {
@@ -419,22 +434,23 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
       fcs$cluster$subset_table <- lapply(
         unique(tubes), function(tube){
           df <- mapply(function(condition, tube){
-            df <- tibble::tibble(
-              subset = (fcs$cluster$flowpeaks[[condition]][[tube]]$peaks.cluster %in% clusters[tubes == tube]) |
-                (fcs$cluster$flowpeaks2[[condition]][[tube]] %in% clusters[tubes == tube]),
+            tibble::tibble(
+              subset = (
+                fcs$cluster$flowpeaks[[condition]][[tube]]$peaks.cluster %in%
+                  clusters[tubes == tube & conditions == condition]) |
+                (fcs$cluster$flowpeaks2[[condition]][[tube]] %in%
+                   clusters[tubes == tube & conditions == condition]),
               individual_no =
                 fcs$cluster$cell2individual[[condition]][[tube]],
               tube = rep(tube, length(individual_no)))
           },
-          condition = conditions[tubes == tube],
+          condition = unique(conditions[tubes == tube]),
           MoreArgs = list(tube = tube),
           SIMPLIFY = FALSE) |>
-            do.call(rbind, args = _) |>
+            do.call(dplyr::bind_rows, args = _) |>
             dplyr::arrange(individual_no)
           split(df, df$individual_no)
         })
-
-      names(fcs$cluster$subset_table) <- unique(tubes)
     }
 
 
@@ -442,12 +458,12 @@ cluster <- function(fcs, cluster_params = list(tol=0.1, h0=1, h=1.5),
 
     fcs$filt$tubes <- future.apply::future_mapply(
       function(fs, subset_tables){
-        mapply(function(ff, i, subset_table){
+        mapply(function(ff, subset_table){
           ff[subset_table$subset,]
         }, fs, subset_tables,
         SIMPLIFY = FALSE
         ) |> as("flowSet")
-      }, fcs[[slot_in]][names(fcs$cluster$subset_table)],
+      }, fcs[[slot_in]][which(stained_tubes)[unique(tubes)]],
       fcs$cluster$subset_table,
       SIMPLIFY = FALSE)
 
