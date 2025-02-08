@@ -223,7 +223,7 @@ cluster <- function(fcs, cluster_params = list(tol=0.1,
       fcs$cluster$flowpeaks2 <- lapply(
         cond_vec,
         function(condition, cond_vec){
-          future.apply::future_mapply(function(ff, cluster_obj){
+          future.apply::future_mapply(function(ff, cluster_obj, cluster_params){
             flowPeaks::assign.flowPeaks(
               cluster_obj,
               ff@exprs,

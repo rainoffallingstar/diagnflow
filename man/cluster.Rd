@@ -21,7 +21,9 @@ cluster(
 \arguments{
 \item{fcs}{diagnFCS object with non-empty slot "clean"}
 
-\item{cluster_params}{Passed to 'flowPeaks::flowPeaks()'}
+\item{cluster_params}{named list with parameters for \code{flowPeaks::flowPeaks()}
+(slots tol, h0, h) and \code{flowPeaks::assign.flowPeaks()} (slots tol_assign,
+fc)}
 
 \item{directory}{character(1), path to save output to, checked for existence,
 defaults to \code{file.path(fcs$dir, fcs$id$preprocess)}}
