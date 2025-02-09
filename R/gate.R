@@ -189,19 +189,19 @@ cluster <- function(fcs, cluster_params = list(tol=0.1,
     time_clustering <- system.time({
       fcs$cluster$flowpeaks <- lapply(
         cond_vec,
-        function(condition){
-          future.apply::future_mapply(function(ff, cluster_params){
+        function(condition, cluster_params1){
+          future.apply::future_mapply(function(ff, cluster_params2){
             flowPeaks::flowPeaks(ff@exprs,
-                                 tol = ifelse(is.null(cluster_params$tol),
-                                              0.1, cluster_params$tol),
-                                 h0 = ifelse(is.null(cluster_params$h0),
-                                             1, cluster_params$h0),
-                                 h = ifelse(is.null(cluster_params$h),
-                                            1.5, cluster_params$h))
+                                 tol = ifelse(is.null(cluster_params2$tol),
+                                              0.1, cluster_params2$tol),
+                                 h0 = ifelse(is.null(cluster_params2$h0),
+                                             1, cluster_params2$h0),
+                                 h = ifelse(is.null(cluster_params2$h),
+                                            1.5, cluster_params2$h))
           }, fcs$cluster$allcells[[condition]],
-          MoreArgs = list(cluster_params = cluster_params),
+          MoreArgs = list(cluster_params2 = cluster_params1),
           SIMPLIFY = FALSE)
-        })
+        }, cluster_params1 = cluster_params)
     })
     if(verbose) message("Time stats clustering:\n", time_clustering[["elapsed"]])
 
@@ -222,21 +222,23 @@ cluster <- function(fcs, cluster_params = list(tol=0.1,
     time_assign <- system.time({
       fcs$cluster$flowpeaks2 <- lapply(
         cond_vec,
-        function(condition, cond_vec){
-          future.apply::future_mapply(function(ff, cluster_obj, cluster_params){
+        function(condition, cond_vec, cluster_params1){
+          future.apply::future_mapply(function(ff, cluster_obj,
+                                               cluster_params2){
             flowPeaks::assign.flowPeaks(
               cluster_obj,
               ff@exprs,
-              tol = ifelse(is.null(cluster_params$tol_assign),
-                           0, cluster_params$tol_assign),
-              fc = ifelse(is.null(cluster_params$fc),
-                          0, cluster_params$fc))
+              tol = ifelse(is.null(cluster_params2$tol_assign),
+                           0, cluster_params2$tol_assign),
+              fc = ifelse(is.null(cluster_params2$fc),
+                          0, cluster_params2$fc))
           }, fcs$cluster$allcells[[condition]],
           fcs$cluster$flowpeaks[[cond_vec[
             cond_vec != condition]]],
+          MoreArgs = list(cluster_params2 = cluster_params1),
           SIMPLIFY = FALSE)
         }, cond_vec = cond_vec,
-        cluster_params = cluster_params)
+        cluster_params1 = cluster_params)
     })
     if(verbose) message("Time stats assigning to clusters:\n",
                         time_assign[["elapsed"]])
@@ -479,6 +481,101 @@ cluster <- function(fcs, cluster_params = list(tol=0.1,
   return(fcs)
 }
 
+#' Subset diagnFCS object using flowPeaks cluster object
+#'
+#' @param fcs A diagnFCS object
+#' @param cluster_objs A flowPeaks object
+#' @param tubes A numeric vector with tubes
+#' @param conditions A character vector with two different values, same length as tubes
+#' @param clusters A numeric value with clusters to subset, same length as tubes
+#' @param cluster_params Passed to flowPeaks::assign.flowPeaks
+#' @param slot_in Slot the data is in
+#' @param verbose Progress messages Y/N
+#'
+#' @return a diagnFCS object with subset tubes in slot filt$tubes
+#' @export
+cluster_subset <- function(fcs, cluster_objs,
+                           tubes, conditions, clusters,
+                           cluster_params = list(tol = 0.1, h0 = 1, h = 1.5,
+                                                 tol_assign = 0.01,
+                                                 fc = 0.8),
+                           slot_in = "clean",
+                           verbose = TRUE){
+
+  stopifnot(length(tubes) == length(conditions))
+  stopifnot(length(tubes) == length(clusters))
+
+  cond_vec <- names(cluster_objs)
+  stopifnot(length(cond_vec) == 2)
+  stopifnot(length(unique(conditions)) == 2)
+  stopifnot(all(cond_vec %in% unique(conditions)))
+
+  tube_vec <- sort(unique(tubes))
+  stopifnot(length(tube_vec) <= length(fcs[[slot_in]]))
+  stopifnot(length(fcs[[slot_in]]) == length(fcs[[slot_in]]))
+
+  # Assign clusters for both conditions
+  if(verbose) message("Assign cluster identities")
+  time_assign <- system.time({
+    # Over cond_vec
+    cluster_ident <- future.apply::future_mapply(function(ff, cluster_obj1,
+                                                          cluster_obj2,
+                                                          conditions_tube,
+                                                          clusters_tube,
+                                                          cluster_params){
+      flowPeaks::assign.flowPeaks(
+        cluster_obj,
+        ff@exprs,
+        tol = ifelse(is.null(cluster_params$tol_assign),
+                     0, cluster_params$tol_assign),
+        fc = ifelse(is.null(cluster_params$fc),
+                    0, cluster_params$fc))
+    }, fcs[[slot_in]][tube_vec],
+    cluster_objs[[cond_vec[[1]]]][tube_vec],
+    cluster_objs[[cond_vec[[2]]]][tube_vec],
+    conditions_tube = lapply(tube_vec, \(x) conditions[tubes == x]),
+    clusters_tube = lapply(tube_vec, \(x) clusters[tubes == x]),
+    MoreArgs = list(cluster_params = cluster_params),
+    SIMPLIFY = FALSE)
+  })
+  if(verbose) message("Time stats assigning to clusters:\n",
+                      time_assign[["elapsed"]])
+
+
+  if(verbose) message("Create subset vectors")
+  fcs$cluster$subset_table <- lapply(
+    unique(tubes), function(tube){
+      df <- mapply(function(condition, tube){
+        tibble::tibble(
+          subset = (
+            fcs$cluster$flowpeaks[[condition]][[tube]]$peaks.cluster %in%
+              clusters[tubes == tube & conditions == condition]) |
+            (fcs$cluster$flowpeaks2[[condition]][[tube]] %in%
+               clusters[tubes == tube & conditions == condition]),
+          individual_no =
+            fcs$cluster$cell2individual[[condition]][[tube]],
+          tube = rep(tube, length(individual_no)))
+      },
+      condition = unique(conditions[tubes == tube]),
+      MoreArgs = list(tube = tube),
+      SIMPLIFY = FALSE) |>
+        do.call(dplyr::bind_rows, args = _) |>
+        dplyr::arrange(individual_no)
+      split(df, df$individual_no)
+    })
+
+  if(verbose) message("Subset flowFrames")
+  fcs$filt$tubes <- future.apply::future_mapply(
+    function(fs, subset_tables){
+      mapply(function(ff, subset_table){
+        ff[subset_table$subset,]
+      }, fs, subset_tables,
+      SIMPLIFY = FALSE
+      ) |> as("flowSet")
+    }, fcs[[slot_in]][which(stained_tubes)[unique(tubes)]],
+    fcs$cluster$subset_table,
+    SIMPLIFY = FALSE)
+}
 
 
 #' Prototype for your own gating function

@@ -1,6 +1,6 @@
 Package: diagnFlow
 Title: Machine Learning Workflow for Clinical Multi-Tube Flow Cytometry Data
-Version: 4.2.0.004
+Version: 4.2.0.011
 Authors@R: 
     person(given = "Johannes",
            family = "Mammen",
