@@ -15,6 +15,8 @@
 #' @param cluster_subset_cells subset cells to relevant clusters, see
 #'   [`diagnFlow::cluster()`]
 #' @param cluster_params Passed to `flowPeaks::flowPeaks(...)`
+#' @param cluster_objs lsit of two flowpeaks objects to use to subset cells with, only applied if cluster_subset_cells TRUE
+#' @param cluster_IDs list of two numeric vectors of clusters to subset to using objects passed in cluster_objs
 #' @param custom_gate_wrapper The name of your gating function structured
 #'   accordingly to the prototype function gate_LNdata
 #' @param gate_method One gating method, passed to `gate()`; one of none, tail,
@@ -54,6 +56,8 @@ run_diagnFlow <- function(fcs,
                           cluster_subset_cells = FALSE,
                           cluster_filter_clusters = cluster,
                           cluster_params = NULL,
+                          cluster_objs = NULL,
+                          cluster_IDs = NULL,
                           gate_method = NULL, gate_params = NULL,
                           generate_mat_methods = NULL,
                           generate_mat_params = NULL,
@@ -127,11 +131,25 @@ run_diagnFlow <- function(fcs,
 
     if(!cluster & "clustering" %in% generate_mat_methods){
       if(verbose) {message("Clustering in generate_mat_methods, ",
-              "setting argument cluster TRUE")}
+                           "setting argument cluster TRUE")}
       cluster <- TRUE
     }
 
     # Cluster
+
+    # if(!is.null(cluster_objs) &
+    #    !is.null(cluster_IDs)){
+    #   fcs <- reapply_clustering(fcs, cluster_objs = cluster_objs,
+    #                             cluster_subset_cells = cluster_subset_cells,
+    #                             cluster_IDs = cluster_IDs,
+    #                             cluster_params = list(tol = 0.1,
+    #                                                   h0 = 1,
+    #                                                   h = 1.5,
+    #                                                   tol_assign = 0.01,
+    #                                                   fc = 0.8),
+    #                             slot_in = "clean",
+    #                             verbose = TRUE)
+    # } else
     if(cluster){
       fcs <- fcs |>
         cluster(cluster_params = cluster_params,
@@ -140,15 +158,15 @@ run_diagnFlow <- function(fcs,
                 verbose = verbose,
                 load = load, save = save)
     } else {
-    # Gate
-    fcs <- fcs %>%
-      rlang::exec(
-        .fn = custom_gate_wrapper,
-        gate_method = gate_method,
-        !!!gate_params,
-        verbose = verbose, progressbar = progressbar,
-        load = load, save = save
-      )
+      # Gate
+      fcs <- fcs %>%
+        rlang::exec(
+          .fn = custom_gate_wrapper,
+          gate_method = gate_method,
+          !!!gate_params,
+          verbose = verbose, progressbar = progressbar,
+          load = load, save = save
+        )
     }
 
     # Generate matrix

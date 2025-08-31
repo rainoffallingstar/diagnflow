@@ -481,10 +481,13 @@ cluster <- function(fcs, cluster_params = list(tol=0.1,
   return(fcs)
 }
 
+
 #' Subset diagnFCS object using flowPeaks cluster object
 #'
 #' @param fcs A diagnFCS object
 #' @param cluster_objs A flowPeaks object
+#' @param cluster_subset_cells Subset cells to clusters mentioned in cluster_IDs
+#' @param cluster_IDs Character vector of cells to subset to
 #' @param tubes A numeric vector with tubes
 #' @param conditions A character vector with two different values, same length as tubes
 #' @param clusters A numeric value with clusters to subset, same length as tubes
@@ -493,14 +496,25 @@ cluster <- function(fcs, cluster_params = list(tol=0.1,
 #' @param verbose Progress messages Y/N
 #'
 #' @return a diagnFCS object with subset tubes in slot filt$tubes
-#' @export
-cluster_subset <- function(fcs, cluster_objs,
-                           tubes, conditions, clusters,
-                           cluster_params = list(tol = 0.1, h0 = 1, h = 1.5,
-                                                 tol_assign = 0.01,
-                                                 fc = 0.8),
-                           slot_in = "clean",
-                           verbose = TRUE){
+reapply_clustering <- function(fcs, cluster_objs,
+                               cluster_IDs,
+                               cluster_subset_cells = FALSE,
+                               cluster_params = list(tol = 0.1, h0 = 1, h = 1.5,
+                                                     tol_assign = 0.01,
+                                                     fc = 0.8),
+                               slot_in = "clean",
+                               verbose = TRUE){
+  # First prototype
+
+  tubes <- cluster_IDs |>
+    gsub("\\..*$", "", x = _) |>
+    as.numeric()
+  conditions <- cluster_IDs |>
+    gsub("^[^\\.]+\\.", "", x = _) |>
+    gsub("\\.[^\\.]*$", "", x = _)
+  clusters <- cluster_IDs |>
+    gsub("^.*\\.", "", x = _) |>
+    as.numeric()
 
   stopifnot(length(tubes) == length(conditions))
   stopifnot(length(tubes) == length(clusters))
@@ -512,7 +526,6 @@ cluster_subset <- function(fcs, cluster_objs,
 
   tube_vec <- sort(unique(tubes))
   stopifnot(length(tube_vec) <= length(fcs[[slot_in]]))
-  stopifnot(length(fcs[[slot_in]]) == length(fcs[[slot_in]]))
 
   # Assign clusters for both conditions
   if(verbose) message("Assign cluster identities")
@@ -523,13 +536,22 @@ cluster_subset <- function(fcs, cluster_objs,
                                                           conditions_tube,
                                                           clusters_tube,
                                                           cluster_params){
+      # -------------------- ...................................
       flowPeaks::assign.flowPeaks(
-        cluster_obj,
+        cluster_obj1,
         ff@exprs,
         tol = ifelse(is.null(cluster_params$tol_assign),
                      0, cluster_params$tol_assign),
         fc = ifelse(is.null(cluster_params$fc),
                     0, cluster_params$fc))
+      flowPeaks::assign.flowPeaks(
+        cluster_obj2,
+        ff@exprs,
+        tol = ifelse(is.null(cluster_params$tol_assign),
+                     0, cluster_params$tol_assign),
+        fc = ifelse(is.null(cluster_params$fc),
+                    0, cluster_params$fc))
+      # ................................... --------------------
     }, fcs[[slot_in]][tube_vec],
     cluster_objs[[cond_vec[[1]]]][tube_vec],
     cluster_objs[[cond_vec[[2]]]][tube_vec],
@@ -543,7 +565,7 @@ cluster_subset <- function(fcs, cluster_objs,
 
 
   if(verbose) message("Create subset vectors")
-  fcs$cluster$subset_table <- lapply(
+  subset_table <- lapply(
     unique(tubes), function(tube){
       df <- mapply(function(condition, tube){
         tibble::tibble(
@@ -565,6 +587,7 @@ cluster_subset <- function(fcs, cluster_objs,
     })
 
   if(verbose) message("Subset flowFrames")
+  if(is.null(fcs$filt)) fcs$filt <- list()
   fcs$filt$tubes <- future.apply::future_mapply(
     function(fs, subset_tables){
       mapply(function(ff, subset_table){

@@ -13,6 +13,8 @@ run_diagnFlow(
   cluster_subset_cells = FALSE,
   cluster_filter_clusters = cluster,
   cluster_params = NULL,
+  cluster_objs = NULL,
+  cluster_IDs = NULL,
   gate_method = NULL,
   gate_params = NULL,
   generate_mat_methods = NULL,
@@ -54,6 +56,10 @@ accordingly to the prototype function gate_LNdata}
 \item{cluster_filter_clusters}{filter clusters from \code{cluster()} using simple T test}
 
 \item{cluster_params}{Passed to \code{flowPeaks::flowPeaks(...)}}
+
+\item{cluster_objs}{lsit of two flowpeaks objects to use to subset cells with, only applied if cluster_subset_cells TRUE}
+
+\item{cluster_IDs}{list of two numeric vectors of clusters to subset to using objects passed in cluster_objs}
 
 \item{gate_method}{One gating method, passed to \code{gate()}; one of none, tail,
 quantile, mindens, mindens2; defaults to NULL which corresponds to none}

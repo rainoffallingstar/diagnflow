@@ -39,21 +39,21 @@ create_QCplot <- function(fcs, chan_x, chan_y,
   if (!chan_x %in% colnames(fcs$lookup_matrix)) {
     chan_x_orig <- chan_x
     chan_x <- lookup_chan(chan_x,
-                          lookup_matrix = lookup_matrix,
+                          lookup_matrix = fcs$lookup_matrix,
                           tube_position = tube_pos_stained)
   }
   chan_y_orig <- chan_y
   if (!chan_y %in% colnames(fcs$lookup_matrix)) {
     chan_y_orig <- chan_y
     chan_y <- lookup_chan(chan_y,
-                          lookup_matrix = lookup_matrix,
+                          lookup_matrix = fcs$lookup_matrix,
                           tube_position = tube_pos_stained)
   }
 
   if (length(filter_names) == 0) filter_names <- NULL
 
   filter_channels <- sapply(filter_names, lookup_chan,
-                            lookup_matrix = lookup_matrix,
+                            lookup_matrix = fcs$lookup_matrix,
                             tube_position = tube_pos_stained
   )
 
